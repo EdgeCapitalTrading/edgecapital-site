@@ -198,3 +198,21 @@ h1,h2,h3{color:var(--navy)}
 .ctop{align-items:flex-start}
 .flogo{flex:none;width:40px;height:40px;border-radius:10px;object-fit:cover;background:#fff;border:1px solid var(--line);padding:0}
 .flogo.mono{display:inline-flex;align-items:center;justify-content:center;padding:0;background:var(--navy,var(--text));color:#fff;font-weight:600;font-size:.85rem;letter-spacing:.02em;border:0}
+
+/* Karta: warunki w kolejności ważności, cena przy zakupie */
+.rules{margin:0;border-top:1px solid var(--line)}
+.rules div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.rules dt{color:var(--muted);font-size:.85rem;flex:none}
+.rules dd{margin:0;text-align:right;font-weight:600;color:var(--navy,var(--text));font-variant-numeric:tabular-nums;line-height:1.35}
+.rules div:first-child dd{font-size:1.15rem}
+.rules div:nth-child(2) dd,.rules div:nth-child(3) dd{font-size:1.05rem}
+.rules div:nth-child(n+4) dd{font-size:.9rem;font-weight:500}
+.rules small{display:block;font-weight:400;font-size:.74rem;color:var(--dim)}
+.rules .good dd{color:var(--accent)}
+.buybox{margin-top:auto;padding:16px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);display:grid;gap:10px}
+.buybox .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.buybox .pl{font-size:.8rem;color:var(--dim);width:100%}
+.buybox .price b{font-size:1.6rem;color:var(--navy,var(--text));letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.buybox .price small{font-size:.75rem;color:var(--dim)}
+.buybox .code{margin:0;display:flex;align-items:center;gap:8px}
+.buybox .buy{width:100%}

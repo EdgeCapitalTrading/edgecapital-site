@@ -48,13 +48,14 @@
     return { plan: p, acc: acc };
   }
 
-  // wartości konta: zwraca { cel, dd, dzien } jako tekst
+  // wartości konta: tekst główny i dopisek dla każdego wiersza
   function values(p, a) {
     if (p.celPct) {
       var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
+      var two = p.celPct.length > 1;
       return {
-        cel: p.celPct.map(function (x) { return usd(a.r * x / 100); }).join(" + "),
-        celSub: p.celPct.map(function (x) { return x + "%"; }).join(" / ") + (p.celPct.length > 1 ? " (faza 1 / faza 2)" : ""),
+        cel: p.celPct.map(function (x, i) { return (two ? "F" + (i + 1) + " " : "") + usd(a.r * x / 100); }).join("  ·  "),
+        celSub: p.celPct.map(function (x, i) { return (two ? "faza " + (i + 1) + ": " : "") + x + "%"; }).join(", "),
         dd: usd(a.r * ddp / 100), ddSub: ddp + "% · " + p.ddOpis,
         dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
       };
@@ -108,49 +109,52 @@
 
   function card(x) {
     var f = x.f, p = x.st.plan, a = x.st.acc, v = values(p, a);
-    var tags = [
-      '<li class="' + (p.dd === "statyczny" ? "good" : "warn") + '">DD ' + esc(p.dd) + "</li>",
-      '<li class="' + (p.konsFunded ? "warn" : "good") + '">' + (p.konsFunded ? "Konsystencja w funded" : "Bez konsystencji w funded") + "</li>"
-    ];
-    if (p.szybka) tags.push('<li class="good">Szybka wypłata</li>');
-    if (f.indeksy.indexOf("DAX") >= 0) tags.push('<li class="good">DAX</li>');
 
     var plans = x.plans.length > 1
       ? seg("plans", x.plans.map(function (q) { return { v: String(f.plany.indexOf(q)), t: q.nazwa }; }), String(f.plany.indexOf(p)), "Rodzaj konta")
       : '<p class="oneplan">' + esc(p.nazwa) + "</p>";
     var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r) }; }), String(a.r), "Wielkość konta");
 
-    var stat = function (label, val, sub) {
-      return '<div class="st"><dt>' + label + "</dt><dd>" + esc(val) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</dd></div>";
-    };
+    // wiersze od najważniejszego do najmniej ważnego
+    var rows = [
+      ["Cel zysku", v.cel, v.celSub, ""],
+      ["Max drawdown", v.dd, v.ddSub, p.dd === "statyczny" ? "good" : ""],
+      ["Limit dzienny", v.dzien, v.dzienSub, ""],
+      ["Min. dni", p.minDni, "", ""],
+      ["Konsystencja", p.kons, "ewaluacja / funded", p.konsFunded ? "" : "good"],
+      ["Wypłata", p.wyplata || f.wyplata, "", p.szybka ? "good" : ""]
+    ];
+    if (p.split) rows.push(["Podział zysku", p.split, "", ""]);
+    var rule = '<dl class="rules">' + rows.map(function (r) {
+      return '<div class="' + r[3] + '"><dt>' + r[0] + "</dt><dd>" + esc(r[1]) + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</dd></div>";
+    }).join("") + "</dl>";
+
     var code = f.kod
       ? '<button type="button" class="codebtn" data-code="' + esc(f.kod) + '" title="Kliknij, aby skopiować">' + esc(f.kod) + "</button>" +
         (f.rabat ? ' <span class="small muted">' + esc(f.rabat) + "</span>" : "")
       : '<span class="soon">Kod rabatowy wkrótce</span>';
     var link = f.link
-      ? '<a class="btn primary sm" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź</a>'
+      ? '<a class="btn primary buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>"
       : "";
-    var kv = function (rows) {
-      return '<dl class="kv">' + rows.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>";
+    var price = '<div class="price"><span class="pl">Cena konta ' + kSize(a.r) + "</span><b>" +
+      (a.cena != null ? usd(a.cena) : "u firmy") + "</b>" +
+      (a.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>";
+    var tags = (f.indeksy.indexOf("DAX") >= 0 ? '<li class="good">DAX</li>' : "") +
+      (p.szybka ? '<li class="good">Szybka wypłata</li>' : "");
+    var kv = function (r) {
+      return '<dl class="kv">' + r.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>";
     };
 
     return '<article class="card" data-firm="' + esc(f.nazwa) + '">' +
       '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f) + "</div>" +
-      plans + sizes +
-      '<dl class="stats4">' +
-        stat("Cena", a.cena != null ? usd(a.cena) : "u firmy", a.cena != null ? "katalogowa, przed rabatem" : "") +
-        stat("Cel zysku", v.cel, v.celSub) +
-        stat("Max drawdown", v.dd, v.ddSub) +
-        stat("Limit dzienny", v.dzien, v.dzienSub) +
-      "</dl>" +
-      '<ul class="tags">' + tags.join("") + "</ul>" +
+      plans + sizes + rule +
+      (tags ? '<ul class="tags">' + tags + "</ul>" : "") +
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "") +
-      "<details><summary>Szczegóły</summary>" +
-        kv([["Konsystencja", p.kons + " (ewaluacja / funded)"], ["Min. dni", p.minDni], ["Wypłata", p.wyplata || f.wyplata],
-            ["Metoda wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
+      "<details><summary>Więcej o firmie</summary>" +
+        kv([["Instrumenty", f.instrumenty], ["Metoda wypłaty", f.metoda]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
       "</details>" +
-      '<div class="code"><div>' + code + "</div>" + link + "</div>" +
+      '<div class="buybox">' + price + '<div class="code">' + code + "</div>" + link + "</div>" +
       (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") +
       "</article>";
   }
