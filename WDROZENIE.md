@@ -40,11 +40,11 @@ Instrukcja OVH do rekordów: https://docs.ovhcloud.com/pl/guides/web-cloud/domai
 - Sprawdź reguły firm w ich help center. Dane są z grudnia 2026.
 - Stopka zawiera zastrzeżenie, że to serwis edukacyjny, a nie doradztwo ani fundusz, oraz oznaczenie linków afiliacyjnych. Zostaw je.
 
-## Strony z opiniami o firmach (SEO)
+## Strony z opiniami i Biblioteka (SEO)
 
-Strony `opinie/*.html`, `opinie/index.html`, `sitemap.xml` i `robots.txt` są generowane z `assets/firms.js`.
-Po każdej zmianie w firms.js (reguły, ceny, kody, linki) uruchom:
+Strony `opinie/*.html`, `biblioteka/*.html`, `sitemap.xml` i `robots.txt` są generowane z `assets/firms.js` i `tools/biblioteka.js` (treści artykułów i słowniczek).
+Po każdej zmianie w firms.js albo biblioteka.js (reguły, ceny, kody, linki) uruchom:
 
-    node tools/generuj-opinie.js
+    node tools/generuj-strony.js
 
 i wgraj zmienione pliki razem z firms.js. Po pierwszym wdrożeniu dodaj `https://edgecapital.pl/sitemap.xml` w Google Search Console.
