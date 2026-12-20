@@ -1,111 +1,252 @@
 /*
-  Dane prop firm (konto ok. 50K). Źródło: research z grudnia 2026.
-  EDYTUJ TUTAJ:
-   - cena: cena challenge'u 50K w USD (liczba) albo null, jeśli nie uzupełniona
-   - kod / rabat: Twój kod afiliacyjny i wysokość rabatu
-   - link: Twój link afiliacyjny (gdy pusty, przycisk się nie pokazuje)
-  Filtry:
-   - indeksy: "ES","NQ","DAX"
-   - dd: "statyczny" | "trailing"
-   - konsystencjaFunded: true jeśli w fazie funded obowiązuje reguła konsystencji
-   - szybkaWyplata: true jeśli pierwsza wypłata możliwa w ciągu ok. 1–2 dni
+  Dane prop firm. Research: grudzień 2026 (strony pomocy firm i recenzje zewnętrzne).
+  Propy zmieniają reguły i ceny co kilka miesięcy – sprawdzaj przed publikacją.
+
+  STRUKTURA
+  firma: nazwa, kat ("futures" | "cfd"), typ, instrumenty, indeksy ["ES","NQ","DAX"],
+         wyplata, metoda, plusy, minusy, kod, rabat, link, plany[]
+  plan:  nazwa, dd ("statyczny" | "trailing"), ddOpis, kons (tekst: ewaluacja / funded),
+         konsFunded (true = jest reguła konsystencji w funded), minDni, szybka (true = wypłata w 1–2 dni),
+         wyplata (opcjonalnie, nadpisuje firmę), uwaga, konta[]
+  konto (futures): r (rozmiar USD), cena (USD, cena katalogowa; null = brak danych),
+         cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy)
+  konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2], ddPct, dzienPct
+         (konto może nadpisać ddPct / dzienPct)
+
+  EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
 */
 window.EC_UPDATED = "grudzień 2026";
 window.EC_FIRMS = [
+  /* ---------------- FUTURES ---------------- */
   {
-    nazwa: "Vest Markets", plan: "1-Step / Instant", typ: "Perpy",
-    instrumenty: "Perpy ES, NQ, YM, RTY", indeksy: ["ES","NQ"],
-    minDni: "0", cel: "5–20% (Instant: brak)",
-    drawdown: "Statyczny 6–8% od equity", dd: "statyczny",
-    konsystencja: "Brak / brak", konsystencjaFunded: false,
-    wyplata: "Na żądanie, do 24 h, bez limitu", szybkaWyplata: true,
-    metoda: "Tylko USDC (Base/Arbitrum)",
-    plusy: "Brak konsystencji i limitów wypłat, perpy 24/5",
-    minusy: "Brak DAX-a, wypłaty w krypto, brak licencji, krótka historia",
-    cena: null, kod: "", rabat: "", link: ""
+    nazwa: "Apex", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME (ES, NQ, YM, RTY i inne)", indeksy: ["ES", "NQ"],
+    wyplata: "5 dni kwalifikujących (250 USD+), max 6 wypłat z konta", metoda: "Plane, przelew",
+    plusy: "Do 20 kont, copy trading w tym samym kierunku", minusy: "Reguła 50% w funded, obowiązkowy stop, opłata aktywacyjna konta PA",
+    kod: "", rabat: "", link: "https://apextraderfunding.com",
+    plany: [
+      { nazwa: "EOD", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Ceny katalogowe. Apex niemal zawsze ma duże rabaty, a aktywacja konta PA jest płatna osobno.",
+        konta: [
+          { r: 25000, cena: 490, cel: 1500, dd: 1000, dzien: 500 },
+          { r: 50000, cena: 590, cel: 3000, dd: 2000, dzien: 1000 },
+          { r: 100000, cena: 1190, cel: 6000, dd: 3000, dzien: 1500 },
+          { r: 150000, cena: 2190, cel: 9000, dd: 4000, dzien: 2000 }
+        ] },
+      { nazwa: "Intraday", dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Ceny katalogowe. Drawdown liczony w czasie rzeczywistym, także od niezrealizowanego zysku.",
+        konta: [
+          { r: 25000, cena: 167, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 249, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 790, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 1190, cel: 9000, dd: 4000, dzien: null }
+        ] }
+    ]
   },
   {
-    nazwa: "Phidias", plan: "Express to Live", typ: "Futures",
-    instrumenty: "Futures CME", indeksy: ["ES","NQ"],
-    minDni: "0", cel: "2 500 USD",
-    drawdown: "Statyczny 650 USD", dd: "statyczny",
-    konsystencja: "Brak / 30% na koncie CASH", konsystencjaFunded: true,
-    wyplata: "Firma deklaruje do 24 h", szybkaWyplata: true,
-    metoda: "Rise, potem bank",
-    plusy: "Statyczny DD, brak konsystencji w ewaluacji",
-    minusy: "Bardzo ciasny drawdown, max 5 kont",
-    cena: null, kod: "", rabat: "", link: "https://phidiaspropfirm.com"
+    nazwa: "Tradeify", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
+    wyplata: "Growth: 5 dni po 150 USD+, limit 1 500 USD", metoda: "Bank lub Slay Markets",
+    plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
+    kod: "", rabat: "", link: "https://tradeify.co",
+    plany: [
+      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Limit dzienny jest miękki: po jego przekroczeniu konto jest zamykane tylko na ten dzień.",
+        konta: [
+          { r: 25000, cena: 99, cel: 1500, dd: 1000, dzien: 600 },
+          { r: 50000, cena: 145, cel: 3000, dd: 2000, dzien: 1250 },
+          { r: 100000, cena: 255, cel: 6000, dd: 3500, dzien: 2500 },
+          { r: 150000, cena: 369, cel: 9000, dd: 5000, dzien: 3750 }
+        ] },
+      { nazwa: "Select", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
+        konta: [
+          { r: 25000, cena: 109, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 174, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 265, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 369, cel: 9000, dd: 4500, dzien: null }
+        ] },
+      { nazwa: "Lightning", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%, 25%, potem 30%", konsFunded: true, minDni: "–", szybka: false,
+        uwaga: "Konto od razu funded, bez ewaluacji. Nie da się go zresetować.",
+        konta: [
+          { r: 25000, cena: 345, cel: "bez ewaluacji", dd: 1000, dzien: null },
+          { r: 50000, cena: 492, cel: "bez ewaluacji", dd: 2000, dzien: 1250 },
+          { r: 100000, cena: 660, cel: "bez ewaluacji", dd: 3500, dzien: 2250 },
+          { r: 150000, cena: 796, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
+        ] }
+    ]
   },
   {
-    nazwa: "Apex", plan: "od 1.03.2026", typ: "Futures",
-    instrumenty: "Futures CME", indeksy: ["ES","NQ"],
-    minDni: "0", cel: "3 000 USD",
-    drawdown: "2 000 USD, trailing intraday lub EOD", dd: "trailing",
-    konsystencja: "Brak / 50%", konsystencjaFunded: true,
-    wyplata: "5 dni kwalifikujących, max 6 wypłat", szybkaWyplata: false,
-    metoda: "Plane, przelew",
-    plusy: "Do 20 kont, copy trading w tym samym kierunku",
-    minusy: "Reguła 50%, drabinka limitów wypłat, obowiązkowy stop",
-    cena: null, kod: "", rabat: "", link: "https://apextraderfunding.com"
+    nazwa: "FundedNext Futures", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
+    wyplata: "Zależnie od planu", metoda: "Brak danych",
+    plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
+    kod: "", rabat: "", link: "https://fundednext.com",
+    plany: [
+      { nazwa: "Rapid Daily", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / brak", konsFunded: false, minDni: "1", szybka: true,
+        wyplata: "Codziennie, po przekroczeniu bufora",
+        uwaga: "Drawdown przestaje się przesuwać, gdy dojdzie do salda startowego +100 USD.",
+        konta: [
+          { r: 25000, cena: 159.98, cel: 1500, dd: 1000, dzien: 500 },
+          { r: 50000, cena: 299.98, cel: 3000, dd: 2000, dzien: 1000 },
+          { r: 100000, cena: 499.98, cel: 5000, dd: 2500, dzien: 1250 }
+        ] },
+      { nazwa: "Rapid Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "1", szybka: false,
+        wyplata: "Co 3 dni",
+        konta: [
+          { r: 25000, cena: 159.98, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 299.98, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 499.98, cel: 5000, dd: 2500, dzien: null }
+        ] },
+      { nazwa: "Flex", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak", konsFunded: false, minDni: "1", szybka: false,
+        wyplata: "Po 5 dniach z zyskiem 200–250 USD+",
+        konta: [
+          { r: 50000, cena: 133.99, cel: 2500, dd: 1500, dzien: null },
+          { r: 100000, cena: 264.99, cel: 5000, dd: 2500, dzien: null },
+          { r: 150000, cena: 483.99, cel: 8000, dd: 4000, dzien: null }
+        ] }
+    ]
   },
   {
-    nazwa: "FundedNext", plan: "Rapid Daily / Pro", typ: "Futures",
-    instrumenty: "Futures CME", indeksy: ["ES","NQ"],
-    minDni: "1", cel: "3 000 USD",
-    drawdown: "2 000 USD EOD trailing", dd: "trailing",
-    konsystencja: "Brak / Daily brak, Pro 40%", konsystencjaFunded: false,
-    wyplata: "Daily codziennie, Pro co 3 dni; ok. 1 000–1 250 USD na cykl", szybkaWyplata: true,
-    metoda: "Brak danych",
-    plusy: "Wypłaty codziennie, Daily bez konsystencji",
-    minusy: "Limit wypłaty na cykl",
-    cena: null, kod: "", rabat: "", link: "https://fundednext.com"
+    nazwa: "Lucid", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
+    wyplata: "Cykl ok. 2 dni roboczych", metoda: "Bank lub USDT",
+    plusy: "Tanie ewaluacje, Flex bez konsystencji w funded", minusy: "Zakaz hedgingu także między różnymi firmami",
+    kod: "", rabat: "", link: "https://lucidtrading.com",
+    plany: [
+      { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
+        konta: [
+          { r: 25000, cena: null, cel: 1250, dd: 1000, dzien: "tak" },
+          { r: 50000, cena: null, cel: 3000, dd: 2000, dzien: "tak" },
+          { r: 100000, cena: null, cel: 6000, dd: 3000, dzien: "tak" },
+          { r: 150000, cena: null, cel: 9000, dd: 4500, dzien: "tak" }
+        ] },
+      { nazwa: "LucidPro", dd: "trailing", ddOpis: "Trailing", kons: "Brak / 30–40%", konsFunded: true, minDni: "0–1", szybka: true,
+        uwaga: "Mamy potwierdzone dane tylko dla konta 50K.",
+        konta: [
+          { r: 50000, cena: null, cel: 3000, dd: null, dzien: "opcjonalny" }
+        ] }
+    ]
   },
   {
-    nazwa: "Tradeify", plan: "Growth", typ: "Futures",
-    instrumenty: "Futures CME", indeksy: ["ES","NQ"],
-    minDni: "0", cel: "3 000 USD",
-    drawdown: "2 000 USD EOD trailing", dd: "trailing",
-    konsystencja: "Brak / 35%", konsystencjaFunded: true,
-    wyplata: "5 dni po 150 USD+, limit 1 500 USD", szybkaWyplata: false,
-    metoda: "Bank lub Slay Markets",
-    plusy: "Copy trading na własnych kontach",
-    minusy: "Konsystencja 35%, limit pierwszej wypłaty",
-    cena: null, kod: "", rabat: "", link: "https://tradeify.co"
+    nazwa: "Bulenox", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
+    wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "Brak danych",
+    plusy: "Duże konto 250K, Fast Track z wypłatą tego samego dnia", minusy: "1 profil na gospodarstwo, aktywacja konta płatna osobno",
+    kod: "", rabat: "", link: "https://bulenox.com",
+    plany: [
+      { nazwa: "Qualification", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Cena 50K bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
+        konta: [
+          { r: 25000, cena: null, cel: 1500, dd: 1500, dzien: null },
+          { r: 50000, cena: 175, cel: 3000, dd: 2500, dzien: null },
+          { r: 100000, cena: null, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: null, cel: 9000, dd: 4500, dzien: null },
+          { r: 250000, cena: null, cel: 15000, dd: 5500, dzien: null }
+        ] }
+    ]
   },
   {
-    nazwa: "Lucid", plan: "Pro / Flex", typ: "Futures",
-    instrumenty: "Futures CME", indeksy: ["ES","NQ"],
-    minDni: "0–1", cel: "3 000 USD",
-    drawdown: "Trailing", dd: "trailing",
-    konsystencja: "Pro 30–40%, Flex brak (5 dni z zyskiem)", konsystencjaFunded: true,
-    wyplata: "Cykl ok. 2 dni roboczych", szybkaWyplata: true,
-    metoda: "Bank lub USDT",
-    plusy: "Flex bez konsystencji w funded, szybki cykl",
-    minusy: "Zakaz hedgingu także między firmami",
-    cena: null, kod: "", rabat: "", link: "https://lucidtrading.com"
+    nazwa: "Phidias", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
+    wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
+    plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont",
+    kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    plany: [
+      { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 30% na koncie CASH", konsFunded: true, minDni: "0", szybka: true,
+        uwaga: "Cena 25K katalogowa. Aktywacja konta CASH płatna osobno (83–169 USD).",
+        konta: [
+          { r: 25000, cena: 277, cel: 1500, dd: 500, dzien: null },
+          { r: 50000, cena: null, cel: 2500, dd: 650, dzien: null },
+          { r: 100000, cena: null, cel: 3500, dd: 800, dzien: null },
+          { r: 150000, cena: null, cel: 4500, dd: 1000, dzien: null }
+        ] },
+      { nazwa: "Fundamental", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "0", szybka: false,
+        konta: [
+          { r: 50000, cena: null, cel: 4000, dd: 2500, dzien: null },
+          { r: 100000, cena: null, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: null, cel: 9000, dd: 4500, dzien: null }
+        ] }
+    ]
   },
   {
-    nazwa: "Bulenox", plan: "Qualification / Fast Track", typ: "Futures",
-    instrumenty: "Futures CME", indeksy: ["ES","NQ"],
-    minDni: "0", cel: "3 000 USD",
-    drawdown: "2 250–2 500 USD, trailing RT lub EOD", dd: "trailing",
-    konsystencja: "Brak / 40% (Fast Track 20–30%)", konsystencjaFunded: true,
-    wyplata: "Master: 10 dni, 1 500 USD; Fast Track: ten sam dzień, 2 000 USD", szybkaWyplata: false,
-    metoda: "Brak danych",
-    plusy: "Fast Track z wypłatą tego samego dnia",
-    minusy: "1 profil na gospodarstwo, limity wypłat",
-    cena: null, kod: "", rabat: "", link: "https://bulenox.com"
+    nazwa: "Vest Markets", kat: "futures", typ: "Perpy na indeksy",
+    instrumenty: "Kontrakty perpetual ES, NQ, YM, RTY (24/5)", indeksy: ["ES", "NQ"],
+    wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
+    plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Brak DAX-a, wypłaty w krypto, brak licencji, krótka historia",
+    kod: "", rabat: "", link: "",
+    plany: [
+      { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
+        uwaga: "Cel i drawdown wybierasz przy zakupie, co zmienia cenę. Podziały zysku 70–95%.",
+        konta: [
+          { r: 5000, cena: 90, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" },
+          { r: 10000, cena: 180, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" },
+          { r: 25000, cena: 430, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" },
+          { r: 50000, cena: 850, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" },
+          { r: 100000, cena: 1790, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" }
+        ] },
+      { nazwa: "Instant", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "– / brak", konsFunded: false, minDni: "–", szybka: true,
+        uwaga: "Konto od razu funded. Drawdown równy opłacie, podział zysku 95%.",
+        konta: [
+          { r: 5000, cena: 200, cel: "bez ewaluacji", dd: "2–4%", dzien: null },
+          { r: 10000, cena: 400, cel: "bez ewaluacji", dd: "2–4%", dzien: null },
+          { r: 25000, cena: 1000, cel: "bez ewaluacji", dd: "2–4%", dzien: null },
+          { r: 50000, cena: 2000, cel: "bez ewaluacji", dd: "2–4%", dzien: null }
+        ] }
+    ]
+  },
+
+  /* ---------------- CFD ---------------- */
+  {
+    nazwa: "FTMO", kat: "cfd", typ: "CFD",
+    instrumenty: "CFD: GER40, US500, US100 i inne", indeksy: ["ES", "NQ", "DAX"],
+    wyplata: "Pierwsza po 14 dniach od pierwszej transakcji", metoda: "Przelew lub krypto",
+    plusy: "Najdłużej działająca marka, DAX dostępny", minusy: "14 dni do pierwszej wypłaty",
+    kod: "", rabat: "", link: "https://ftmo.com",
+    plany: [
+      { nazwa: "2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false,
+        celPct: [10, 5], ddPct: 10, dzienPct: 5,
+        konta: [ { r: 10000, cena: 89 }, { r: 25000, cena: 250 }, { r: 50000, cena: 345 }, { r: 100000, cena: 540 }, { r: 200000, cena: 1080 } ] },
+      { nazwa: "1-Step", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false,
+        celPct: [10], ddPct: 10, dzienPct: 3,
+        konta: [ { r: 10000, cena: 79 }, { r: 25000, cena: 199 }, { r: 50000, cena: 319 }, { r: 100000, cena: 499 }, { r: 200000, cena: 999 } ] }
+    ]
   },
   {
-    nazwa: "FTMO", plan: "1-Step (CFD)", typ: "CFD",
-    instrumenty: "CFD: GER40, US500, US100", indeksy: ["ES","NQ","DAX"],
-    minDni: "0 (w praktyce 2)", cel: "10%",
-    drawdown: "10% EOD trailing, dzienny 3%", dd: "trailing",
-    konsystencja: "50% / 50%", konsystencjaFunded: true,
-    wyplata: "14 dni od pierwszej transakcji", szybkaWyplata: false,
-    metoda: "Przelew lub krypto",
-    plusy: "Jedyna opcja z DAX-em, ugruntowana marka",
-    minusy: "14 dni do wypłaty, reguła 50%",
-    cena: null, kod: "", rabat: "", link: "https://ftmo.com"
+    nazwa: "FundedNext", kat: "cfd", typ: "CFD",
+    instrumenty: "CFD: forex, indeksy (w tym DAX), surowce, krypto", indeksy: ["ES", "NQ", "DAX"],
+    wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
+    plusy: "Duży wybór planów i rozmiarów", minusy: "Brak cen w naszych danych, sprawdź na stronie",
+    kod: "", rabat: "", link: "https://fundednext.com",
+    plany: [
+      { nazwa: "Stellar 2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false,
+        celPct: [8, 5], ddPct: 10, dzienPct: 5,
+        konta: [ { r: 6000, cena: null }, { r: 15000, cena: null }, { r: 25000, cena: null }, { r: 50000, cena: null }, { r: 100000, cena: null }, { r: 200000, cena: null } ] },
+      { nazwa: "Stellar 1-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "2", szybka: false,
+        celPct: [10], ddPct: 6, dzienPct: 3,
+        konta: [ { r: 6000, cena: null }, { r: 15000, cena: null }, { r: 25000, cena: null }, { r: 50000, cena: null }, { r: 100000, cena: null }, { r: 200000, cena: null } ] },
+      { nazwa: "Stellar Lite", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false,
+        celPct: [8, 4], ddPct: 8, dzienPct: 4,
+        konta: [ { r: 5000, cena: null }, { r: 10000, cena: null }, { r: 25000, cena: null }, { r: 50000, cena: null }, { r: 100000, cena: null }, { r: 200000, cena: null } ] }
+    ]
+  },
+  {
+    nazwa: "The5ers", kat: "cfd", typ: "CFD",
+    instrumenty: "CFD: forex, metale, indeksy, surowce, krypto", indeksy: ["ES", "NQ", "DAX"],
+    wyplata: "Brak danych", metoda: "Brak danych",
+    plusy: "Statyczny drawdown we wszystkich programach", minusy: "Małe konta startowe w programach 1-Step",
+    kod: "", rabat: "", link: "https://the5ers.com",
+    plany: [
+      { nazwa: "High Stakes (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak danych", konsFunded: false, minDni: "3 na fazę", szybka: false,
+        celPct: [10, 5], ddPct: 10, dzienPct: 5,
+        konta: [ { r: 2500, cena: null }, { r: 5000, cena: null }, { r: 10000, cena: null }, { r: 25000, cena: null },
+                 { r: 50000, cena: null, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: null, ddPct: 8, dzienPct: 4 } ] },
+      { nazwa: "Hyper Growth (1-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak danych", konsFunded: false, minDni: "0", szybka: false,
+        uwaga: "Limit dzienny wstrzymuje handel do końca dnia, ale nie zamyka konta.",
+        celPct: [10], ddPct: 6, dzienPct: 3,
+        konta: [ { r: 5000, cena: null }, { r: 10000, cena: null }, { r: 20000, cena: null } ] },
+      { nazwa: "Pro Growth (1-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak danych", konsFunded: false, minDni: "3 dni z zyskiem", szybka: false,
+        celPct: [10], ddPct: 6, dzienPct: 3,
+        konta: [ { r: 5000, cena: null }, { r: 10000, cena: null }, { r: 20000, cena: null }, { r: 50000, cena: null } ] }
+    ]
   }
 ];

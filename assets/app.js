@@ -15,36 +15,110 @@
 
   /* ---------- Porównywarka ---------- */
   var firms = window.EC_FIRMS || [];
+  var kat = "futures";
+  var pick = {}; // wybór w karcie: { nazwaFirmy: { p: indeks planu, r: rozmiar konta } }
+  var KAT_INFO = {
+    futures: "Kontrakty terminowe na giełdzie CME (ES, NQ i ich wersje micro) oraz perpy na indeksy. Kwoty celu i drawdownu w USD.",
+    cfd: "Kontrakty CFD u brokera firmy (US500, US100, GER40). Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
+  };
+
+  var usd = function (n) {
+    var d = n % 1 ? 2 : 0, parts = Number(n).toFixed(d).split(".");
+    return "$" + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + parts[1] : "");
+  };
+  var kSize = function (r) { return r >= 1000 ? fmt(r / 1000, r % 1000 ? 1 : 0) + "K" : String(r); };
+
+  function planOk(p) {
+    if ($("fStatic").checked && p.dd !== "statyczny") return false;
+    if ($("fNoCons").checked && p.konsFunded) return false;
+    if ($("fFast").checked && !p.szybka) return false;
+    return true;
+  }
+
+  function state(f, plans) {
+    var s = pick[f.nazwa] || (pick[f.nazwa] = {});
+    var p = plans.indexOf(f.plany[s.p]) >= 0 ? f.plany[s.p] : plans[0];
+    s.p = f.plany.indexOf(p);
+    var acc = null;
+    p.konta.forEach(function (a) { if (a.r === s.r) acc = a; });
+    if (!acc) { // domyślnie konto najbliższe 50K
+      acc = p.konta.reduce(function (b, a) { return Math.abs(a.r - 50000) < Math.abs(b.r - 50000) ? a : b; });
+      s.r = acc.r;
+    }
+    return { plan: p, acc: acc };
+  }
+
+  // wartości konta: zwraca { cel, dd, dzien } jako tekst
+  function values(p, a) {
+    if (p.celPct) {
+      var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
+      return {
+        cel: p.celPct.map(function (x) { return usd(a.r * x / 100); }).join(" + "),
+        celSub: p.celPct.map(function (x) { return x + "%"; }).join(" / ") + (p.celPct.length > 1 ? " (faza 1 / faza 2)" : ""),
+        dd: usd(a.r * ddp / 100), ddSub: ddp + "% · " + p.ddOpis,
+        dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
+      };
+    }
+    var t = function (v) { return v == null ? "brak" : typeof v === "number" ? usd(v) : v; };
+    return {
+      cel: t(a.cel), celSub: typeof a.cel === "number" ? fmt(a.cel / a.r * 100, 1) + "% konta" : "",
+      dd: a.dd == null ? "brak danych" : t(a.dd), ddSub: p.ddOpis + (typeof a.dd === "number" ? " · " + fmt(a.dd / a.r * 100, 1) + "%" : ""),
+      dzien: t(a.dzien), dzienSub: ""
+    };
+  }
 
   function renderFirms() {
     var idx = Array.prototype.map.call(document.querySelectorAll('input[name="idx"]:checked'), function (i) { return i.value; });
-    var list = firms.filter(function (f) {
-      if (idx.length && !idx.every(function (i) { return f.indeksy.indexOf(i) >= 0; })) return false;
-      if ($("fStatic").checked && f.dd !== "statyczny") return false;
-      if ($("fNoCons").checked && f.konsystencjaFunded) return false;
-      if ($("fFast").checked && !f.szybkaWyplata) return false;
-      return true;
+    ["futures", "cfd"].forEach(function (k) {
+      $("tab-" + k).setAttribute("aria-selected", String(k === kat));
+      $("tc-" + k).textContent = firms.filter(function (f) { return f.kat === k; }).length;
+    });
+    $("katInfo").textContent = KAT_INFO[kat];
+
+    var all = firms.filter(function (f) { return f.kat === kat; });
+    var list = [];
+    all.forEach(function (f) {
+      if (idx.length && !idx.every(function (i) { return f.indeksy.indexOf(i) >= 0; })) return;
+      var plans = f.plany.filter(planOk);
+      if (plans.length) list.push({ f: f, plans: plans, st: state(f, plans) });
     });
     var sort = $("sort").value;
-    if (sort === "price") list.sort(function (a, b) { return (a.cena == null ? 1e9 : a.cena) - (b.cena == null ? 1e9 : b.cena); });
-    if (sort === "name") list.sort(function (a, b) { return a.nazwa.localeCompare(b.nazwa, "pl"); });
+    if (sort === "price") list.sort(function (a, b) {
+      var x = a.st.acc.cena, y = b.st.acc.cena;
+      return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
+    });
+    if (sort === "name") list.sort(function (a, b) { return a.f.nazwa.localeCompare(b.f.nazwa, "pl"); });
 
-    $("count").textContent = "Pasujące firmy: " + list.length + " z " + firms.length;
+    $("count").textContent = "Pasujące firmy: " + list.length + " z " + all.length;
     $("firms").innerHTML = list.length ? list.map(card).join("") :
       '<p class="muted">Żadna firma nie spełnia wszystkich filtrów. Odznacz któryś z nich.</p>';
   }
 
-  function card(f) {
+  function seg(cls, items, active, label) {
+    return '<div class="seg ' + cls + '" role="group" aria-label="' + label + '">' + items.map(function (it) {
+      return '<button type="button" data-v="' + esc(it.v) + '" aria-pressed="' + (it.v === active) + '">' + esc(it.t) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function card(x) {
+    var f = x.f, p = x.st.plan, a = x.st.acc, v = values(p, a);
     var tags = [
-      '<li class="' + (f.dd === "statyczny" ? "good" : "warn") + '">DD ' + esc(f.dd) + "</li>",
-      '<li class="' + (f.konsystencjaFunded ? "warn" : "good") + '">' + (f.konsystencjaFunded ? "Konsystencja w funded" : "Bez konsystencji") + "</li>"
+      '<li class="' + (p.dd === "statyczny" ? "good" : "warn") + '">DD ' + esc(p.dd) + "</li>",
+      '<li class="' + (p.konsFunded ? "warn" : "good") + '">' + (p.konsFunded ? "Konsystencja w funded" : "Bez konsystencji w funded") + "</li>"
     ];
-    if (f.szybkaWyplata) tags.push('<li class="good">Szybka wypłata</li>');
+    if (p.szybka) tags.push('<li class="good">Szybka wypłata</li>');
     if (f.indeksy.indexOf("DAX") >= 0) tags.push('<li class="good">DAX</li>');
 
-    var price = f.cena != null ? "$" + fmt(f.cena) + " <small>/ 50K</small>" : "<small>cena u firmy</small>";
+    var plans = x.plans.length > 1
+      ? seg("plans", x.plans.map(function (q) { return { v: String(f.plany.indexOf(q)), t: q.nazwa }; }), String(f.plany.indexOf(p)), "Rodzaj konta")
+      : '<p class="oneplan">' + esc(p.nazwa) + "</p>";
+    var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r) }; }), String(a.r), "Wielkość konta");
+
+    var stat = function (label, val, sub) {
+      return '<div class="st"><dt>' + label + "</dt><dd>" + esc(val) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</dd></div>";
+    };
     var code = f.kod
-      ? '<button type="button" data-code="' + esc(f.kod) + '" title="Kliknij, aby skopiować">' + esc(f.kod) + "</button>" +
+      ? '<button type="button" class="codebtn" data-code="' + esc(f.kod) + '" title="Kliknij, aby skopiować">' + esc(f.kod) + "</button>" +
         (f.rabat ? ' <span class="small muted">' + esc(f.rabat) + "</span>" : "")
       : '<span class="soon">Kod rabatowy wkrótce</span>';
     var link = f.link
@@ -54,12 +128,20 @@
       return '<dl class="kv">' + rows.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>";
     };
 
-    return '<article class="card">' +
-      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.plan) + " · " + esc(f.typ) + '</p></div><div class="price">' + price + "</div></div>" +
+    return '<article class="card" data-firm="' + esc(f.nazwa) + '">' +
+      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div></div>" +
+      plans + sizes +
+      '<dl class="stats4">' +
+        stat("Cena", a.cena != null ? usd(a.cena) : "u firmy", a.cena != null ? "katalogowa, przed rabatem" : "") +
+        stat("Cel zysku", v.cel, v.celSub) +
+        stat("Max drawdown", v.dd, v.ddSub) +
+        stat("Limit dzienny", v.dzien, v.dzienSub) +
+      "</dl>" +
       '<ul class="tags">' + tags.join("") + "</ul>" +
-      kv([["Drawdown", f.drawdown], ["Wypłata", f.wyplata], ["Cel zysku", f.cel]]) +
+      (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "") +
       "<details><summary>Szczegóły</summary>" +
-        kv([["Instrumenty", f.instrumenty], ["Min. dni", f.minDni], ["Konsystencja", f.konsystencja + " (ewaluacja / funded)"], ["Metoda wypłaty", f.metoda]]) +
+        kv([["Konsystencja", p.kons + " (ewaluacja / funded)"], ["Min. dni", p.minDni], ["Wypłata", p.wyplata || f.wyplata],
+            ["Metoda wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
       "</details>" +
       '<div class="code"><div>' + code + "</div>" + link + "</div>" +
@@ -68,12 +150,35 @@
   }
 
   document.querySelector(".filters").addEventListener("change", renderFirms);
+  document.querySelector(".tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-kat]");
+    if (!b || b.dataset.kat === kat) return;
+    kat = b.dataset.kat;
+    renderFirms();
+  });
+  document.querySelector(".tabs").addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    kat = kat === "futures" ? "cfd" : "futures";
+    renderFirms();
+    $("tab-" + kat).focus();
+  });
   $("firms").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-code]");
+    var c = e.target.closest("button[data-code]");
+    if (c) {
+      var code = c.getAttribute("data-code");
+      var done = function () { c.textContent = "Skopiowano"; setTimeout(function () { c.textContent = code; }, 1400); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
+      return;
+    }
+    var b = e.target.closest(".seg button");
     if (!b) return;
-    var c = b.getAttribute("data-code");
-    var done = function () { b.textContent = "Skopiowano"; setTimeout(function () { b.textContent = c; }, 1400); };
-    if (navigator.clipboard) navigator.clipboard.writeText(c).then(done, done); else done();
+    var name = b.closest(".card").getAttribute("data-firm");
+    var s = pick[name] || (pick[name] = {});
+    if (b.parentNode.classList.contains("plans")) s.p = +b.dataset.v; else s.r = +b.dataset.v;
+    var sel = b.parentNode.classList.contains("plans") ? ".plans" : ".sizes";
+    renderFirms();
+    var again = document.querySelector('.card[data-firm="' + name.replace(/"/g, '\\"') + '"] ' + sel + ' button[aria-pressed="true"]');
+    if (again) again.focus();
   });
   renderFirms();
 
