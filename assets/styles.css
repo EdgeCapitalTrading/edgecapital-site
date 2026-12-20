@@ -228,3 +228,10 @@ h1,h2,h3{color:var(--navy)}
 .card .code button:hover{border-color:var(--navy,var(--text));color:var(--navy,var(--text))}
 .tabs button:focus-visible,.seg button:focus-visible{outline-color:var(--navy,var(--text))}
 .rules dd{white-space:pre-line}
+
+/* Rynki i cechy konta */
+.chips{display:contents}
+.rynki{margin:-10px 0 0;font-size:.8rem;color:var(--muted)}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.feats li{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(11,31,58,.06);color:var(--navy);font-size:.78rem;font-weight:600}
+.feats li::before{content:"";width:10px;height:6px;border-left:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(-45deg) translate(1px,-1px)}

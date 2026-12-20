@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edge Capital – porównywarka prop firm i kalkulatory dla traderów indeksów</title>
-<meta name="description" content="Porównaj prop firmy na S&amp;P 500, Nasdaq i DAX: drawdown, konsystencja, szybkość wypłat, kody rabatowe. Kalkulator wielkości pozycji ES, NQ, FDAX i matematyka challenge'u.">
+<meta name="description" content="Porównaj prop firmy futures i CFD w jednym miejscu: drawdown, konsystencja, skalowanie, szybkość i metody wypłat, kody rabatowe. Kalkulator wielkości pozycji ES, NQ, FDAX i matematyka challenge'u.">
 <meta property="og:title" content="Edge Capital – prop firmy i kalkulatory dla traderów indeksów">
-<meta property="og:description" content="Porównywarka prop firm, kalkulator pozycji NQ/ES/DAX i matematyka challenge'u.">
+<meta property="og:description" content="Porównaj prop firmy futures i CFD i zobacz, które pasują do Twojego stylu handlu.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://edgecapital.pl/">
 <link rel="canonical" href="https://edgecapital.pl/">
@@ -33,7 +33,7 @@
 <section class="hero">
   <div class="wrap">
         <h1>Przewaga zaczyna się od liczb.</h1>
-    <p class="lead">Prop firmy porównane po regułach, które decydują o wypłacie. Wielkość pozycji na NQ, ES i DAX. Realny koszt zdobycia konta funded.</p>
+    <p class="lead">Porównaj prop firmy futures i CFD w jednym miejscu i zobacz, które pasują do Twojego stylu handlu, zanim zapłacisz za challenge.</p>
     <div class="cta">
       <a class="btn primary" href="#propy">Porównaj prop firmy</a>
       <a class="btn link" href="#kalkulator">Policz pozycję →</a>
@@ -54,16 +54,15 @@
     <p id="katInfo" class="katinfo"></p>
     <div class="filters" role="group" aria-label="Filtry">
       <div class="fgroup">
-        <span class="flabel">Indeks</span>
-        <label class="chip"><input type="checkbox" name="idx" value="ES"> S&amp;P (ES)</label>
-        <label class="chip"><input type="checkbox" name="idx" value="NQ"> Nasdaq (NQ)</label>
-        <label class="chip"><input type="checkbox" name="idx" value="DAX"> DAX</label>
+        <span class="flabel">Rynki</span>
+        <span id="fRynki" class="chips"></span>
       </div>
       <div class="fgroup">
         <span class="flabel">Reguły</span>
         <label class="chip"><input type="checkbox" id="fStatic"> Statyczny drawdown</label>
         <label class="chip"><input type="checkbox" id="fNoCons"> Bez konsystencji w funded</label>
         <label class="chip"><input type="checkbox" id="fFast"> Szybka wypłata (1–2 dni)</label>
+        <label class="chip"><input type="checkbox" id="fScale"> Skalowanie konta</label>
       </div>
       <div class="fgroup">
         <label class="flabel" for="sort">Sortuj</label>
