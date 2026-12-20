@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polityka prywatności · Edge Capital</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="./">edge<b>capital</b></a>
+    <nav aria-label="Główna nawigacja"><a href="./">Strona główna</a></nav>
+  </div>
+</header>
+<main class="block">
+  <div class="wrap legal">
+    <h1>Polityka prywatności</h1>
+    <p>Ta strona opisuje, jakie dane zbiera serwis edgecapital.pl i co z nimi robimy.</p>
+
+    <h2>Administrator danych</h2>
+    <p>Administratorem danych jest <span id="admNazwa">Edge Capital</span>. W sprawach danych osobowych napisz na <span id="admEmail">adres podany w stopce wiadomości, którą od nas dostałeś</span>.</p>
+
+    <h2>Co zbieramy</h2>
+    <p>Strona nie używa plików cookie ani narzędzi analitycznych. Kalkulatory działają w Twojej przeglądarce i nie wysyłają żadnych danych.</p>
+    <p>Jedyne dane, które zbieramy, to adres e-mail, jeśli sam zapiszesz się na alerty o promocjach.</p>
+
+    <h2>Alerty o promocjach</h2>
+    <ul>
+      <li><b>Cel:</b> wysyłka wiadomości o promocjach prop firm i zmianach ich reguł.</li>
+      <li><b>Podstawa:</b> Twoja zgoda (art. 6 ust. 1 lit. a RODO). Możesz ją wycofać w każdej chwili, klikając link „wypisz się” w każdej wiadomości albo pisząc do nas. Wycofanie zgody nie wpływa na zgodność z prawem wcześniejszej wysyłki.</li>
+      <li><b>Jak długo:</b> do czasu wycofania zgody.</li>
+      <li><b>Kto przetwarza dane w naszym imieniu:</b> dostawca systemu newsletterowego (np. Brevo), z którym mamy umowę powierzenia przetwarzania danych.</li>
+      <li><b>Potwierdzenie zapisu:</b> po zapisie dostaniesz maila z linkiem potwierdzającym. Bez kliknięcia nie wyślemy Ci żadnych alertów.</li>
+    </ul>
+
+    <h2>Twoje prawa</h2>
+    <p>Masz prawo do dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także do wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</p>
+
+    <p class="small muted">Ostatnia aktualizacja: grudzień 2026.</p>
+  </div>
+</main>
+<script src="assets/config.js"></script>
+<script>
+  (function () {
+    var a = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
+    if (a.nazwa) document.getElementById("admNazwa").textContent = a.nazwa;
+    if (a.email) {
+      var l = document.createElement("a"); l.href = "mailto:" + a.email; l.textContent = a.email;
+      var s = document.getElementById("admEmail"); s.textContent = ""; s.appendChild(l);
+    }
+  })();
+</script>
+</body>
+</html>
