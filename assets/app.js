@@ -63,6 +63,7 @@
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
       "</details>" +
       '<div class="code"><div>' + code + "</div>" + link + "</div>" +
+      (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") +
       "</article>";
   }
 

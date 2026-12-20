@@ -86,6 +86,7 @@ input:hover,select:hover{border-color:var(--dim)}
 .code button{font:500 .82rem ui-monospace,Menlo,monospace;background:transparent;border:1px dashed var(--dim);color:var(--text);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
 .code button:hover{border-color:var(--accent);color:var(--accent)}
 .code .soon{color:var(--dim);font-size:.8rem}
+.disc{margin:8px 0 0;font-size:.72rem;line-height:1.4;color:var(--dim)}
 .note{margin:24px 0 0;font-size:.82rem;color:var(--dim);max-width:720px}
 .note b{color:var(--muted);font-weight:500}
 #count{margin:0 0 14px;color:var(--dim)}
