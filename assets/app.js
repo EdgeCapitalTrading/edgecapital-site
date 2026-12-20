@@ -18,8 +18,8 @@
   var kat = "futures";
   var pick = {}; // wybór w karcie: { nazwaFirmy: { p: indeks planu, r: rozmiar konta } }
   var KAT_INFO = {
-    futures: "Kontrakty terminowe na giełdzie CME (ES, NQ i ich wersje micro) oraz perpy na indeksy. Kwoty celu i drawdownu w USD.",
-    cfd: "Kontrakty CFD u brokera firmy (US500, US100, GER40). Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
+    futures: "Kontrakty terminowe z giełd CME (indeksy, surowce, metale, waluty, obligacje) oraz perpy na indeksy. Kwoty celu i drawdownu w USD.",
+    cfd: "Kontrakty CFD u brokera firmy (forex, indeksy, surowce, metale, krypto). Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
   };
 
   var usd = function (n) {
@@ -32,6 +32,7 @@
     if ($("fStatic").checked && p.dd !== "statyczny") return false;
     if ($("fNoCons").checked && p.konsFunded) return false;
     if ($("fFast").checked && !p.szybka) return false;
+    if ($("fScale").checked && !p.skalowanie) return false;
     return true;
   }
 
@@ -68,8 +69,34 @@
     };
   }
 
+  var RYNKI = ["Indeksy", "Forex", "Surowce", "Metale", "Krypto", "Akcje", "Obligacje"];
+
+  // filtr rynków: tylko te, które są u firm z wybranej zakładki
+  function renderMarkets() {
+    var on = {};
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="rynek"]:checked'), function (i) { on[i.value] = 1; });
+    var have = {};
+    firms.forEach(function (f) { if (f.kat === kat) f.rynki.forEach(function (r) { have[r] = 1; }); });
+    $("fRynki").innerHTML = RYNKI.filter(function (r) { return have[r]; }).map(function (r) {
+      return '<label class="chip"><input type="checkbox" name="rynek" value="' + r + '"' + (on[r] ? " checked" : "") + "> " + r + "</label>";
+    }).join("");
+  }
+
+  // cechy, które nadają charakter kontu (pokazywane nad regułami)
+  function cechy(f, p, a) {
+    var out = [];
+    if (p.dd === "statyczny") out.push("Statyczny drawdown");
+    if (!p.konsFunded && p.kons && !/brak danych/i.test(p.kons)) out.push("Bez konsystencji w funded");
+    if (p.szybka) out.push("Szybka wypłata");
+    if (p.skalowanie) out.push("Skalowanie konta");
+    if (/^0/.test(p.minDni)) out.push("Bez minimum dni");
+    var noDaily = p.celPct ? !(a.dzienPct != null ? a.dzienPct : p.dzienPct) : a.dzien == null;
+    if (noDaily) out.push("Bez limitu dziennego");
+    return out.concat(p.cechy || [], f.cechy || []);
+  }
+
   function renderFirms() {
-    var idx = Array.prototype.map.call(document.querySelectorAll('input[name="idx"]:checked'), function (i) { return i.value; });
+    var idx = Array.prototype.map.call(document.querySelectorAll('input[name="rynek"]:checked'), function (i) { return i.value; });
     ["futures", "cfd"].forEach(function (k) {
       $("tab-" + k).setAttribute("aria-selected", String(k === kat));
       $("tc-" + k).textContent = firms.filter(function (f) { return f.kat === k; }).length;
@@ -79,7 +106,7 @@
     var all = firms.filter(function (f) { return f.kat === kat; });
     var list = [];
     all.forEach(function (f) {
-      if (idx.length && !idx.every(function (i) { return f.indeksy.indexOf(i) >= 0; })) return;
+      if (idx.length && !idx.every(function (i) { return f.rynki.indexOf(i) >= 0; })) return;
       var plans = f.plany.filter(planOk);
       if (plans.length) list.push({ f: f, plans: plans, st: state(f, plans) });
     });
@@ -139,19 +166,20 @@
     var price = '<div class="price"><span class="pl">Cena konta ' + kSize(a.r) + "</span><b>" +
       (a.cena != null ? usd(a.cena) : "u firmy") + "</b>" +
       (a.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>";
-    var tags = (f.indeksy.indexOf("DAX") >= 0 ? '<li class="good">DAX</li>' : "") +
-      (p.szybka ? '<li class="good">Szybka wypłata</li>' : "");
+    var feats = cechy(f, p, a);
     var kv = function (r) {
       return '<dl class="kv">' + r.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>";
     };
 
     return '<article class="card" data-firm="' + esc(f.nazwa) + '">' +
       '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f) + "</div>" +
-      plans + sizes + rule +
-      (tags ? '<ul class="tags">' + tags + "</ul>" : "") +
+      '<p class="rynki">' + f.rynki.map(esc).join(" · ") + "</p>" +
+      plans + sizes +
+      (feats.length ? '<ul class="feats" aria-label="Cechy konta">' + feats.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
+      rule +
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "") +
       "<details><summary>Więcej o firmie</summary>" +
-        kv([["Instrumenty", f.instrumenty], ["Metoda wypłaty", f.metoda]]) +
+        kv([["Metody wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
       "</details>" +
       '<div class="buybox">' + price + '<div class="code">' + code + "</div>" + link + "</div>" +
@@ -164,11 +192,13 @@
     var b = e.target.closest("button[data-kat]");
     if (!b || b.dataset.kat === kat) return;
     kat = b.dataset.kat;
+    renderMarkets();
     renderFirms();
   });
   document.querySelector(".tabs").addEventListener("keydown", function (e) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     kat = kat === "futures" ? "cfd" : "futures";
+    renderMarkets();
     renderFirms();
     $("tab-" + kat).focus();
   });
@@ -190,6 +220,7 @@
     var again = document.querySelector('.card[data-firm="' + name.replace(/"/g, '\\"') + '"] ' + sel + ' button[aria-pressed="true"]');
     if (again) again.focus();
   });
+  renderMarkets();
   renderFirms();
 
   /* ---------- Kalkulator pozycji ---------- */
