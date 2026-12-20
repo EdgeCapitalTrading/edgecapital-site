@@ -100,6 +100,12 @@
     }).join("") + "</div>";
   }
 
+  function logo(f) {
+    if (f.logo) return '<img class="flogo" src="' + esc(f.logo) + '" alt="Logo ' + esc(f.nazwa) + '" width="40" height="40" loading="lazy">';
+    var ini = f.nazwa.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
+    return '<span class="flogo mono" aria-hidden="true">' + esc(ini) + "</span>";
+  }
+
   function card(x) {
     var f = x.f, p = x.st.plan, a = x.st.acc, v = values(p, a);
     var tags = [
@@ -129,7 +135,7 @@
     };
 
     return '<article class="card" data-firm="' + esc(f.nazwa) + '">' +
-      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div></div>" +
+      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f) + "</div>" +
       plans + sizes +
       '<dl class="stats4">' +
         stat("Cena", a.cena != null ? usd(a.cena) : "u firmy", a.cena != null ? "katalogowa, przed rabatem" : "") +
