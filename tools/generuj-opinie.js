@@ -144,7 +144,7 @@ function strona(f) {
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a></div>' +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n</body>\n</html>\n";
+    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n</body>\n</html>\n";
 }
 
 function indeks() {
@@ -159,7 +159,7 @@ function indeks() {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
           (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : "") + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
-    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "</body>\n</html>\n";
+    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n</body>\n</html>\n";
 }
 
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
