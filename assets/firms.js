@@ -3,7 +3,7 @@
   Propy zmieniają reguły i ceny co kilka miesięcy – sprawdzaj przed publikacją.
 
   STRUKTURA
-  firma: nazwa, kat ("futures" | "cfd"), typ, instrumenty, indeksy ["ES","NQ","DAX"],
+  firma: nazwa, logo (opcjonalnie, ścieżka do kwadratowego PNG; bez logo pokazuje się monogram), kat ("futures" | "cfd"), typ, instrumenty, indeksy ["ES","NQ","DAX"],
          wyplata, metoda, plusy, minusy, kod, rabat, link, plany[]
   plan:  nazwa, dd ("statyczny" | "trailing"), ddOpis, kons (tekst: ewaluacja / funded),
          konsFunded (true = jest reguła konsystencji w funded), minDni, szybka (true = wypłata w 1–2 dni),
@@ -128,7 +128,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Bulenox", kat: "futures", typ: "Futures CME",
+    nazwa: "Bulenox", logo: "assets/logos/bulenox.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "Brak danych",
     plusy: "Duże konto 250K, Fast Track z wypłatą tego samego dnia", minusy: "1 profil na gospodarstwo, aktywacja konta płatna osobno",
@@ -146,7 +146,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Phidias", kat: "futures", typ: "Futures CME",
+    nazwa: "Phidias", logo: "assets/logos/phidias.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont",
@@ -197,7 +197,7 @@ window.EC_FIRMS = [
 
   /* ---------------- CFD ---------------- */
   {
-    nazwa: "FTMO", kat: "cfd", typ: "CFD",
+    nazwa: "FTMO", logo: "assets/logos/ftmo.png", kat: "cfd", typ: "CFD",
     instrumenty: "CFD: GER40, US500, US100 i inne", indeksy: ["ES", "NQ", "DAX"],
     wyplata: "Pierwsza po 14 dniach od pierwszej transakcji", metoda: "Przelew lub krypto",
     plusy: "Najdłużej działająca marka, DAX dostępny", minusy: "14 dni do pierwszej wypłaty",
@@ -230,7 +230,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "The5ers", kat: "cfd", typ: "CFD",
+    nazwa: "The5ers", logo: "assets/logos/the5ers.png", kat: "cfd", typ: "CFD",
     instrumenty: "CFD: forex, metale, indeksy, surowce, krypto", indeksy: ["ES", "NQ", "DAX"],
     wyplata: "Brak danych", metoda: "Brak danych",
     plusy: "Statyczny drawdown we wszystkich programach", minusy: "Małe konta startowe w programach 1-Step",
