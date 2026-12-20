@@ -341,3 +341,45 @@ button.btn.link{background:transparent;border:0}
 .hero{position:relative;overflow:hidden}
 .hero .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero .wrap{position:relative}
+
+/* Strony z opiniami */
+.oplink{display:inline-block;margin-top:12px;font-size:.85rem;color:var(--navy);font-weight:600}
+.op h1{margin:6px 0 4px;font-size:clamp(1.8rem,4vw,2.6rem)}
+.crumbs a{color:var(--muted)}
+.ophead{display:flex;gap:16px;align-items:center;margin:8px 0 28px}
+.ophead .flogo{width:56px;height:56px}
+.lead-s{margin:0;color:var(--muted)}
+.verified-i::before{content:"✓ ";color:var(--navy)}
+.opgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+.opside{position:sticky;top:84px;display:grid;gap:8px}
+.opside .buybox{margin:0}
+.opmain h2{font-size:1.35rem;margin:36px 0 12px}
+.opmain h2:first-child{margin-top:0}
+.opmain h3{font-size:1.05rem;margin:24px 0 10px}
+.op-sub{font-size:.95rem!important;margin:14px 0 6px!important}
+.opsum{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opsum>div{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.opsum h3{margin:0 0 6px!important;font-size:.9rem!important}
+.opsum p{margin:0;color:var(--muted);font-size:.92rem}
+.opl{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.opl li{position:relative;padding-left:24px;color:var(--muted);font-size:.95rem}
+.opl.ok li::before{content:"✓";position:absolute;left:0;color:var(--navy);font-weight:700}
+.opl.no li::before{content:"!";position:absolute;left:4px;color:var(--navy);font-weight:700}
+.op-kv{margin:0 0 12px}
+.op-kv div{grid-template-columns:140px 1fr}
+.op-table{font-size:.85rem}
+.op-table thead th{font-size:.8rem}
+.opfaq{border-bottom:1px solid var(--line);padding:12px 0}
+.opfaq summary{cursor:pointer;font-weight:600;color:var(--navy)}
+.opfaq p{margin:8px 0 0;color:var(--muted)}
+.op-src{margin-top:28px}
+.op-cmp{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.opcard{text-decoration:none;color:inherit}
+.opcard:hover{border-color:var(--navy)}
+.opmore{margin-top:auto;font-size:.85rem;font-weight:600;color:var(--navy)}
+.oplist{margin-bottom:12px}
+@media (max-width:900px){.opgrid{grid-template-columns:1fr}.opside{position:static;order:-1}.opsum{grid-template-columns:1fr}}
+.op{padding-top:40px}
+.opside .btn.primary{background:var(--navy);color:#fff;width:100%}
+.opside .btn.primary:hover{background:#13305a}
+.foot a{color:#c3cede}
