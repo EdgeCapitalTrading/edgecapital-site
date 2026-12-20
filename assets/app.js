@@ -35,37 +35,33 @@
   }
 
   function card(f) {
-    var badges = [];
-    badges.push('<span class="badge">' + esc(f.typ) + "</span>");
-    badges.push('<span class="badge ' + (f.dd === "statyczny" ? "good" : "warn") + '">DD ' + esc(f.dd) + "</span>");
-    badges.push('<span class="badge ' + (f.konsystencjaFunded ? "warn" : "good") + '">' + (f.konsystencjaFunded ? "Konsystencja w funded" : "Bez konsystencji w funded") + "</span>");
-    if (f.szybkaWyplata) badges.push('<span class="badge good">Szybka wypłata</span>');
-    if (f.indeksy.indexOf("DAX") >= 0) badges.push('<span class="badge good">DAX</span>');
+    var tags = [
+      '<li class="' + (f.dd === "statyczny" ? "good" : "warn") + '">DD ' + esc(f.dd) + "</li>",
+      '<li class="' + (f.konsystencjaFunded ? "warn" : "good") + '">' + (f.konsystencjaFunded ? "Konsystencja w funded" : "Bez konsystencji") + "</li>"
+    ];
+    if (f.szybkaWyplata) tags.push('<li class="good">Szybka wypłata</li>');
+    if (f.indeksy.indexOf("DAX") >= 0) tags.push('<li class="good">DAX</li>');
 
-    var price = f.cena != null
-      ? "$" + fmt(f.cena) + "<small>challenge 50K</small>"
-      : '<small>cena: sprawdź u firmy</small>';
+    var price = f.cena != null ? "$" + fmt(f.cena) + " <small>/ 50K</small>" : "<small>cena u firmy</small>";
     var code = f.kod
       ? '<button type="button" data-code="' + esc(f.kod) + '" title="Kliknij, aby skopiować">' + esc(f.kod) + "</button>" +
-        (f.rabat ? '<span class="small muted">' + esc(f.rabat) + "</span>" : "")
+        (f.rabat ? ' <span class="small muted">' + esc(f.rabat) + "</span>" : "")
       : '<span class="soon">Kod rabatowy wkrótce</span>';
     var link = f.link
-      ? '<a class="btn primary sm" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa) + "</a>"
+      ? '<a class="btn primary sm" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź</a>'
       : "";
+    var kv = function (rows) {
+      return '<dl class="kv">' + rows.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>";
+    };
 
     return '<article class="card">' +
-      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><div class="plan">' + esc(f.plan) + '</div></div><div class="price">' + price + "</div></div>" +
-      '<div class="badges">' + badges.join("") + "</div>" +
-      '<dl class="spec">' +
-        "<dt>Instrumenty</dt><dd>" + esc(f.instrumenty) + "</dd>" +
-        "<dt>Cel zysku</dt><dd>" + esc(f.cel) + "</dd>" +
-        "<dt>Drawdown</dt><dd>" + esc(f.drawdown) + "</dd>" +
-        "<dt>Min. dni</dt><dd>" + esc(f.minDni) + "</dd>" +
-        "<dt>Konsystencja</dt><dd>" + esc(f.konsystencja) + " <span class='muted small'>(ewal. / funded)</span></dd>" +
-        "<dt>Wypłata</dt><dd>" + esc(f.wyplata) + "</dd>" +
-        "<dt>Metoda</dt><dd>" + esc(f.metoda) + "</dd>" +
-      "</dl>" +
-      '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
+      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.plan) + " · " + esc(f.typ) + '</p></div><div class="price">' + price + "</div></div>" +
+      '<ul class="tags">' + tags.join("") + "</ul>" +
+      kv([["Drawdown", f.drawdown], ["Wypłata", f.wyplata], ["Cel zysku", f.cel]]) +
+      "<details><summary>Szczegóły</summary>" +
+        kv([["Instrumenty", f.instrumenty], ["Min. dni", f.minDni], ["Konsystencja", f.konsystencja + " (ewaluacja / funded)"], ["Metoda wypłaty", f.metoda]]) +
+        '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
+      "</details>" +
       '<div class="code"><div>' + code + "</div>" + link + "</div>" +
       "</article>";
   }
