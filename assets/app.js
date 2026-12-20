@@ -95,6 +95,16 @@
     return out.concat(p.cechy || [], f.cechy || []);
   }
 
+  // drawdown konta w USD (null, gdy nieznany) i koszt za 1 000 USD drawdownu
+  function ddKwota(p, a) {
+    if (p.celPct) return a.r * (a.ddPct != null ? a.ddPct : p.ddPct) / 100;
+    return typeof a.dd === "number" ? a.dd : null;
+  }
+  function per1k(p, a) {
+    var d = ddKwota(p, a);
+    return a.cena != null && d ? a.cena / d * 1000 : null;
+  }
+
   function renderFirms() {
     var idx = Array.prototype.map.call(document.querySelectorAll('input[name="rynek"]:checked'), function (i) { return i.value; });
     ["futures", "cfd"].forEach(function (k) {
@@ -113,6 +123,10 @@
     var sort = $("sort").value;
     if (sort === "price") list.sort(function (a, b) {
       var x = a.st.acc.cena, y = b.st.acc.cena;
+      return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
+    });
+    if (sort === "dd") list.sort(function (a, b) {
+      var x = per1k(a.st.plan, a.st.acc), y = per1k(b.st.plan, b.st.acc);
       return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
     });
     if (sort === "name") list.sort(function (a, b) { return a.f.nazwa.localeCompare(b.f.nazwa, "pl"); });
@@ -165,7 +179,12 @@
       : "";
     var price = '<div class="price"><span class="pl">Cena konta ' + kSize(a.r) + "</span><b>" +
       (a.cena != null ? usd(a.cena) : "u firmy") + "</b>" +
-      (a.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>";
+      (a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + "katalogowa, przed rabatem</small>" : "") + "</div>";
+    var k = per1k(p, a);
+    var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
+    var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
+    var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
+      (inCmp ? "W porównaniu" : "Porównaj") + "</button>";
     var feats = cechy(f, p, a);
     var kv = function (r) {
       return '<dl class="kv">' + r.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>";
@@ -182,7 +201,7 @@
         kv([["Metody wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
       "</details>" +
-      '<div class="buybox">' + price + '<div class="code">' + code + "</div>" + link + "</div>" +
+      '<div class="buybox">' + price + per + '<div class="code">' + code + "</div>" + link + cmpBtn + "</div>" +
       (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") +
       "</article>";
   }
@@ -203,6 +222,8 @@
     $("tab-" + kat).focus();
   });
   $("firms").addEventListener("click", function (e) {
+    var cb = e.target.closest("button[data-cmp]");
+    if (cb) { cmpToggle(cb.getAttribute("data-cmp")); return; }
     var c = e.target.closest("button[data-code]");
     if (c) {
       var code = c.getAttribute("data-code");
@@ -220,8 +241,103 @@
     var again = document.querySelector('.card[data-firm="' + name.replace(/"/g, '\\"') + '"] ' + sel + ' button[aria-pressed="true"]');
     if (again) again.focus();
   });
+  /* ---------- Porównanie kont obok siebie ---------- */
+  var cmp = []; // klucze "firma|plan|rozmiar", max 3
+  function cmpHas(k) { return cmp.indexOf(k) >= 0; }
+  function cmpFind(k) {
+    var t = k.split("|"), f = null, p = null, a = null;
+    firms.forEach(function (x) { if (x.nazwa === t[0]) f = x; });
+    if (f) f.plany.forEach(function (q) { if (q.nazwa === t[1]) p = q; });
+    if (p) p.konta.forEach(function (q) { if (String(q.r) === t[2]) a = q; });
+    return a ? { f: f, p: p, a: a } : null;
+  }
+  function cmpToggle(k) {
+    var i = cmp.indexOf(k);
+    if (i >= 0) cmp.splice(i, 1);
+    else if (cmp.length >= 3) { $("cmpMsg").textContent = "Możesz porównać maksymalnie 3 konta. Usuń któreś, aby dodać nowe."; return; }
+    else cmp.push(k);
+    $("cmpMsg").textContent = "";
+    renderFirms();
+    renderCmpBar();
+    var again = document.querySelector('button[data-cmp="' + k.replace(/"/g, '\\"') + '"]');
+    if (again) again.focus();
+  }
+  function renderCmpBar() {
+    $("cmpBar").hidden = !cmp.length;
+    $("cmpList").textContent = cmp.map(function (k) { var t = k.split("|"); return t[0] + " " + t[1] + " " + kSize(+t[2]); }).join(" · ");
+    $("cmpShow").disabled = cmp.length < 2;
+    $("cmpShow").textContent = cmp.length < 2 ? "Dodaj jeszcze jedno konto" : "Porównaj (" + cmp.length + ")";
+  }
+  function renderCmpTable() {
+    var cols = cmp.map(cmpFind).filter(Boolean);
+    var rows = [
+      ["Cena", function (c) { return c.a.cena != null ? usd(c.a.cena) + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
+      ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
+      ["Cel zysku", function (c) { return values(c.p, c.a).cel; }],
+      ["Max drawdown", function (c) { var v = values(c.p, c.a); return v.dd + "\n" + v.ddSub; }],
+      ["Limit dzienny", function (c) { return values(c.p, c.a).dzien; }],
+      ["Min. dni", function (c) { return c.p.minDni; }],
+      ["Konsystencja (ewaluacja / funded)", function (c) { return c.p.kons; }],
+      ["Wypłata", function (c) { return c.p.wyplata || c.f.wyplata; }],
+      ["Podział zysku", function (c) { return c.p.split || "–"; }],
+      ["Metody wypłaty", function (c) { return c.f.metoda; }],
+      ["Rynki", function (c) { return c.f.rynki.join(", "); }],
+      ["Cechy konta", function (c) { return cechy(c.f, c.p, c.a).join("\n") || "–"; }]
+    ];
+    // najniższy koszt za 1 000 USD DD wyróżniony
+    var best = null;
+    cols.forEach(function (c) { var k = per1k(c.p, c.a); if (k != null && (best == null || k < best)) best = k; });
+    $("cmpTable").innerHTML = "<thead><tr><th scope=\"col\"><span class=\"sr\">Parametr</span></th>" + cols.map(function (c) {
+      return '<th scope="col">' + esc(c.f.nazwa) + "<small>" + esc(c.p.nazwa) + " · " + kSize(c.a.r) + "</small></th>";
+    }).join("") + "</tr></thead><tbody>" + rows.map(function (r) {
+      return '<tr><th scope="row">' + r[0] + "</th>" + cols.map(function (c) {
+        var hi = r[2] && best != null && cols.length > 1 && per1k(c.p, c.a) === best;
+        return "<td" + (hi ? ' class="best"' : "") + ">" + esc(r[1](c)) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+  }
+  $("cmpShow").addEventListener("click", function () {
+    renderCmpTable();
+    var d = $("cmpDlg");
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  });
+  $("cmpClose").addEventListener("click", function () { var d = $("cmpDlg"); if (d.close) d.close(); else d.removeAttribute("open"); });
+  $("cmpClear").addEventListener("click", function () { cmp = []; $("cmpMsg").textContent = ""; renderFirms(); renderCmpBar(); });
+
   renderMarkets();
   renderFirms();
+  renderCmpBar();
+
+  /* ---------- Alerty o promocjach (newsletter) ---------- */
+  (function () {
+    var form = $("nlForm"); if (!form) return;
+    var cfg = (window.EC_CONFIG && window.EC_CONFIG.newsletter) || {};
+    var msg = $("nlMsg");
+    if (!cfg.action) {
+      msg.textContent = "Zapisy ruszą wkrótce.";
+      form.querySelector("button").disabled = true;
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!cfg.action) return;
+      var email = $("nlEmail").value.trim();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var data = new URLSearchParams();
+      if (cfg.provider === "mailerlite") {
+        data.append("fields[email]", email); data.append("ml-submit", "1"); data.append("anticsrf", "true");
+      } else { // Brevo
+        data.append("EMAIL", email); data.append("OPT_IN", "1"); data.append("email_address_check", ""); data.append("locale", "pl");
+      }
+      var btn = form.querySelector("button");
+      btn.disabled = true; msg.textContent = "Zapisuję…";
+      fetch(cfg.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
+        form.reset();
+        msg.textContent = "Dzięki! Sprawdź skrzynkę i potwierdź zapis w mailu od nas.";
+      }, function () {
+        msg.textContent = "Nie udało się zapisać. Spróbuj ponownie za chwilę.";
+      }).then(function () { btn.disabled = false; });
+    });
+  })();
 
   /* ---------- Kalkulator pozycji ---------- */
   // pv: wartość 1 punktu na 1 kontrakt; cur: waluta instrumentu; step: minimalna wielkość

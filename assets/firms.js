@@ -11,7 +11,7 @@
   konto (futures): r (rozmiar USD), cena (USD, cena katalogowa; null = brak danych),
          cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy)
   cechy: firma i plan mogą mieć cechy, np. ["Do 20 kont naraz"] (pokazywane obok cech liczonych automatycznie),
-         plan może mieć skalowanie: true
+         plan może mieć skalowanie: true, abonament: true (cena to miesięczna subskrypcja)
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2], ddPct, dzienPct
          (konto może nadpisać ddPct / dzienPct)
 
@@ -54,7 +54,7 @@ window.EC_FIRMS = [
     plusy: "Marka FTMO, brak opłaty aktywacyjnej, brak konsystencji w funded", minusy: "Subskrypcja miesięczna, max 3 konta funded",
     kod: "", rabat: "", link: "https://ftmo.com/en/futures/",
     plany: [
-      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤40% / brak", konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
+      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤40% / brak", abonament: true, konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
         wyplata: "Po 4 dniach z zyskiem (150–450 USD+), wypłacasz 50% zysku, limit 2 500–4 000 USD",
         uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. W funded limit dzienny jest miękki (1 000–3 000 USD).",
         konta: [
@@ -62,7 +62,7 @@ window.EC_FIRMS = [
           { r: 100000, cena: 169, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, cena: 229, cel: 9000, dd: 4500, dzien: null }
         ] },
-      { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤50% / brak", konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
+      { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤50% / brak", abonament: true, konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
         wyplata: "Po 5 dniach z zyskiem (200–500 USD+), wypłacasz 100% zysku, limit 5 000–8 000 USD",
         uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Limit dzienny twardy.",
         konta: [

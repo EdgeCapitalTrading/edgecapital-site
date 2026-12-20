@@ -25,6 +25,7 @@
       <a href="#kalkulator">Kalkulator</a>
       <a href="#matematyka">Challenge</a>
       <a href="#komentarz">Komentarz</a>
+      <a href="#alerty">Alerty</a>
     </nav>
   </div>
 </header>
@@ -69,13 +70,51 @@
         <select id="sort">
           <option value="default">Domyślnie</option>
           <option value="price">Cena rosnąco (wybrane konto)</option>
+          <option value="dd">Koszt za 1 000 USD drawdownu</option>
           <option value="name">Nazwa A–Z</option>
         </select>
       </div>
     </div>
     <p id="count" class="muted small" aria-live="polite"></p>
     <div id="firms" class="cards"></div>
+    <p id="cmpMsg" class="muted small" aria-live="polite"></p>
     <p class="note"><b>Linki afiliacyjne.</b> Część przycisków to linki partnerskie. Jeśli kupisz przez nie challenge, Edge Capital może dostać prowizję, a Ty zwykle dostajesz rabat. Nie wpływa to na opis reguł.</p>
+  </div>
+</section>
+
+<div id="cmpBar" class="cmpbar" hidden>
+  <div class="wrap">
+    <span class="cmpl"><b>Porównanie:</b> <span id="cmpList"></span></span>
+    <button type="button" id="cmpClear" class="btn link">Wyczyść</button>
+    <button type="button" id="cmpShow" class="btn primary">Porównaj</button>
+  </div>
+</div>
+<dialog id="cmpDlg" class="cmpdlg" aria-labelledby="cmpTitle">
+  <div class="cmphead">
+    <h2 id="cmpTitle">Porównanie kont</h2>
+    <button type="button" id="cmpClose" class="btn link" aria-label="Zamknij porównanie">Zamknij</button>
+  </div>
+  <div class="cmpscroll"><table id="cmpTable" class="cmptable"></table></div>
+  <p class="small muted">Ceny katalogowe przed rabatem. Koszt za 1 000 USD drawdownu to cena konta podzielona przez jego maksymalny drawdown: im niższy, tym taniej kupujesz „miejsce na błąd”.</p>
+</dialog>
+
+<section id="alerty" class="block">
+  <div class="wrap">
+    <div class="nl panel">
+      <div>
+        <h2>Alerty o promocjach</h2>
+        <p>Prop firmy co chwilę dają rabaty 50–90%. Zapisz się, a napiszemy, gdy pojawi się duża promocja lub firma zmieni ważne reguły. Bez spamu, wypiszesz się jednym kliknięciem.</p>
+      </div>
+      <form id="nlForm" novalidate>
+        <label for="nlEmail">Adres e-mail</label>
+        <div class="nlrow">
+          <input type="email" id="nlEmail" name="email" required autocomplete="email" placeholder="twoj@email.pl">
+          <button type="submit" class="btn primary">Zapisz mnie</button>
+        </div>
+        <label class="consent"><input type="checkbox" id="nlZgoda" required> <span>Zgadzam się na otrzymywanie od Edge Capital wiadomości e-mail o promocjach prop firm i zmianach ich reguł. Zgodę mogę wycofać w każdej chwili. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</span></label>
+        <p id="nlMsg" class="small muted" aria-live="polite"></p>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -238,13 +277,14 @@
       </div>
       <div class="small muted">
         <p><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym i nie zarządza cudzymi pieniędzmi. Treści nie są rekomendacją w rozumieniu przepisów o obrocie instrumentami finansowymi ani poradą inwestycyjną. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Wyniki kalkulatorów to symulacje, a nie prognozy.</p>
-        <p id="privacy"><b>Prywatność:</b> strona nie używa plików cookie ani narzędzi śledzących. Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych.</p>
+        <p id="privacy"><b>Prywatność:</b> strona nie używa plików cookie ani narzędzi śledzących. Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych. Adres e-mail zbieramy tylko, gdy sam zapiszesz się na alerty. <a href="polityka-prywatnosci.html">Polityka prywatności</a>.</p>
       </div>
     </div>
     <p class="small muted">© <span id="year"></span> Edge Capital · edgecapital.pl</p>
   </div>
 </footer>
 
+<script src="assets/config.js"></script>
 <script src="assets/firms.js"></script>
 <script src="assets/app.js"></script>
 </body>
