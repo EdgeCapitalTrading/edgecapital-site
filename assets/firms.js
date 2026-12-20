@@ -19,7 +19,7 @@ window.EC_UPDATED = "grudzień 2026";
 window.EC_FIRMS = [
   /* ---------------- FUTURES ---------------- */
   {
-    nazwa: "Apex", kat: "futures", typ: "Futures CME",
+    nazwa: "Apex", logo: "assets/logos/apex.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME (ES, NQ, YM, RTY i inne)", indeksy: ["ES", "NQ"],
     wyplata: "5 dni kwalifikujących (250 USD+), max 6 wypłat z konta", metoda: "Plane, przelew",
     plusy: "Do 20 kont, copy trading w tym samym kierunku", minusy: "Reguła 50% w funded, obowiązkowy stop, opłata aktywacyjna konta PA",
@@ -44,7 +44,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Tradeify", kat: "futures", typ: "Futures CME",
+    nazwa: "Tradeify", logo: "assets/logos/tradeify.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
     wyplata: "Growth: 5 dni po 150 USD+, limit 1 500 USD", metoda: "Bank lub Slay Markets",
     plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
@@ -76,7 +76,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "FundedNext Futures", kat: "futures", typ: "Futures CME",
+    nazwa: "FundedNext Futures", logo: "assets/logos/fundednext.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
     wyplata: "Zależnie od planu", metoda: "Brak danych",
     plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
@@ -107,7 +107,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Lucid", kat: "futures", typ: "Futures CME",
+    nazwa: "Lucid", logo: "assets/logos/lucid.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME", indeksy: ["ES", "NQ"],
     wyplata: "Cykl ok. 2 dni roboczych", metoda: "Bank lub USDT",
     plusy: "Tanie ewaluacje, Flex bez konsystencji w funded", minusy: "Zakaz hedgingu także między różnymi firmami",
@@ -169,7 +169,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Vest Markets", kat: "futures", typ: "Perpy na indeksy",
+    nazwa: "Vest Markets", logo: "assets/logos/vest.png", kat: "futures", typ: "Perpy na indeksy",
     instrumenty: "Kontrakty perpetual ES, NQ, YM, RTY (24/5)", indeksy: ["ES", "NQ"],
     wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Brak DAX-a, wypłaty w krypto, brak licencji, krótka historia",
@@ -212,7 +212,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "FundedNext", kat: "cfd", typ: "CFD",
+    nazwa: "FundedNext", logo: "assets/logos/fundednext.png", kat: "cfd", typ: "CFD",
     instrumenty: "CFD: forex, indeksy (w tym DAX), surowce, krypto", indeksy: ["ES", "NQ", "DAX"],
     wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
     plusy: "Duży wybór planów i rozmiarów", minusy: "Brak cen w naszych danych, sprawdź na stronie",
