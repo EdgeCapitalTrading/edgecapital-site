@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Capital – porównywarka prop firm i kalkulatory dla traderów indeksów</title>
+<meta name="description" content="Porównaj prop firmy na S&amp;P 500, Nasdaq i DAX: drawdown, konsystencja, szybkość wypłat, kody rabatowe. Kalkulator wielkości pozycji ES, NQ, FDAX i matematyka challenge'u.">
+<meta property="og:title" content="Edge Capital – prop firmy i kalkulatory dla traderów indeksów">
+<meta property="og:description" content="Porównywarka prop firm, kalkulator pozycji NQ/ES/DAX i matematyka challenge'u.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://edgecapital.pl/">
+<link rel="canonical" href="https://edgecapital.pl/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="mark" aria-hidden="true"></span>Edge<b>Capital</b></a>
+    <nav aria-label="Główna nawigacja">
+      <a href="#propy">Prop firmy</a>
+      <a href="#kalkulator">Kalkulator pozycji</a>
+      <a href="#matematyka">Matematyka challenge'u</a>
+      <a href="#komentarz">Komentarz rynkowy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">S&amp;P 500 · Nasdaq 100 · DAX</p>
+    <h1>Przewaga zaczyna się od liczb,<br>nie od obietnic.</h1>
+    <p class="lead">Porównaj prop firmy po regułach, które naprawdę decydują o wypłacie, policz wielkość pozycji na NQ, ES i DAX i sprawdź, ile realnie kosztuje zdobycie konta funded.</p>
+    <div class="cta">
+      <a class="btn primary" href="#propy">Porównaj prop firmy</a>
+      <a class="btn ghost" href="#kalkulator">Policz pozycję</a>
+    </div>
+  </div>
+</section>
+
+<section id="propy" class="block">
+  <div class="wrap">
+    <div class="head">
+      <h2>Porównywarka prop firm</h2>
+      <p>Konta ok. 50K. Najważniejsze nie jest to, jak szybko zaliczysz challenge, tylko czy zysk z dobrego dnia da się wypłacić. Dane: <span id="updated"></span>. Propy zmieniają reguły co kilka miesięcy, więc przed zakupem sprawdź help center firmy.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filtry">
+      <div class="fgroup">
+        <span class="flabel">Indeks</span>
+        <label class="chip"><input type="checkbox" name="idx" value="ES"> S&amp;P (ES)</label>
+        <label class="chip"><input type="checkbox" name="idx" value="NQ"> Nasdaq (NQ)</label>
+        <label class="chip"><input type="checkbox" name="idx" value="DAX"> DAX</label>
+      </div>
+      <div class="fgroup">
+        <span class="flabel">Reguły</span>
+        <label class="chip"><input type="checkbox" id="fStatic"> Statyczny drawdown</label>
+        <label class="chip"><input type="checkbox" id="fNoCons"> Bez konsystencji w funded</label>
+        <label class="chip"><input type="checkbox" id="fFast"> Szybka wypłata (1–2 dni)</label>
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="sort">Sortuj</label>
+        <select id="sort">
+          <option value="default">Domyślnie</option>
+          <option value="price">Cena rosnąco</option>
+          <option value="name">Nazwa A–Z</option>
+        </select>
+      </div>
+    </div>
+    <p id="count" class="muted small" aria-live="polite"></p>
+    <div id="firms" class="cards"></div>
+    <p class="note"><b>Linki afiliacyjne.</b> Część przycisków to linki partnerskie. Jeśli kupisz przez nie challenge, Edge Capital może dostać prowizję, a Ty zwykle dostajesz rabat. Nie wpływa to na opis reguł.</p>
+  </div>
+</section>
+
+<section id="kalkulator" class="block alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Kalkulator wielkości pozycji</h2>
+      <p>Podaj kapitał (albo drawdown konta prop), ryzyko i stop w punktach. Kalkulator pokaże, ile kontraktów mini, micro albo lotów CFD możesz wziąć.</p>
+    </div>
+    <div class="calc">
+      <form id="posForm" class="panel" autocomplete="off">
+        <div class="row">
+          <label>Indeks
+            <select id="pIndex">
+              <option value="NQ">Nasdaq 100</option>
+              <option value="ES">S&amp;P 500</option>
+              <option value="DAX">DAX 40</option>
+            </select>
+          </label>
+          <label>Waluta konta
+            <select id="pCur">
+              <option>USD</option><option>EUR</option><option>PLN</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>Kapitał / drawdown konta
+            <input id="pCap" type="number" min="0" step="100" value="50000">
+          </label>
+          <label>Ryzyko
+            <div class="split">
+              <input id="pRisk" type="number" min="0" step="0.1" value="1">
+              <select id="pRiskMode" aria-label="Rodzaj ryzyka">
+                <option value="pct">% kapitału</option>
+                <option value="abs">kwota</option>
+              </select>
+            </div>
+          </label>
+        </div>
+        <div class="row">
+          <label>Stop (punkty)
+            <input id="pStop" type="number" min="0" step="0.25" value="40">
+          </label>
+          <label>Cel (punkty, opcjonalnie)
+            <input id="pTarget" type="number" min="0" step="0.25" value="80">
+          </label>
+        </div>
+        <details>
+          <summary>Kursy walut i CFD</summary>
+          <div class="row">
+            <label>EUR/USD <input id="fxEurUsd" type="number" step="0.0001" value="1.17"></label>
+            <label>USD/PLN <input id="fxUsdPln" type="number" step="0.0001" value="3.60"></label>
+          </div>
+          <div class="row">
+            <label>Wartość 1 pkt na 1 lot CFD (w walucie instrumentu)
+              <input id="cfdPt" type="number" step="0.01" value="1">
+            </label>
+            <label>Krok lota CFD
+              <input id="cfdStep" type="number" step="0.01" value="0.01">
+            </label>
+          </div>
+          <p class="muted small">Wpisz aktualne kursy. Wartość punktu CFD zależy od brokera lub propa (zwykle 1 USD/EUR za punkt na 1 lot), sprawdź specyfikację instrumentu.</p>
+        </details>
+      </form>
+      <div class="panel result">
+        <p class="muted small">Ryzyko na transakcję</p>
+        <p id="rAmount" class="big">–</p>
+        <table class="rtable">
+          <thead><tr><th>Instrument</th><th>Wartość 1 pkt</th><th>Pozycja</th><th>Realne ryzyko</th><th>Zysk na celu</th></tr></thead>
+          <tbody id="rBody"></tbody>
+        </table>
+        <p id="rWarn" class="warn" hidden></p>
+        <p class="muted small">Pozycja zaokrąglona w dół. Nie uwzględnia poślizgu, prowizji ani limitów kontraktów na koncie prop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="matematyka" class="block">
+  <div class="wrap">
+    <div class="head">
+      <h2>Matematyka challenge'u</h2>
+      <p>Symulacja Monte Carlo 10 000 prób: ile razy przy Twoim win rate, R:R i ryzyku dojdziesz do celu, zanim uderzysz w drawdown, i ile średnio wydasz, zanim dostaniesz konto.</p>
+    </div>
+    <div class="calc">
+      <form id="mcForm" class="panel" autocomplete="off">
+        <div class="row">
+          <label>Cena challenge'u (USD) <input id="mPrice" type="number" min="0" value="150"></label>
+          <label>Cel zysku (USD) <input id="mTarget" type="number" min="1" value="3000"></label>
+        </div>
+        <div class="row">
+          <label>Max drawdown (USD) <input id="mDD" type="number" min="1" value="2000"></label>
+          <label>Typ drawdownu
+            <select id="mDDType"><option value="static">Statyczny</option><option value="trailing">Trailing (od szczytu)</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <label>Win rate (%) <input id="mWR" type="number" min="1" max="99" value="45"></label>
+          <label>R:R (zysk / strata) <input id="mRR" type="number" min="0.1" step="0.1" value="2"></label>
+        </div>
+        <div class="row">
+          <label>Ryzyko na trade (USD) <input id="mRisk" type="number" min="1" value="400"></label>
+          <label>Limit transakcji <input id="mMax" type="number" min="1" value="60"></label>
+        </div>
+        <details>
+          <summary>Wartość oczekiwana po zaliczeniu (opcjonalnie)</summary>
+          <div class="row">
+            <label>Szansa na wypłatę z konta funded (%) <input id="mPPay" type="number" min="0" max="100" value="40"></label>
+            <label>Średnia wypłata (USD, po splicie) <input id="mPay" type="number" min="0" value="1500"></label>
+          </div>
+        </details>
+        <button class="btn primary" type="submit">Przelicz</button>
+      </form>
+      <div class="panel result">
+        <div class="stats">
+          <div><p class="muted small">Szansa zaliczenia</p><p id="mPass" class="big">–</p></div>
+          <div><p class="muted small">Średni koszt do konta funded</p><p id="mCost" class="big">–</p></div>
+          <div><p class="muted small">Średnio transakcji do celu</p><p id="mTrades" class="mid">–</p></div>
+          <div><p class="muted small">Wartość oczekiwana jednej próby</p><p id="mEV" class="mid">–</p></div>
+        </div>
+        <p id="mEdge" class="muted small"></p>
+        <div class="formula">
+          <p><b>Koszt do konta funded</b> = cena ÷ P(zaliczenie)</p>
+          <p><b>EV próby</b> = P(zaliczenie) × P(wypłata | funded) × średnia wypłata − cena</p>
+          <p class="muted small">Ten sam limit procentowy przy trailing drawdownie realnie obniża szansę zaliczenia, bo każdy nowy szczyt podnosi linię straty. Przełącz typ i porównaj.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="komentarz" class="block alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Komentarz rynkowy</h2>
+      <p>Poziomy i scenariusze na S&amp;P 500, Nasdaq i DAX przed sesją. Wkrótce.</p>
+    </div>
+    <div class="tiers">
+      <div class="panel tier">
+        <p class="tag">Za darmo</p>
+        <h3>Poziomy i scenariusze</h3>
+        <ul><li>Kluczowe poziomy na tydzień</li><li>Scenariusz bazowy i alternatywny</li><li>Kalendarz danych makro</li></ul>
+      </div>
+      <div class="panel tier featured">
+        <p class="tag">Premium · wkrótce</p>
+        <h3>Plan przed sesją NY</h3>
+        <ul><li>Plan na NQ i ES przed otwarciem w USA</li><li>Podsumowanie tygodnia</li><li>Setupy z playbooka z opisem ryzyka</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <a class="logo" href="#"><span class="mark" aria-hidden="true"></span>Edge<b>Capital</b></a>
+        <p class="muted small">Serwis edukacyjny o tradingu indeksami i prop tradingu.</p>
+      </div>
+      <div class="small muted">
+        <p><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym i nie zarządza cudzymi pieniędzmi. Treści nie są rekomendacją w rozumieniu przepisów o obrocie instrumentami finansowymi ani poradą inwestycyjną. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Wyniki kalkulatorów to symulacje, a nie prognozy.</p>
+        <p id="privacy"><b>Prywatność:</b> strona nie używa plików cookie ani narzędzi śledzących. Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych.</p>
+      </div>
+    </div>
+    <p class="small muted">© <span id="year"></span> Edge Capital · edgecapital.pl</p>
+  </div>
+</footer>
+
+<script src="assets/firms.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
