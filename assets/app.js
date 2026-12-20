@@ -201,6 +201,7 @@
       "<details><summary>Więcej o firmie</summary>" +
         kv([["Metody wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
+        '<a class="oplink" href="opinie/' + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + '.html">' + esc(f.nazwa) + " opinie: pełne reguły i wypłaty →</a>" +
       "</details>" +
       '<div class="buybox">' + price + per + code + link + cmpBtn + "</div>" +
       (f.zweryfikowano ? '<p class="verified">Dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</p>" : "") +

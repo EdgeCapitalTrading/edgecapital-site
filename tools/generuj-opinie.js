@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/*
+  Generuje statyczne strony z opiniami o firmach: opinie/<firma>.html, opinie/index.html i sitemap.xml.
+  Dane bierze z assets/firms.js, więc po każdej zmianie w firms.js uruchom:
+      node tools/generuj-opinie.js
+  i wgraj zmienione pliki razem z firms.js.
+*/
+"use strict";
+var fs = require("fs"), path = require("path");
+var ROOT = path.join(__dirname, "..");
+global.window = {};
+require(path.join(ROOT, "assets/firms.js"));
+var FIRMS = window.EC_FIRMS, ROK = "2026";
+var SITE = "https://edgecapital.pl";
+
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+var usd = function (n) { var d = n % 1 ? 2 : 0, p = Number(n).toFixed(d).split("."); return "$" + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + p[1] : ""); };
+var kSize = function (r) { return r >= 1000 ? String(r / 1000).replace(".", ",") + "K" : String(r); };
+var dataPl = function (d) { var t = String(d).split("-"); return t.length === 3 ? t[2] + "." + t[1] + "." + t[0] : d; };
+var slug = function (n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
+var t = function (v) { return v == null ? "brak" : typeof v === "number" ? usd(v) : v; };
+
+function acc(p, a) {
+  if (p.celPct) {
+    var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
+    return {
+      cel: p.celPct.map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("<br>"),
+      dd: usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
+      ddNum: a.r * ddp / 100
+    };
+  }
+  return { cel: esc(t(a.cel)), dd: a.dd == null ? "brak danych" : esc(t(a.dd)), dzien: esc(t(a.dzien)), ddNum: typeof a.dd === "number" ? a.dd : null };
+}
+function cena(p, a) { return a.cena != null ? usd(a.cena) + (p.abonament ? " / mies." : "") : "u firmy"; }
+function near50(p) { return p.konta.reduce(function (b, a) { return Math.abs(a.r - 50000) < Math.abs(b.r - 50000) ? a : b; }); }
+
+function dlaKogo(f) {
+  var tak = [], nie = [];
+  var stat = f.plany.filter(function (p) { return p.dd === "statyczny"; }).map(function (p) { return p.nazwa; });
+  var trail = f.plany.filter(function (p) { return p.dd !== "statyczny"; }).map(function (p) { return p.nazwa; });
+  var noCons = f.plany.filter(function (p) { return !p.konsFunded && !/brak danych/i.test(p.kons); }).map(function (p) { return p.nazwa; });
+  var cons = f.plany.filter(function (p) { return p.konsFunded; }).map(function (p) { return p.nazwa; });
+  var fast = f.plany.filter(function (p) { return p.szybka; }).map(function (p) { return p.nazwa; });
+  var scale = f.plany.filter(function (p) { return p.skalowanie; }).map(function (p) { return p.nazwa; });
+  var j = function (a) { return a.join(", "); };
+  if (stat.length) tak.push("Chcesz stałej granicy straty: statyczny drawdown (" + j(stat) + "). Zysk nie podnosi progu, od którego tracisz konto.");
+  if (noCons.length) tak.push("Masz pojedyncze mocne dni: brak reguły konsystencji w funded (" + j(noCons) + ").");
+  if (fast.length) tak.push("Zależy Ci na szybkich wypłatach: wypłata w 1–2 dni (" + j(fast) + ").");
+  if (scale.length) tak.push("Myślisz o dłuższej współpracy: plan skalowania konta (" + j(scale) + ").");
+  var zeroDni = f.plany.filter(function (p) { return /^0/.test(p.minDni); }).map(function (p) { return p.nazwa; });
+  var noDaily = f.plany.filter(function (p) { return p.celPct ? !p.dzienPct : p.konta.every(function (a) { return a.dzien == null; }); }).map(function (p) { return p.nazwa; });
+  var splits = f.plany.filter(function (p) { return p.split; });
+  if (zeroDni.length) tak.push("Chcesz zaliczyć ewaluację szybko: brak minimalnej liczby dni handlu (" + j(zeroDni) + ").");
+  if (noDaily.length) tak.push("Nie lubisz dziennych limitów straty: brak limitu dziennego na ewaluacji (" + j(noDaily) + ").");
+  if (splits.length) tak.push("Liczy się dla Ciebie podział zysku: " + splits.map(function (p) { return p.nazwa + " " + p.split; }).join(", ") + ".");
+  (f.cechy || []).forEach(function (c) { tak.push(c + "."); });
+  if (trail.length) nie.push("Trailing drawdown (" + j(trail) + "): próg straty idzie w górę za zyskiem, więc oddanie części zysku może zamknąć konto.");
+  if (cons.length) nie.push("Reguła konsystencji w funded (" + j(cons) + "): jeden duży dzień może opóźnić wypłatę.");
+  if (f.minusy) nie.push(f.minusy + ".");
+  return { tak: tak, nie: nie };
+}
+
+function faq(f) {
+  var p0 = f.plany[0], a0 = near50(p0), v0 = acc(p0, a0), q = [];
+  q.push(["Ile kosztuje konto " + kSize(a0.r) + " w " + f.nazwa + "?",
+    a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + cena(p0, a0) + " (cena katalogowa, przed rabatem)." + (p0.abonament ? " To miesięczna subskrypcja." : "")
+      : f.nazwa + " nie podaje ceny w naszych danych. Sprawdź aktualną cenę na stronie firmy."]);
+  q.push(["Jaki drawdown ma " + f.nazwa + "?", f.plany.map(function (p) { var a = near50(p); return p.nazwa + ": " + acc(p, a).dd.replace(/<br>/g, " ") + " na koncie " + kSize(a.r) + ", " + p.ddOpis.toLowerCase(); }).join(". ") + "."]);
+  q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + " (ewaluacja / funded)"; }).join(". ") + "."]);
+  q.push(["Jak i kiedy " + f.nazwa + " wypłaca pieniądze?", f.plany.map(function (p) { return p.wyplata ? p.nazwa + ": " + p.wyplata : ""; }).filter(Boolean).concat([f.wyplata]).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(". ") + ". Metody wypłaty: " + f.metoda + "."]);
+  q.push(["Czy jest kod rabatowy do " + f.nazwa + "?", f.kod ? "Tak: " + f.kod + (f.rabat ? " (" + f.rabat + ")" : "") + ". Skopiujesz go na tej stronie." : "Kod rabatowy Edge Capital pojawi się wkrótce. Zapisz się na alerty o promocjach, a damy znać."]);
+  return q;
+}
+
+function head(title, desc, url, depth, extra) {
+  var r = depth ? "../" : "";
+  return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    "<title>" + esc(title) + "</title>\n" + '<meta name="description" content="' + esc(desc) + '">\n' +
+    '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' +
+    '<link rel="canonical" href="' + url + '">\n<link rel="icon" href="' + r + 'assets/favicon.svg" type="image/svg+xml">\n' +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">\n' +
+    '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
+    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n    <nav aria-label="Główna nawigacja">\n' +
+    '      <a href="' + r + './#quiz">Znajdź firmę</a>\n      <a href="' + r + './#propy">Porównywarka</a>\n      <a href="' + r + 'opinie/">Opinie o firmach</a>\n      <a href="' + r + './#alerty">Alerty</a>\n    </nav>\n  </div>\n</header>\n';
+}
+function foot(depth) {
+  var r = depth ? "../" : "";
+  return '<footer class="foot">\n  <div class="wrap">\n    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a>.</p>\n' +
+    '    <p class="small muted">© ' + ROK + " Edge Capital · edgecapital.pl</p>\n  </div>\n</footer>\n";
+}
+
+function strona(f) {
+  var s = slug(f.nazwa), url = SITE + "/opinie/" + s + ".html";
+  var p0 = f.plany[0], a0 = near50(p0), k = dlaKogo(f), q = faq(f);
+  var title = f.nazwa + " opinie " + ROK + ": reguły, drawdown, ceny i wypłaty";
+  var desc = f.nazwa + " (" + f.typ + ") w pigułce: " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + ", drawdown, konsystencja, ceny kont, zasady i metody wypłat. Dane zweryfikowane " + dataPl(f.zweryfikowano) + ".";
+  var ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "FAQPage", "mainEntity": q.map(function (x) { return { "@type": "Question", "name": x[0], "acceptedAnswer": { "@type": "Answer", "text": x[1] } }; }) },
+    { "@type": "BreadcrumbList", "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Edge Capital", "item": SITE + "/" },
+      { "@type": "ListItem", "position": 2, "name": "Opinie o prop firmach", "item": SITE + "/opinie/" },
+      { "@type": "ListItem", "position": 3, "name": f.nazwa, "item": url } ] } ] };
+  var extra = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>\n";
+
+  var plany = f.plany.map(function (p) {
+    var rows = p.konta.map(function (a) {
+      var v = acc(p, a), per = a.cena != null && v.ddNum ? usd(Math.round(a.cena / v.ddNum * 1000)) : "–";
+      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + cena(p, a) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + per + "</td></tr>";
+    }).join("");
+    return '<h3>' + esc(p.nazwa) + "</h3>" +
+      '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
+      "<div><dt>Min. dni</dt><dd>" + esc(p.minDni) + "</dd></div>" + (p.split ? "<div><dt>Podział zysku</dt><dd>" + esc(p.split) + "</dd></div>" : "") +
+      (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") + "</dl>" +
+      '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Konto</th><th scope="col">Cena</th><th scope="col">Cel zysku</th><th scope="col">Max drawdown</th><th scope="col">Limit dzienny</th><th scope="col">Koszt za 1 000 USD DD</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "");
+  }).join("");
+
+  var code = f.kod
+    ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>'
+    : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
+  var btn = f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "";
+
+  return head(title, desc, url, 1, extra) +
+    '<main class="block op">\n  <div class="wrap">\n' +
+    '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Opinie o prop firmach</a> › ' + esc(f.nazwa) + "</nav>" +
+    '<div class="ophead">' + (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="56" height="56">' : "") +
+    "<div><h1>" + esc(f.nazwa) + " opinie " + ROK + "</h1>" +
+    '<p class="lead-s">' + esc(f.typ) + " · " + esc(f.rynki.join(", ")) + ' · <span class="verified-i">dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</span></p></div></div>" +
+    '<div class="opgrid"><div class="opmain">' +
+    "<h2>W skrócie</h2>" +
+    '<div class="opsum"><div><h3>Plusy</h3><p>' + esc(f.plusy) + "</p></div><div><h3>Minusy</h3><p>" + esc(f.minusy) + "</p></div></div>" +
+    "<h2>Dla kogo jest " + esc(f.nazwa) + "</h2>" +
+    '<h3 class="op-sub">Pasuje, jeśli:</h3><ul class="opl ok">' + k.tak.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+    '<h3 class="op-sub">Uważaj na:</h3><ul class="opl no">' + k.nie.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+    "<h2>Plany i konta</h2>" + plany +
+    "<h2>Wypłaty</h2>" +
+    '<dl class="kv op-kv"><div><dt>Zasady</dt><dd>' + esc(f.wyplata) + "</dd></div><div><dt>Metody wypłaty</dt><dd>" + esc(f.metoda) + "</dd></div><div><dt>Instrumenty</dt><dd>" + esc(f.instrumenty) + "</dd></div></dl>" +
+    "<h2>Najczęstsze pytania</h2>" +
+    q.map(function (x) { return '<details class="opfaq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>"; }).join("") +
+    '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
+    "</div>" +
+    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(p0, a0) + "</b>" + (a0.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>" + code + btn +
+    '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a></div>' +
+    (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
+    "\n  </div>\n</main>\n" + foot(1) +
+    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n</body>\n</html>\n";
+}
+
+function indeks() {
+  var url = SITE + "/opinie/";
+  var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD"]];
+  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers i Vest.", url, 1) +
+    '<main class="block op">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
+    "<h1>Opinie o prop firmach " + ROK + "</h1>" +
+    '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł.</p>' +
+    grupy.map(function (g) {
+      return "<h2>" + g[1] + '</h2><div class="cards oplist">' + FIRMS.filter(function (f) { return f.kat === g[0]; }).map(function (f) {
+        return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
+          (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : "") + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
+      }).join("") + "</div>";
+    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "</body>\n</html>\n";
+}
+
+fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
+var urls = [SITE + "/", SITE + "/opinie/"];
+FIRMS.forEach(function (f) {
+  fs.writeFileSync(path.join(ROOT, "opinie", slug(f.nazwa) + ".html"), strona(f));
+  urls.push(SITE + "/opinie/" + slug(f.nazwa) + ".html");
+});
+fs.writeFileSync(path.join(ROOT, "opinie", "index.html"), indeks());
+fs.writeFileSync(path.join(ROOT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map(function (u) { return "  <url><loc>" + u + "</loc></url>"; }).join("\n") + "\n</urlset>\n");
+fs.writeFileSync(path.join(ROOT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");
+console.log("Wygenerowano " + FIRMS.length + " stron opinii, opinie/index.html, sitemap.xml i robots.txt");
