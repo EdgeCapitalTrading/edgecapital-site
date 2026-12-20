@@ -54,8 +54,8 @@
       var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
       var two = p.celPct.length > 1;
       return {
-        cel: p.celPct.map(function (x, i) { return (two ? "F" + (i + 1) + " " : "") + usd(a.r * x / 100); }).join("  ·  "),
-        celSub: p.celPct.map(function (x, i) { return (two ? "faza " + (i + 1) + ": " : "") + x + "%"; }).join(", "),
+        cel: p.celPct.map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("\n"),
+        celSub: two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
         dd: usd(a.r * ddp / 100), ddSub: ddp + "% · " + p.ddOpis,
         dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
       };

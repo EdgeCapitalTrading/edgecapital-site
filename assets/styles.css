@@ -227,3 +227,4 @@ h1,h2,h3{color:var(--navy)}
 .card .pm .p{color:var(--navy,var(--text))}
 .card .code button:hover{border-color:var(--navy,var(--text));color:var(--navy,var(--text))}
 .tabs button:focus-visible,.seg button:focus-visible{outline-color:var(--navy,var(--text))}
+.rules dd{white-space:pre-line}
