@@ -26,6 +26,7 @@
     var d = n % 1 ? 2 : 0, parts = Number(n).toFixed(d).split(".");
     return "$" + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + parts[1] : "");
   };
+  var dataPl = function (d) { var t = String(d).split("-"); return t.length === 3 ? t[2] + "." + t[1] + "." + t[0] : d; };
   var kSize = function (r) { return r >= 1000 ? fmt(r / 1000, r % 1000 ? 1 : 0) + "K" : String(r); };
 
   function planOk(p) {
@@ -171,9 +172,9 @@
     }).join("") + "</dl>";
 
     var code = f.kod
-      ? '<button type="button" class="codebtn" data-code="' + esc(f.kod) + '" title="Kliknij, aby skopiować">' + esc(f.kod) + "</button>" +
-        (f.rabat ? ' <span class="small muted">' + esc(f.rabat) + "</span>" : "")
-      : '<span class="soon">Kod rabatowy wkrótce</span>';
+      ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span>" +
+        "<code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '" aria-label="Kopiuj kod ' + esc(f.kod) + '">Kopiuj</button></div>'
+      : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
     var link = f.link
       ? '<a class="btn primary buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>"
       : "";
@@ -201,7 +202,8 @@
         kv([["Metody wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
       "</details>" +
-      '<div class="buybox">' + price + per + '<div class="code">' + code + "</div>" + link + cmpBtn + "</div>" +
+      '<div class="buybox">' + price + per + code + link + cmpBtn + "</div>" +
+      (f.zweryfikowano ? '<p class="verified">Dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</p>" : "") +
       (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") +
       "</article>";
   }
@@ -227,7 +229,7 @@
     var c = e.target.closest("button[data-code]");
     if (c) {
       var code = c.getAttribute("data-code");
-      var done = function () { c.textContent = "Skopiowano"; setTimeout(function () { c.textContent = code; }, 1400); };
+      var done = function () { c.textContent = "Skopiowano ✓"; setTimeout(function () { c.textContent = "Kopiuj"; }, 1600); };
       if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
       return;
     }
@@ -251,7 +253,7 @@
     if (p) p.konta.forEach(function (q) { if (String(q.r) === t[2]) a = q; });
     return a ? { f: f, p: p, a: a } : null;
   }
-  function cmpToggle(k) {
+  function cmpToggle(k, noFocus) {
     var i = cmp.indexOf(k);
     if (i >= 0) cmp.splice(i, 1);
     else if (cmp.length >= 3) { $("cmpMsg").textContent = "Możesz porównać maksymalnie 3 konta. Usuń któreś, aby dodać nowe."; return; }
@@ -259,7 +261,7 @@
     $("cmpMsg").textContent = "";
     renderFirms();
     renderCmpBar();
-    var again = document.querySelector('button[data-cmp="' + k.replace(/"/g, '\\"') + '"]');
+    var again = !noFocus && document.querySelector('button[data-cmp="' + k.replace(/"/g, '\\"') + '"]');
     if (again) again.focus();
   }
   function renderCmpBar() {
@@ -307,6 +309,127 @@
   renderMarkets();
   renderFirms();
   renderCmpBar();
+
+  /* ---------- Quiz „Znajdź firmę” ---------- */
+  (function () {
+    var box = $("quizBox"); if (!box) return;
+    var Q = [
+      { id: "kat", q: "Co chcesz handlować?", opts: [
+        { v: "futures", t: "Futures", d: "ES, NQ i inne kontrakty z CME" },
+        { v: "cfd", t: "CFD", d: "Forex, indeksy, surowce, krypto" },
+        { v: "", t: "Bez znaczenia", d: "Pokaż oba rodzaje" } ] },
+      { id: "size", q: "Jakiej wielkości konto Cię interesuje?", opts: [
+        { v: 25000, t: "Do 25K" }, { v: 50000, t: "50K" }, { v: 100000, t: "100K" }, { v: 150000, t: "150K i więcej" } ] },
+      { id: "budget", q: "Ile chcesz wydać na start?", opts: [
+        { v: 150, t: "Do $150" }, { v: 350, t: "Do $350" }, { v: 600, t: "Do $600" }, { v: 1e9, t: "Bez limitu" } ] },
+      { id: "prio", q: "Co jest dla Ciebie najważniejsze?", multi: 2, opts: [
+        { v: "Statyczny drawdown", t: "Statyczny drawdown", d: "Granica straty nie podnosi się za zyskiem" },
+        { v: "Bez konsystencji w funded", t: "Bez konsystencji w funded", d: "Jeden mocny dzień nie blokuje wypłaty" },
+        { v: "Szybka wypłata", t: "Szybka wypłata", d: "Pieniądze w 1–2 dni" },
+        { v: "Skalowanie konta", t: "Skalowanie", d: "Konto rośnie razem z wynikami" },
+        { v: "Bez limitu dziennego", t: "Bez limitu dziennego", d: "Brak dziennej granicy straty" },
+        { v: "cena", t: "Najniższy koszt", d: "Najtańszy drawdown za dolara" } ] }
+    ];
+    var ans = {}, step = 0;
+
+    function render() {
+      if (step >= Q.length) return result();
+      var q = Q[step], sel = ans[q.id];
+      box.innerHTML = '<p class="qstep">Pytanie ' + (step + 1) + " z " + Q.length + "</p>" +
+        '<div class="qbar"><span style="width:' + (step / Q.length * 100) + '%"></span></div>' +
+        "<h3>" + q.q + (q.multi ? ' <small>wybierz maks. ' + q.multi + "</small>" : "") + "</h3>" +
+        '<div class="qopts">' + q.opts.map(function (o) {
+          var on = q.multi ? (sel || []).indexOf(o.v) >= 0 : sel === o.v;
+          return '<button type="button" class="qopt" data-v="' + esc(String(o.v)) + '" aria-pressed="' + on + '"><b>' + esc(o.t) + "</b>" +
+            (o.d ? "<span>" + esc(o.d) + "</span>" : "") + "</button>";
+        }).join("") + "</div>" +
+        '<div class="qnav">' + (step ? '<button type="button" class="btn link" data-nav="back">← Wstecz</button>' : "<span></span>") +
+        (q.multi ? '<button type="button" class="btn primary" data-nav="next">' + ((sel || []).length ? "Pokaż wyniki" : "Pomiń i pokaż wyniki") + "</button>" : "") + "</div>";
+    }
+
+    function score() {
+      var prio = ans.prio || [], rows = [];
+      firms.forEach(function (f) {
+        if (ans.kat && f.kat !== ans.kat) return;
+        var best = null;
+        f.plany.forEach(function (p) {
+          var a = p.konta.reduce(function (b, x) { return Math.abs(Math.log(x.r / ans.size)) < Math.abs(Math.log(b.r / ans.size)) ? x : b; });
+          if (a.cena != null && a.cena > ans.budget) return;
+          var c = cechy(f, p, a), k = per1k(p, a), sc = 0;
+          var hit = prio.filter(function (x) { return x !== "cena" && c.indexOf(x) >= 0; });
+          var miss = prio.filter(function (x) { return x !== "cena" && c.indexOf(x) < 0; });
+          sc += hit.length * 4 - miss.length * 2;
+          sc -= Math.abs(Math.log(a.r / ans.size)) * 3;
+          if (a.cena == null) sc -= 1.5;
+          if (k != null) sc += (prio.indexOf("cena") >= 0 ? 5 : 1.5) * Math.max(0, 1 - k / 200);
+          sc += c.length * 0.3;
+          var r = { f: f, p: p, a: a, k: k, c: c, hit: hit, miss: miss, sc: sc };
+          if (!best || r.sc > best.sc) best = r;
+        });
+        if (best) rows.push(best);
+      });
+      return rows.sort(function (x, y) { return y.sc - x.sc; }).slice(0, 3);
+    }
+
+    function result() {
+      var top = score();
+      box.innerHTML = '<p class="qstep">Twoje dopasowanie</p><div class="qbar"><span style="width:100%"></span></div>' +
+        (top.length ? '<ol class="qres">' + top.map(function (r, i) {
+          var key = r.f.nazwa + "|" + r.p.nazwa + "|" + r.a.r;
+          return "<li><div class=\"qrh\"><span class=\"qn\">" + (i + 1) + "</span><div><h3>" + esc(r.f.nazwa) + "</h3><p>" + esc(r.p.nazwa) + " · " + kSize(r.a.r) +
+            " · " + (r.a.cena != null ? usd(r.a.cena) + (r.p.abonament ? " / mies." : "") : "cena u firmy") +
+            (r.k != null ? " · " + usd(Math.round(r.k)) + " za 1 000 USD DD" : "") + "</p></div></div>" +
+            '<ul class="qwhy">' + r.hit.map(function (h) { return '<li class="ok">' + esc(h) + "</li>"; }).join("") +
+            r.miss.map(function (h) { return '<li class="no">' + esc(h) + "</li>"; }).join("") +
+            r.c.filter(function (x) { return r.hit.indexOf(x) < 0; }).slice(0, 3).map(function (h) { return '<li class="ok">' + esc(h) + "</li>"; }).join("") + "</ul>" +
+            '<div class="qact"><button type="button" class="btn primary sm" data-show="' + esc(key) + '">Zobacz w porównywarce</button>' +
+            '<button type="button" class="btn link" data-qcmp="' + esc(key) + '">' + (cmpHas(key) ? "✓ W porównaniu" : "+ Dodaj do porównania") + "</button></div></li>";
+        }).join("") + "</ol>" : '<p class="muted">Żadne konto nie mieści się w tym budżecie. Zwiększ budżet albo wybierz mniejsze konto.</p>') +
+        '<div class="qnav"><button type="button" class="btn link" data-nav="back">← Zmień odpowiedzi</button><button type="button" class="btn link" data-nav="reset">Zacznij od nowa</button></div>' +
+        '<p class="small muted qdisc">Dopasowanie liczymy na podstawie reguł z porównywarki i cen katalogowych. To nie jest rekomendacja inwestycyjna.</p>';
+    }
+
+    box.addEventListener("click", function (e) {
+      var o = e.target.closest(".qopt"), n = e.target.closest("[data-nav]"), sh = e.target.closest("[data-show]"), qc = e.target.closest("[data-qcmp]");
+      if (o) {
+        var q = Q[step], raw = o.getAttribute("data-v"), v = typeof q.opts[0].v === "number" ? +raw : raw;
+        if (q.multi) {
+          var arr = ans[q.id] || (ans[q.id] = []), i = arr.indexOf(v);
+          if (i >= 0) arr.splice(i, 1); else { if (arr.length >= q.multi) arr.shift(); arr.push(v); }
+          render();
+          var again = box.querySelector('.qopt[data-v="' + raw + '"]'); if (again) again.focus();
+        } else { ans[q.id] = v; step++; render(); var first = box.querySelector(".qopt, .qres button"); if (first) first.focus(); }
+        return;
+      }
+      if (n) {
+        var a = n.getAttribute("data-nav");
+        if (a === "back") step = Math.max(0, Math.min(step, Q.length) - 1);
+        else if (a === "reset") { ans = {}; step = 0; }
+        else step++;
+        render();
+        var f0 = box.querySelector(".qopt, .qres button"); if (f0) f0.focus();
+        return;
+      }
+      if (qc) { cmpToggle(qc.getAttribute("data-qcmp"), true); result(); return; }
+      if (sh) {
+        var t = sh.getAttribute("data-show").split("|"), fm = null;
+        firms.forEach(function (x) { if (x.nazwa === t[0]) fm = x; });
+        if (!fm) return;
+        var pi = -1; fm.plany.forEach(function (p, i) { if (p.nazwa === t[1]) pi = i; });
+        // wyczyść filtry, które mogłyby ukryć wynik
+        Array.prototype.forEach.call(document.querySelectorAll(".filters input[type=checkbox]"), function (c) { c.checked = false; });
+        kat = fm.kat; pick[fm.nazwa] = { p: pi, r: +t[2] };
+        renderMarkets(); renderFirms();
+        var card = document.querySelector('.card[data-firm="' + fm.nazwa.replace(/"/g, '\\"') + '"]');
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+          card.classList.add("hl"); setTimeout(function () { card.classList.remove("hl"); }, 2200);
+          var h = card.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+        }
+      }
+    });
+    render();
+  })();
 
   /* ---------- Alerty o promocjach (newsletter) ---------- */
   (function () {

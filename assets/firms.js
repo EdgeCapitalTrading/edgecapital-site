@@ -4,7 +4,7 @@
 
   STRUKTURA
   firma: nazwa, logo (opcjonalnie, ścieżka do kwadratowego PNG; bez logo pokazuje się monogram), kat ("futures" | "cfd"), typ, instrumenty, rynki (np. ["Indeksy","Forex","Surowce","Metale","Krypto","Akcje","Obligacje"]),
-         wyplata, metoda, plusy, minusy, kod, rabat, link, plany[]
+         wyplata, metoda, plusy, minusy, zweryfikowano ("RRRR-MM-DD", data sprawdzenia reguł), kod, rabat, link, plany[]
   plan:  nazwa, dd ("statyczny" | "trailing"), ddOpis, kons (tekst: ewaluacja / funded),
          konsFunded (true = jest reguła konsystencji w funded), minDni, szybka (true = wypłata w 1–2 dni),
          wyplata (opcjonalnie, nadpisuje firmę), split (podział zysku, opcjonalnie), uwaga, konta[]
@@ -26,7 +26,7 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME (ES, NQ, YM, RTY i inne)", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "5 dni kwalifikujących (250 USD+), max 6 wypłat z konta", metoda: "Plane, przelew",
     plusy: "Do 20 kont, copy trading w tym samym kierunku", minusy: "Reguła 50% w funded, obowiązkowy stop, opłata aktywacyjna konta PA",
-    kod: "", rabat: "", link: "https://apextraderfunding.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://apextraderfunding.com",
     plany: [
       { nazwa: "EOD", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny katalogowe. Apex niemal zawsze ma duże rabaty, a aktywacja konta PA jest płatna osobno.",
@@ -52,7 +52,7 @@ window.EC_FIRMS = [
     cechy: ["Bez opłaty aktywacyjnej"],
     wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
     plusy: "Marka FTMO, brak opłaty aktywacyjnej, brak konsystencji w funded", minusy: "Subskrypcja miesięczna, max 3 konta funded",
-    kod: "", rabat: "", link: "https://ftmo.com/en/futures/",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://ftmo.com/en/futures/",
     plany: [
       { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤40% / brak", abonament: true, konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
         wyplata: "Po 4 dniach z zyskiem (150–450 USD+), wypłacasz 50% zysku, limit 2 500–4 000 USD",
@@ -77,7 +77,7 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "Growth: 5 dni po 150 USD+, limit 1 500 USD", metoda: "Bank lub Slay Markets",
     plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
-    kod: "", rabat: "", link: "https://tradeify.co",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://tradeify.co",
     plany: [
       { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Limit dzienny jest miękki: po jego przekroczeniu konto jest zamykane tylko na ten dzień.",
@@ -109,7 +109,7 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Rise, karta, przelew (od 1 000 USD)",
     plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
-    kod: "", rabat: "", link: "https://fundednext.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://fundednext.com",
     plany: [
       { nazwa: "Rapid Daily", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / brak", konsFunded: false, minDni: "1", szybka: true,
         wyplata: "Codziennie, po przekroczeniu bufora",
@@ -140,7 +140,7 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "Cykl ok. 2 dni roboczych", metoda: "Bank lub USDT",
     plusy: "Tanie ewaluacje, Flex bez konsystencji w funded", minusy: "Zakaz hedgingu także między różnymi firmami",
-    kod: "", rabat: "", link: "https://lucidtrading.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://lucidtrading.com",
     plany: [
       { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
         konta: [
@@ -161,7 +161,7 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "ACH, przelew lub PayPal (raz w tygodniu, od 1 000 USD)",
     plusy: "Duże konto 250K, Fast Track z wypłatą tego samego dnia", minusy: "1 profil na gospodarstwo, aktywacja konta płatna osobno",
-    kod: "", rabat: "", link: "https://bulenox.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://bulenox.com",
     plany: [
       { nazwa: "Qualification", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Cena 50K bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
@@ -179,7 +179,7 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont",
-    kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
     plany: [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 30% na koncie CASH", konsFunded: true, minDni: "0", szybka: true,
         uwaga: "Cena 25K katalogowa. Aktywacja konta CASH płatna osobno (83–169 USD).",
@@ -203,7 +203,7 @@ window.EC_FIRMS = [
     cechy: ["Wypłata na żądanie", "Handel 24/5"],
     wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Tylko indeksy US, wypłaty w krypto, brak licencji, krótka historia",
-    kod: "", rabat: "", link: "",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "",
     plany: [
       { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–95%",
         uwaga: "Cel i drawdown wybierasz przy zakupie, co zmienia cenę. Podziały zysku 70–95%.",
@@ -231,7 +231,7 @@ window.EC_FIRMS = [
     instrumenty: "CFD: forex, indeksy, surowce, metale, krypto, akcje", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto", "Akcje"],
     wyplata: "Pierwsza po 14 dniach od pierwszej transakcji", metoda: "Przelew, Visa Direct / Mastercard Send, Skrill, krypto",
     plusy: "Najdłużej działająca marka, szeroka lista instrumentów", minusy: "14 dni do pierwszej wypłaty",
-    kod: "", rabat: "", link: "https://ftmo.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://ftmo.com",
     plany: [
       { nazwa: "2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true,
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
@@ -246,7 +246,7 @@ window.EC_FIRMS = [
     instrumenty: "CFD: forex, indeksy, surowce, metale, krypto", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto"],
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Confirmo, Rise",
     plusy: "Duży wybór planów i rozmiarów", minusy: "Brak cen w naszych danych, sprawdź na stronie",
-    kod: "", rabat: "", link: "https://fundednext.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://fundednext.com",
     plany: [
       { nazwa: "Stellar 2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false, skalowanie: true,
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
@@ -264,7 +264,7 @@ window.EC_FIRMS = [
     instrumenty: "CFD: forex, metale, indeksy, surowce, krypto", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto"],
     wyplata: "Zwykle do 3 dni roboczych od akceptacji", metoda: "Rise, krypto, przelew (prowizja 3,5%)",
     plusy: "Statyczny drawdown we wszystkich programach", minusy: "Małe konta startowe w programach 1-Step",
-    kod: "", rabat: "", link: "https://the5ers.com",
+    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://the5ers.com",
     plany: [
       { nazwa: "High Stakes (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak danych", konsFunded: false, minDni: "3 na fazę", szybka: false, skalowanie: true,
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
