@@ -216,3 +216,14 @@ h1,h2,h3{color:var(--navy)}
 .buybox .price small{font-size:.75rem;color:var(--dim)}
 .buybox .code{margin:0;display:flex;align-items:center;gap:8px}
 .buybox .buy{width:100%}
+
+/* Karty tylko w granacie (bez zieleni) */
+.rules .good dd{color:var(--navy,var(--text))}
+.seg.sizes button[aria-pressed="true"]{background:var(--navy,var(--text));border-color:var(--navy,var(--text))}
+.card .tags li.good::before,.card .tags li::before{background:var(--navy,var(--text))}
+.card .tags li.good{color:var(--muted)}
+.card .btn.primary{background:var(--navy,var(--text));color:#fff}
+.card .btn.primary:hover{background:#13305a}
+.card .pm .p{color:var(--navy,var(--text))}
+.card .code button:hover{border-color:var(--navy,var(--text));color:var(--navy,var(--text))}
+.tabs button:focus-visible,.seg button:focus-visible{outline-color:var(--navy,var(--text))}
