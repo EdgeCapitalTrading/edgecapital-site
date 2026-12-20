@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne strony z opiniami o firmach: opinie/<firma>.html, opinie/index.html i sitemap.xml.
-  Dane bierze z assets/firms.js, więc po każdej zmianie w firms.js uruchom:
-      node tools/generuj-opinie.js
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, biblioteka/*.html, sitemap.xml i robots.txt.
+  Dane bierze z assets/firms.js i tools/biblioteka.js, więc po każdej zmianie w nich uruchom:
+      node tools/generuj-strony.js
   i wgraj zmienione pliki razem z firms.js.
 */
 "use strict";
@@ -82,7 +82,7 @@ function head(title, desc, url, depth, extra) {
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
     '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n    <nav aria-label="Główna nawigacja">\n' +
-    '      <a href="' + r + './#quiz">Znajdź firmę</a>\n      <a href="' + r + './#propy">Porównywarka</a>\n      <a href="' + r + 'opinie/">Opinie o firmach</a>\n      <a href="' + r + './#alerty">Alerty</a>\n    </nav>\n  </div>\n</header>\n';
+    '      <a href="' + r + './#quiz">Znajdź firmę</a>\n      <a href="' + r + './#propy">Porównywarka</a>\n      <a href="' + r + 'opinie/">Opinie o firmach</a>\n      <a href="' + r + 'biblioteka/">Biblioteka</a>\n      <a href="' + r + './#alerty">Alerty</a>\n    </nav>\n  </div>\n</header>\n';
 }
 function foot(depth) {
   var r = depth ? "../" : "";
@@ -162,6 +162,65 @@ function indeks() {
     }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n</body>\n</html>\n";
 }
 
+/* ---------- Biblioteka ---------- */
+var ARTS = require("./biblioteka.js"), SLOW = ARTS.slowniczek;
+var GRUPY = ["Podstawy", "Reguły", "Wypłaty i koszty", "Masz problem?"];
+var CTA = {
+  quiz: ["Nie wiesz, którą firmę wybrać?", "Odpowiedz na 4 pytania i zobacz 3 konta dopasowane do Ciebie.", "../#quiz", "Znajdź firmę"],
+  propy: ["Porównaj firmy po tych regułach", "Filtruj po drawdownie, konsystencji, wypłatach i skalowaniu.", "../#propy", "Otwórz porównywarkę"],
+  kalkulator: ["Policz bezpieczną pozycję", "Podaj drawdown, ryzyko i stop, a kalkulator pokaże liczbę kontraktów lub lotów.", "../#kalkulator", "Otwórz kalkulator"],
+  matematyka: ["Policz swój koszt konta funded", "Symulacja pokaże szansę zaliczenia i oczekiwany koszt przy Twoich wynikach.", "../#matematyka", "Policz challenge"]
+};
+function artykul(a) {
+  var url = SITE + "/biblioteka/" + a.slug + ".html";
+  var ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Article", "headline": a.tytul, "description": a.opis, "inLanguage": "pl", "datePublished": "2026-12-21", "dateModified": "2026-12-21",
+      "author": { "@type": "Organization", "name": "Edge Capital", "url": SITE + "/" }, "publisher": { "@type": "Organization", "name": "Edge Capital" }, "mainEntityOfPage": url },
+    { "@type": "BreadcrumbList", "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Edge Capital", "item": SITE + "/" },
+      { "@type": "ListItem", "position": 2, "name": "Biblioteka", "item": SITE + "/biblioteka/" },
+      { "@type": "ListItem", "position": 3, "name": a.tytul, "item": url } ] } ] };
+  var c = CTA[a.cta] || CTA.propy;
+  var pow = (a.powiazane || []).map(function (sl) { return ARTS.filter(function (x) { return x.slug === sl; })[0]; }).filter(Boolean);
+  return head(a.tytul + " · Edge Capital", a.opis, url, 1, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>\n") +
+    '<main class="block op lib">\n  <div class="wrap">\n' +
+    '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Biblioteka</a> › ' + esc(a.grupa) + "</nav>" +
+    '<article class="libart"><p class="libmeta">' + esc(a.grupa) + " · " + a.czas + " min czytania</p><h1>" + esc(a.tytul) + '</h1><p class="lead-s">' + esc(a.opis) + "</p>" +
+    '<div class="libbody">' + a.html + "</div>" +
+    '<aside class="libcta"><div><b>' + esc(c[0]) + "</b><p>" + esc(c[1]) + '</p></div><a class="btn primary" href="' + c[2] + '">' + esc(c[3]) + "</a></aside>" +
+    (pow.length ? '<h2 class="librel-h">Czytaj dalej</h2><div class="librel">' + pow.map(function (x) {
+      return '<a href="' + x.slug + '.html"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
+    }).join("") + "</div>" : "") +
+    '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową. Reguły prop firm się zmieniają, więc przed zakupem sprawdź je w help center wybranej firmy.</p>' +
+    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n</body>\n</html>\n';
+}
+function bibIndeks() {
+  var url = SITE + "/biblioteka/";
+  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Biblioteka Edge Capital: proste wyjaśnienia pojęć prop tradingu po polsku. Drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety, skalowanie i słowniczek.", url, 1) +
+    '<main class="block op lib">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Biblioteka</nav>' +
+    "<h1>Biblioteka prop tradera</h1>" +
+    '<p class="lead-s">Pojęcia i zasady prop tradingu wyjaśnione po polsku, na liczbach. Dla tych, którzy zaczynają, i dla tych, którym konta przepadają częściej, niż by chcieli.</p>' +
+    GRUPY.map(function (g) {
+      var items = ARTS.filter(function (a) { return a.grupa === g; });
+      if (!items.length) return "";
+      return "<h2>" + esc(g) + '</h2><div class="cards liblist">' + items.map(function (a) {
+        return '<a class="card opcard" href="' + a.slug + '.html"><span class="libmeta">' + a.czas + " min</span><h3>" + esc(a.tytul) + '</h3><p class="small muted">' + esc(a.opis) + '</p><span class="opmore">Czytaj →</span></a>';
+      }).join("") + "</div>";
+    }).join("") +
+    '<h2 id="slowniczek">Słowniczek</h2><dl class="kv op-kv libgloss">' + SLOW.map(function (x) {
+      return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + x[2] + '.html">Więcej</a>' : "") + "</dd></div>";
+    }).join("") + "</dl>" +
+    '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową.</p>' +
+    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n</body>\n</html>\n';
+}
+function biblioteka() {
+  fs.mkdirSync(path.join(ROOT, "biblioteka"), { recursive: true });
+  var out = [SITE + "/biblioteka/"];
+  ARTS.forEach(function (a) { fs.writeFileSync(path.join(ROOT, "biblioteka", a.slug + ".html"), artykul(a)); out.push(SITE + "/biblioteka/" + a.slug + ".html"); });
+  fs.writeFileSync(path.join(ROOT, "biblioteka", "index.html"), bibIndeks());
+  return out;
+}
+
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
 var urls = [SITE + "/", SITE + "/opinie/"];
 FIRMS.forEach(function (f) {
@@ -169,7 +228,8 @@ FIRMS.forEach(function (f) {
   urls.push(SITE + "/opinie/" + slug(f.nazwa) + ".html");
 });
 fs.writeFileSync(path.join(ROOT, "opinie", "index.html"), indeks());
+urls = urls.concat(biblioteka());
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(function (u) { return "  <url><loc>" + u + "</loc></url>"; }).join("\n") + "\n</urlset>\n");
 fs.writeFileSync(path.join(ROOT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");
-console.log("Wygenerowano " + FIRMS.length + " stron opinii, opinie/index.html, sitemap.xml i robots.txt");
+console.log("Wygenerowano " + FIRMS.length + " stron opinii, " + ARTS.length + " artykułów biblioteki, sitemap.xml i robots.txt");
