@@ -7,7 +7,7 @@
          wyplata, metoda, plusy, minusy, kod, rabat, link, plany[]
   plan:  nazwa, dd ("statyczny" | "trailing"), ddOpis, kons (tekst: ewaluacja / funded),
          konsFunded (true = jest reguła konsystencji w funded), minDni, szybka (true = wypłata w 1–2 dni),
-         wyplata (opcjonalnie, nadpisuje firmę), uwaga, konta[]
+         wyplata (opcjonalnie, nadpisuje firmę), split (podział zysku, opcjonalnie), uwaga, konta[]
   konto (futures): r (rozmiar USD), cena (USD, cena katalogowa; null = brak danych),
          cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy)
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2], ddPct, dzienPct
@@ -40,6 +40,31 @@ window.EC_FIRMS = [
           { r: 50000, cena: 249, cel: 3000, dd: 2000, dzien: null },
           { r: 100000, cena: 790, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, cena: 1190, cel: 9000, dd: 4000, dzien: null }
+        ] }
+    ]
+  },
+  {
+    nazwa: "FTMO Futures", logo: "assets/logos/ftmo.png", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME (ES, NQ i inne)", indeksy: ["ES", "NQ"],
+    wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
+    plusy: "Marka FTMO, brak opłaty aktywacyjnej, brak konsystencji w funded", minusy: "Subskrypcja miesięczna, max 3 konta funded",
+    kod: "", rabat: "", link: "https://ftmo.com/en/futures/",
+    plany: [
+      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤40% / brak", konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
+        wyplata: "Po 4 dniach z zyskiem (150–450 USD+), wypłacasz 50% zysku, limit 2 500–4 000 USD",
+        uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. W funded limit dzienny jest miękki (1 000–3 000 USD).",
+        konta: [
+          { r: 50000, cena: 119, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 169, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 229, cel: 9000, dd: 4500, dzien: null }
+        ] },
+      { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤50% / brak", konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
+        wyplata: "Po 5 dniach z zyskiem (200–500 USD+), wypłacasz 100% zysku, limit 5 000–8 000 USD",
+        uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Limit dzienny twardy.",
+        konta: [
+          { r: 50000, cena: 139, cel: 3000, dd: 3000, dzien: 1000 },
+          { r: 100000, cena: 199, cel: 6000, dd: 4500, dzien: 1500 },
+          { r: 150000, cena: 269, cel: 9000, dd: 6000, dzien: 2000 }
         ] }
     ]
   },
@@ -175,7 +200,7 @@ window.EC_FIRMS = [
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Brak DAX-a, wypłaty w krypto, brak licencji, krótka historia",
     kod: "", rabat: "", link: "",
     plany: [
-      { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
+      { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–95%",
         uwaga: "Cel i drawdown wybierasz przy zakupie, co zmienia cenę. Podziały zysku 70–95%.",
         konta: [
           { r: 5000, cena: 90, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" },
@@ -184,7 +209,7 @@ window.EC_FIRMS = [
           { r: 50000, cena: 850, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" },
           { r: 100000, cena: 1790, cel: "5–20%", dd: "6–8%", dzien: "opcjonalny" }
         ] },
-      { nazwa: "Instant", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "– / brak", konsFunded: false, minDni: "–", szybka: true,
+      { nazwa: "Instant", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "– / brak", konsFunded: false, minDni: "–", szybka: true, split: "95%",
         uwaga: "Konto od razu funded. Drawdown równy opłacie, podział zysku 95%.",
         konta: [
           { r: 5000, cena: 200, cel: "bez ewaluacji", dd: "2–4%", dzien: null },
