@@ -1,8 +1,10 @@
-/* Sezonowy śnieg w sekcji hero. Wyłącza się sam od 15 stycznia 2027 (KONIEC). */
+/* Sezonowy śnieg w sekcji hero i czapka Mikołaja na logo. Oba wyłączają się same od 15 stycznia 2027 (KONIEC). */
 (function () {
   "use strict";
   var KONIEC = new Date("2027-01-15T00:00:00+01:00");
   if (new Date() >= KONIEC) return;
+  // czapka Mikołaja na logo (statyczna, więc działa też przy ograniczonym ruchu)
+  document.documentElement.classList.add("swieta");
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var hero = document.querySelector(".hero");
   if (!hero || !window.requestAnimationFrame) return;
