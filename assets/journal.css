@@ -9,7 +9,7 @@
 .ej-bar .tabs{margin:0;flex-wrap:wrap}
 .ej-bar .tabs button{font-size:.92rem;padding:0 16px}
 .ej-acc{display:flex;align-items:center;gap:8px}
-.ej-acc select{width:auto;min-width:220px;min-height:40px}
+.ej-acc select{width:auto;min-width:220px;max-width:100%;min-height:40px;text-overflow:ellipsis}
 .ej-intro{max-width:720px;margin:0 0 18px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
 .ej-card{padding:20px 22px;margin-bottom:18px}
@@ -116,8 +116,8 @@
 
 @media (max-width:900px){.ej-kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:720px){
-  .ej-acc select{min-width:0}
   .ej-acc{width:100%}
+  .ej-acc select{min-width:0;width:100%;flex:1}
   .ej-pln{grid-template-columns:1fr}
   .ej-cal{gap:2px}
   .ej-cal-d{min-height:46px;padding:2px 3px}

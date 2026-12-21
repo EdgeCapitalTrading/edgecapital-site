@@ -172,7 +172,7 @@
     if (view.tab === "dane") renderData();
   }
 
-  function accLabel(a) { return a.nazwa + (a.firma ? " · " + a.firma + (a.plan ? " " + a.plan : "") : ""); }
+  function accLabel(a) { return a.nazwa; }
   function renderAccountSelects() {
     var accs = allAccounts();
     var opts = accs.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(accLabel(a)) + "</option>"; }).join("");
