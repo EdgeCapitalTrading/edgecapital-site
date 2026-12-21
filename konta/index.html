@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menedżer kont prop – koszty, wypłaty i bilans netto | Edge Capital</title>
+<meta name="description" content="Wszystkie Twoje konta prop w jednym miejscu: status challenge'u, reguły, koszty, wypłaty i bilans netto w USD i PLN. Za darmo, bez logowania, dane zostają w Twojej przeglądarce.">
+<meta property="og:title" content="Menedżer kont prop – Edge Capital">
+<meta property="og:description" content="Sprawdź, ile naprawdę wydałeś na prop firmy i ile z nich wypłaciłeś.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://edgecapital.pl/konta/">
+<link rel="canonical" href="https://edgecapital.pl/konta/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/styles.css">
+<link rel="stylesheet" href="../assets/konta.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="../">edge<b>capital</b></a>
+    <nav aria-label="Główna nawigacja">
+      <a href="../#quiz">Znajdź firmę</a>
+      <a href="../#propy">Prop firmy</a>
+      <a href="./" aria-current="page">Moje konta</a>
+      <a href="../opinie/">Opinie</a>
+      <a href="../biblioteka/">Biblioteka</a>
+    </nav>
+  </div>
+</header>
+
+<main class="block konta">
+  <div class="wrap">
+    <div class="ktop">
+      <div>
+        <h1>Moje konta prop</h1>
+        <p class="muted">Ile wydałeś, ile wypłaciłeś i co jest teraz w grze. Dane zostają w tej przeglądarce.</p>
+      </div>
+      <button type="button" class="btn primary" data-akcja="nowe">Dodaj konto</button>
+    </div>
+    <p id="kBlad" class="kalert" role="alert" hidden></p>
+
+    <section id="kPusto" class="kpusto" hidden>
+      <h2>Dodaj pierwsze konto</h2>
+      <p class="muted">Wybierz firmę, plan i rozmiar, a cel, drawdown i cenę podpowiemy z porównywarki. Potem dopisujesz resety, aktywacje i wypłaty.</p>
+      <div class="kakcje">
+        <button type="button" class="btn primary" data-akcja="nowe">Dodaj konto</button>
+        <a class="btn link" href="../#propy">Najpierw porównaj firmy</a>
+        <button type="button" class="btn link" data-akcja="import">Wczytaj kopię</button>
+      </div>
+    </section>
+
+    <div id="kTresc" hidden>
+      <section class="kbilans" aria-labelledby="kNettoL">
+        <div class="kbglowny">
+          <p id="kNettoL">Bilans netto</p>
+          <p id="kNetto" class="knetto"></p>
+          <p id="kZwrot" class="small"></p>
+        </div>
+        <dl id="kLiczby" class="kliczby"></dl>
+        <div class="seg" role="group" aria-label="Waluta bilansu">
+          <button type="button" data-waluta="USD">USD</button>
+          <button type="button" data-waluta="PLN">PLN</button>
+        </div>
+      </section>
+      <p id="kBrak" class="small muted" aria-live="polite" hidden></p>
+
+      <div class="kpasek">
+        <div id="kFiltry" class="seg" role="group" aria-label="Pokaż konta"></div>
+      </div>
+      <div id="kLista" class="klista"></div>
+
+      <section class="ksekcja">
+        <h2>Bilans szczegółowo</h2>
+        <div class="ktabele">
+          <div class="kprzewin"><table id="kFirmy" class="ktabela"></table></div>
+          <div class="kprzewin"><table id="kLata" class="ktabela"></table></div>
+        </div>
+      </section>
+
+      <section class="ksekcja kkopia">
+        <div>
+          <h2>Kopia zapasowa</h2>
+          <p class="muted">Wyczyszczenie danych przeglądarki usuwa też konta. Pobierz plik, a na innym urządzeniu wczytaj go tutaj.</p>
+          <p id="kKopiaInfo" class="small muted"></p>
+        </div>
+        <div class="kakcje">
+          <button type="button" class="btn primary" data-akcja="eksport">Pobierz kopię</button>
+          <button type="button" class="btn link" data-akcja="import">Wczytaj kopię</button>
+        </div>
+      </section>
+
+      <p class="note">Szukasz kolejnego konta? <a href="../#propy">Porównaj prop firmy</a>. Część linków w porównywarce to linki partnerskie.</p>
+    </div>
+    <input type="file" id="kPlik" accept=".json,application/json" hidden>
+  </div>
+</main>
+
+<div id="kToast" class="ktoast" role="status" hidden><span></span><button type="button" hidden>Cofnij</button></div>
+
+<dialog id="dKonto" class="kdlg" aria-labelledby="dKontoT">
+  <form id="fKonto" autocomplete="off" novalidate>
+    <h2 id="dKontoT">Dodaj konto</h2>
+    <div class="row">
+      <label>Firma <select id="kfFirma"></select></label>
+      <label id="kfInnaL" hidden>Nazwa firmy <input id="kfInna" maxlength="80"></label>
+      <label id="kfPlanL">Plan <select id="kfPlan"></select></label>
+      <label id="kfPlanTL" hidden>Plan (opcjonalnie) <input id="kfPlanT" maxlength="80"></label>
+      <label id="kfRozmiarL">Wielkość konta <select id="kfRozmiar"></select></label>
+      <label id="kfRozmiarTL" hidden>Wielkość konta (USD) <input id="kfRozmiarT" inputmode="decimal"></label>
+      <label id="kfKatL" hidden>Rodzaj <select id="kfKat"><option value="futures">Futures</option><option value="cfd">CFD</option></select></label>
+      <label>Status <select id="kfStatus"></select></label>
+      <label>Data zakupu <input id="kfStart" type="date"></label>
+      <label id="kfCenaL">Zapłacona cena (USD) <input id="kfCena" inputmode="decimal"></label>
+    </div>
+    <p id="kfCenaI" class="small muted"></p>
+    <details id="kfWiecej">
+      <summary>Własna nazwa, platforma i reguły</summary>
+      <div class="row">
+        <label>Własna nazwa <input id="kfNazwa" maxlength="80" placeholder="np. Apex nr 3"></label>
+        <label>Platforma <input id="kfPlatforma" maxlength="80" placeholder="np. Tradovate"></label>
+        <label>Cel, faza 1 (USD) <input id="kfCel1" inputmode="decimal"></label>
+        <label>Cel, faza 2 (USD) <input id="kfCel2" inputmode="decimal"></label>
+        <label>Max drawdown (USD) <input id="kfDd" inputmode="decimal"></label>
+        <label>Typ drawdownu <select id="kfDdTyp"><option value="statyczny">Statyczny</option><option value="trailing">Trailing</option></select></label>
+        <label>Limit dzienny (USD) <input id="kfDzien" inputmode="decimal"></label>
+      </div>
+      <label>Notatka <textarea id="kfNotatka" rows="3" maxlength="2000"></textarea></label>
+      <p class="small muted">Reguły kopiujemy z porównywarki. Jeśli Twoje konto ma inne, popraw je tutaj.</p>
+    </details>
+    <p class="kform-blad" role="alert"></p>
+    <div class="kakcje"><button type="submit" class="btn primary">Zapisz konto</button><button type="button" class="btn link" data-zamknij>Anuluj</button></div>
+  </form>
+</dialog>
+
+<dialog id="dKwota" class="kdlg kdlg-m" aria-labelledby="dKwotaT">
+  <form id="fKwota" autocomplete="off" novalidate>
+    <h2 id="dKwotaT">Dodaj koszt</h2>
+    <p id="dKwotaK" class="muted"></p>
+    <div class="row">
+      <label id="kwTypL">Rodzaj <select id="kwTyp"></select></label>
+      <label>Data <input id="kwData" type="date"></label>
+      <label>Kwota <input id="kwKwota" inputmode="decimal"></label>
+      <label>Waluta <select id="kwWaluta"></select></label>
+    </div>
+    <label>Notatka (opcjonalnie) <input id="kwNotatka" maxlength="200"></label>
+    <label id="kwWrocL" class="kcheck" hidden><input type="checkbox" id="kwWroc" checked> <span>Konto wraca do gry w fazie 1</span></label>
+    <p id="kwPodp" class="small muted"></p>
+    <p class="kform-blad" role="alert"></p>
+    <div class="kakcje"><button type="submit" class="btn primary">Zapisz</button><button type="button" class="btn link" data-zamknij>Anuluj</button></div>
+  </form>
+</dialog>
+
+<dialog id="dKurs" class="kdlg kdlg-m" aria-labelledby="dKursT">
+  <form id="fKurs" autocomplete="off" novalidate>
+    <h2 id="dKursT">Wpisz kurs</h2>
+    <p id="dKursK" class="muted"></p>
+    <div class="row">
+      <label id="kuWalL"><span></span> <input id="kuWal" inputmode="decimal"></label>
+      <label>1 USD w PLN <input id="kuUsd" inputmode="decimal"></label>
+    </div>
+    <p class="kform-blad" role="alert"></p>
+    <div class="kakcje"><button type="submit" class="btn primary">Zapisz kurs</button><button type="button" class="btn link" data-zamknij>Anuluj</button></div>
+  </form>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <a class="logo" href="../">edge<b>capital</b></a>
+        <p class="muted small">Serwis edukacyjny o tradingu indeksami i prop tradingu.</p>
+      </div>
+      <div class="small muted">
+        <p><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym i nie zarządza cudzymi pieniędzmi. Treści nie są rekomendacją w rozumieniu przepisów o obrocie instrumentami finansowymi ani poradą inwestycyjną. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Bilans to Twoje własne zestawienie, a nie rozliczenie podatkowe.</p>
+        <p id="privacy"><b>Prywatność:</b> strona nie używa plików cookie ani narzędzi śledzących. Konta, koszty i wypłaty zapisują się tylko w Twojej przeglądarce. Do NBP wysyłamy jedynie zapytanie o kurs (waluta i daty). Adres e-mail zbieramy tylko, gdy sam zapiszesz się na alerty. <a href="../polityka-prywatnosci.html">Polityka prywatności</a>.</p>
+      </div>
+    </div>
+    <p class="small muted">© <span id="year"></span> Edge Capital · edgecapital.pl</p>
+  </div>
+</footer>
+
+<script src="../assets/firms.js"></script>
+<script src="../assets/konta-store.js"></script>
+<script src="../assets/konta.js"></script>
+<script src="../assets/snieg.js"></script>
+</body>
+</html>

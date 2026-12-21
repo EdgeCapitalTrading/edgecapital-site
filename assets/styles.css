@@ -433,3 +433,6 @@ button.btn.link{background:transparent;border:0}
 @media (max-width:620px){.libcta{flex-direction:column;align-items:flex-start}.libgloss div{grid-template-columns:1fr;gap:2px}}
 .op .wrap>h2{font-size:1.4rem;margin:40px 0 14px}
 .op .wrap>.lead-s{margin-bottom:8px;max-width:760px}
+
+/* Karta firmy: przejście do menedżera kont */
+.addacc{font-size:.82rem;font-weight:600;color:var(--navy);text-align:center;padding:6px 0}
