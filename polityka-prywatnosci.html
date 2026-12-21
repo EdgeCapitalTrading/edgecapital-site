@@ -13,7 +13,17 @@
 <header class="top">
   <div class="wrap nav">
     <a class="logo" href="./">edge<b>capital</b></a>
-    <nav aria-label="Główna nawigacja"><a href="./">Strona główna</a></nav>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" aria-label="Główna nawigacja">
+      <a href="./#quiz">Znajdź firmę</a>
+      <a href="./#propy">Prop firmy</a>
+      <a href="./konta/">Moje konta</a>
+      <a href="./dziennik/">Dziennik</a>
+      <a href="./opinie/">Opinie</a>
+      <a href="./biblioteka/">Biblioteka</a>
+      <a href="./#kalkulator">Kalkulator</a>
+      <a href="./#alerty">Alerty</a>
+    </nav>
   </div>
 </header>
 <main class="block">
@@ -63,5 +73,6 @@
     }
   })();
 </script>
+<script src="assets/menu.js"></script>
 </body>
 </html>
