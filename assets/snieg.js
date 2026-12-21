@@ -48,25 +48,28 @@
   // nie animuj, gdy hero jest poza ekranem
   if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { e[0].isIntersecting ? start() : stop(); }).observe(hero);
 
-  // granatowe płatki w tle jasnej części strony (za kartami i tabelami, więc nie zasłaniają treści)
+  // granatowe płatki tylko na pustych marginesach po bokach treści (szerokość treści: 1120 px); bez marginesów (telefon) nie ma płatków
   var bg = document.createElement("canvas");
   bg.className = "snow-bg";
   bg.setAttribute("aria-hidden", "true");
   document.body.insertBefore(bg, document.body.firstChild);
   document.documentElement.classList.add("snieg-tlo");
-  var bx = bg.getContext("2d"), bw = 0, bh = 0, bd = 1, pl = [], braf = 0, blast = 0;
+  var bx = bg.getContext("2d"), bw = 0, bh = 0, bd = 1, pl = [], braf = 0, blast = 0, mg = 0;
+  var TRESC = 1120, MIN_MG = 40;
   function bsize() {
     bd = Math.min(window.devicePixelRatio || 1, 2);
     bw = window.innerWidth; bh = window.innerHeight;
+    mg = (bw - TRESC) / 2 - 16; // wolne miejsce po każdej stronie, z zapasem
     bg.width = bw * bd; bg.height = bh * bd;
     bx.setTransform(bd, 0, 0, bd, 0, 0);
-    var n = Math.round(Math.min(36, bw / 40));
+    var n = mg < MIN_MG ? 0 : Math.round(Math.min(28, mg / 14));
+    pl = [];
     while (pl.length < n) pl.push(platek(true));
-    pl.length = n;
+    if (n) bstart(); else { bstop(); bx.clearRect(0, 0, bw, bh); }
   }
   function platek(anyY) {
-    var r = 4 + Math.random() * 7;
-    return { x: Math.random() * bw, y: anyY ? Math.random() * bh : -12, r: r, vy: 10 + r * 2.2, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 0.6, sway: Math.random() * 6.28, a: 0.07 + Math.random() * 0.1 };
+    var r = 4 + Math.random() * 6, lewo = Math.random() < 0.5, x = 12 + Math.random() * (mg - 24);
+    return { x: lewo ? x : bw - x, lo: lewo ? 10 : bw - mg + 10, hi: lewo ? mg - 10 : bw - 10, y: anyY ? Math.random() * bh : -12, r: r, vy: 10 + r * 2.2, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 0.6, sway: Math.random() * 6.28, a: 0.07 + Math.random() * 0.1 };
   }
   function rysuj(p) {
     bx.save(); bx.translate(p.x, p.y); bx.rotate(p.rot); bx.globalAlpha = p.a;
@@ -87,7 +90,7 @@
     bx.clearRect(0, 0, bw, bh);
     for (var i = 0; i < pl.length; i++) {
       var p = pl[i];
-      p.y += p.vy * dt; p.rot += p.vr * dt; p.sway += dt * 0.6; p.x += Math.sin(p.sway) * 0.3;
+      p.y += p.vy * dt; p.rot += p.vr * dt; p.sway += dt * 0.6; p.x = Math.max(p.lo, Math.min(p.hi, p.x + Math.sin(p.sway) * 0.3));
       if (p.y > bh + 12) pl[i] = p = platek(false);
       rysuj(p);
     }
@@ -95,7 +98,7 @@
   }
   function bstart() { if (!braf) { blast = 0; braf = requestAnimationFrame(btick); } }
   function bstop() { cancelAnimationFrame(braf); braf = 0; }
-  bsize(); bstart();
+  bsize();
   window.addEventListener("resize", bsize);
-  document.addEventListener("visibilitychange", function () { document.hidden ? bstop() : bstart(); });
+  document.addEventListener("visibilitychange", function () { document.hidden || !pl.length ? bstop() : bstart(); });
 })();
