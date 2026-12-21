@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeJournal: darmowy dziennik tradingowy dla prop traderów | Edge Capital</title>
+<meta name="description" content="EdgeJournal to darmowy dziennik tradingowy po polsku. Import z Tradovate i NinjaTrader, statystyki, kalendarz P&amp;L, wynik w PLN i tryb prop challenge, który pilnuje drawdownu i celu. Dane zostają w Twojej przeglądarce.">
+<meta property="og:title" content="EdgeJournal: darmowy dziennik tradingowy dla prop traderów">
+<meta property="og:description" content="Import z Tradovate i NinjaTrader, statystyki, kalendarz P&amp;L, wynik w PLN i tryb prop challenge. Dane zostają w Twojej przeglądarce.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://edgecapital.pl/dziennik/">
+<link rel="canonical" href="https://edgecapital.pl/dziennik/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/styles.css">
+<link rel="stylesheet" href="../assets/journal.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href=".././">edge<b>capital</b></a>
+    <nav aria-label="Główna nawigacja">
+      <a href=".././#quiz">Znajdź firmę</a>
+      <a href=".././#propy">Porównywarka</a>
+      <a href="../opinie/">Opinie o firmach</a>
+      <a href="../biblioteka/">Biblioteka</a>
+      <a href="../dziennik/" aria-current="page">Dziennik</a>
+      <a href="../#alerty">Alerty</a>
+    </nav>
+  </div>
+</header>
+
+<main class="ej">
+  <section class="ej-head">
+    <div class="wrap">
+      <p class="ej-kicker">EdgeJournal · beta</p>
+      <h1>Dziennik tradingowy dla prop traderów</h1>
+      <p class="lead">Importujesz transakcje, a dziennik liczy statystyki, pokazuje wynik w PLN i pilnuje reguł Twojego challenge'u. Za darmo i po polsku.</p>
+      <p class="small ej-privacy">Twoje transakcje nie opuszczają tego komputera. Wszystko zapisuje się w tej przeglądarce, więc co jakiś czas pobierz kopię zapasową.</p>
+    </div>
+  </section>
+
+  <div class="wrap ej-body">
+    <div class="ej-bar">
+      <div class="tabs" role="tablist" aria-label="Widoki dziennika">
+        <button role="tab" aria-selected="true" data-tab="pulpit">Pulpit</button>
+        <button role="tab" aria-selected="false" data-tab="transakcje">Transakcje <span class="tc" id="ej-count">0</span></button>
+        <button role="tab" aria-selected="false" data-tab="analiza">Analiza</button>
+        <button role="tab" aria-selected="false" data-tab="challenge">Prop challenge</button>
+        <button role="tab" aria-selected="false" data-tab="dane">Import i kopia</button>
+      </div>
+      <label class="ej-acc"><span class="flabel">Konto</span><select id="ej-account-filter"></select></label>
+    </div>
+
+    <!-- PULPIT -->
+    <section class="ej-tab" data-panel="pulpit">
+      <div id="ej-empty" class="ej-empty panel" hidden>
+        <h2>Zacznij od transakcji</h2>
+        <p class="muted">Zaimportuj plik z platformy albo dodaj pierwszą transakcję ręcznie. Możesz też wczytać przykładowe dane, żeby zobaczyć, jak dziennik działa.</p>
+        <div class="cta">
+          <button class="btn primary" data-go="dane">Importuj plik</button>
+          <button class="btn" data-action="add">Dodaj transakcję</button>
+          <button class="btn link" data-action="demo">Wczytaj przykładowe dane</button>
+        </div>
+      </div>
+      <div id="ej-dash">
+        <dl class="ej-kpis" id="ej-kpis"></dl>
+        <div class="ej-grid2">
+          <div class="panel ej-card">
+            <div class="ej-card-h"><h3>Krzywa kapitału</h3><span class="small muted" id="ej-curve-note"></span></div>
+            <div id="ej-curve" class="ej-chart"></div>
+          </div>
+          <div class="panel ej-card">
+            <div class="ej-card-h"><h3>Kalendarz P&amp;L</h3>
+              <div class="ej-cal-nav"><button class="btn sm" id="ej-cal-prev" aria-label="Poprzedni miesiąc">‹</button><span id="ej-cal-title"></span><button class="btn sm" id="ej-cal-next" aria-label="Następny miesiąc">›</button></div>
+            </div>
+            <div id="ej-cal"></div>
+          </div>
+        </div>
+        <div class="panel ej-card" id="ej-pln-card">
+          <div class="ej-card-h"><h3>Wynik w PLN</h3><span class="small muted">kurs średni NBP z dnia roboczego przed dniem transakcji</span></div>
+          <div id="ej-pln"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSAKCJE -->
+    <section class="ej-tab" data-panel="transakcje" hidden>
+      <div class="ej-row-actions">
+        <button class="btn primary sm" data-action="add">Dodaj transakcję</button>
+        <input type="search" id="ej-search" placeholder="Szukaj: instrument, setup, notatka" aria-label="Szukaj transakcji">
+      </div>
+      <div class="ej-tablewrap">
+        <table class="ej-table" id="ej-trades">
+          <thead><tr><th>Data</th><th>Konto</th><th>Instrument</th><th>Kier.</th><th class="n">Ilość</th><th class="n">Wejście</th><th class="n">Wyjście</th><th class="n">P&amp;L USD</th><th class="n">R</th><th>Setup</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted" id="ej-trades-note"></p>
+    </section>
+
+    <!-- ANALIZA -->
+    <section class="ej-tab" data-panel="analiza" hidden>
+      <p class="muted ej-intro">Gdzie zarabiasz, a gdzie oddajesz pieniądze. Każda tabela liczy te same metryki w innym podziale.</p>
+      <div class="ej-grid2" id="ej-breakdowns"></div>
+    </section>
+
+    <!-- CHALLENGE -->
+    <section class="ej-tab" data-panel="challenge" hidden>
+      <p class="muted ej-intro">Wybierz konto prop, a dziennik policzy z Twoich transakcji, ile zostało do drawdownu i do celu oraz czy spełniasz pozostałe reguły firmy z <a href="../#propy">porównywarki</a>.</p>
+      <div id="ej-challenge"></div>
+    </section>
+
+    <!-- DANE -->
+    <section class="ej-tab" data-panel="dane" hidden>
+      <div class="ej-grid2">
+        <div class="panel ej-card">
+          <h3>Import z pliku CSV</h3>
+          <p class="small muted">Rozpoznajemy automatycznie eksport z <b>Tradovate</b> (Performance → Export CSV) i <b>NinjaTrader</b> (Trade Performance → Trades → Export). Inny plik CSV, np. z XTB po zapisaniu jako CSV, przypiszesz kolumnami.</p>
+          <label class="ej-field"><span>Przypisz do konta</span><select id="ej-import-account"></select></label>
+          <label class="ej-drop" id="ej-drop">
+            <input type="file" id="ej-file" accept=".csv,text/csv">
+            <span><b>Wybierz plik CSV</b> albo upuść go tutaj</span>
+          </label>
+          <div id="ej-import-result" class="small"></div>
+          <div id="ej-mapper" hidden></div>
+        </div>
+        <div class="panel ej-card">
+          <h3>Konta</h3>
+          <p class="small muted" id="ej-acc-src"></p>
+          <ul class="ej-acclist" id="ej-acclist"></ul>
+          <a class="btn sm" href="../konta/">Przejdź do Moich kont</a>
+        </div>
+        <div class="panel ej-card">
+          <h3>Kopia zapasowa</h3>
+          <p class="small muted">Dane są tylko w tej przeglądarce. Wyczyszczenie danych przeglądarki je usunie, więc trzymaj kopię na dysku. Kopią przeniesiesz też dziennik na inny komputer.</p>
+          <div class="cta ej-cta-s">
+            <button class="btn primary sm" data-action="backup">Pobierz kopię (JSON)</button>
+            <label class="btn sm ej-filebtn">Wczytaj kopię<input type="file" id="ej-restore" accept=".json,application/json"></label>
+            <button class="btn sm" data-action="csv">Eksport do CSV</button>
+          </div>
+          <p class="small muted" id="ej-backup-note"></p>
+        </div>
+        <div class="panel ej-card">
+          <h3>Ustawienia</h3>
+          <label class="ej-field"><span>Kapitał startowy dla krzywej, gdy nie wybierzesz konta (USD)</span><input type="number" id="ej-set-capital" min="0" step="100"></label>
+          <label class="ej-field"><span>Setupy (oddzielone przecinkami)</span><input id="ej-set-setups"></label>
+          <label class="ej-field"><span>Błędy do oznaczania (oddzielone przecinkami)</span><input id="ej-set-errors"></label>
+          <div class="cta ej-cta-s"><button class="btn sm" data-action="save-settings">Zapisz ustawienia</button><button class="btn link" data-action="wipe">Usuń wszystkie dane</button></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="small muted ej-disc">EdgeJournal analizuje Twoje historyczne transakcje. Nie daje sygnałów ani rekomendacji. Reguły prop firm liczymy w przybliżeniu na podstawie opublikowanych zasad, więc o statusie konta zawsze rozstrzyga panel firmy. Wynik w PLN to szacunek, a nie rozliczenie podatkowe.</p>
+  </div>
+</main>
+
+<dialog id="ej-dialog" class="ej-dialog">
+  <form method="dialog" id="ej-tradeform" class="ej-form">
+    <h3 id="ej-dialog-title">Nowa transakcja</h3>
+    <div class="ej-fgrid">
+      <label class="ej-field"><span>Otwarcie</span><input type="datetime-local" name="open" required></label>
+      <label class="ej-field"><span>Zamknięcie</span><input type="datetime-local" name="close"></label>
+      <label class="ej-field"><span>Konto</span><select name="kontoId" id="ej-tf-account"></select></label>
+      <label class="ej-field"><span>Instrument</span><input name="instrument" list="ej-instr" placeholder="np. NQ, MES, FDAX, US100" required></label>
+      <label class="ej-field"><span>Kierunek</span><select name="dir"><option value="L">Long</option><option value="S">Short</option></select></label>
+      <label class="ej-field"><span>Ilość (kontrakty / loty)</span><input type="number" name="qty" step="any" min="0" value="1"></label>
+      <label class="ej-field"><span>Wejście</span><input type="number" name="entry" step="any"></label>
+      <label class="ej-field"><span>Wyjście</span><input type="number" name="exit" step="any"></label>
+      <label class="ej-field"><span>Stop loss</span><input type="number" name="sl" step="any"></label>
+      <label class="ej-field"><span>P&amp;L netto USD</span><input type="number" name="pnl" step="any" placeholder="puste = policz z ceny"></label>
+      <label class="ej-field"><span>Prowizje USD</span><input type="number" name="fees" step="any" min="0" value="0"></label>
+      <label class="ej-field"><span>Setup</span><input name="setup" list="ej-setups"></label>
+      <label class="ej-field"><span>Emocje</span><select name="emocje"><option value="">—</option><option>Spokój</option><option>Pewność siebie</option><option>Niecierpliwość</option><option>Strach</option><option>Chciwość</option><option>Frustracja</option><option>Zmęczenie</option></select></label>
+      <label class="ej-field"><span>Pewność 1–5</span><select name="pewnosc"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="ej-field"><span>Zgodnie z planem</span><select name="plan"><option value="">—</option><option value="tak">Tak</option><option value="nie">Nie</option></select></label>
+      <label class="ej-field"><span>Link do zrzutu (np. TradingView)</span><input type="url" name="link" placeholder="https://"></label>
+    </div>
+    <fieldset class="ej-errors"><legend class="flabel">Błędy</legend><div id="ej-tf-errors" class="chips"></div></fieldset>
+    <label class="ej-field"><span>Notatka</span><textarea name="note" rows="3"></textarea></label>
+    <p class="small muted" id="ej-tf-hint"></p>
+    <div class="cta ej-cta-s">
+      <button class="btn primary" value="save" id="ej-tf-save">Zapisz</button>
+      <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+      <button class="btn link ej-del" value="delete" id="ej-tf-delete" formnovalidate hidden>Usuń transakcję</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="ej-instr"></datalist>
+<datalist id="ej-setups"></datalist>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="../polityka-prywatnosci.html">Polityka prywatności</a>.</p>
+    <p class="small muted">© 2026 Edge Capital · edgecapital.pl</p>
+  </div>
+</footer>
+<script src="../assets/firms.js"></script>
+<script src="../assets/konta-store.js"></script>
+<script src="../assets/journal.js"></script>
+<script src="../assets/snieg.js"></script>
+</body>
+</html>

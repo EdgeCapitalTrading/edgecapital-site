@@ -82,7 +82,7 @@ function head(title, desc, url, depth, extra) {
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
     '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n    <nav aria-label="Główna nawigacja">\n' +
-    '      <a href="' + r + './#quiz">Znajdź firmę</a>\n      <a href="' + r + './#propy">Porównywarka</a>\n      <a href="' + r + 'opinie/">Opinie o firmach</a>\n      <a href="' + r + 'biblioteka/">Biblioteka</a>\n      <a href="' + r + './#alerty">Alerty</a>\n    </nav>\n  </div>\n</header>\n';
+    '      <a href="' + r + './#quiz">Znajdź firmę</a>\n      <a href="' + r + './#propy">Porównywarka</a>\n      <a href="' + r + 'opinie/">Opinie o firmach</a>\n      <a href="' + r + 'biblioteka/">Biblioteka</a>\n      <a href="' + r + 'dziennik/">Dziennik</a>\n      <a href="' + r + './#alerty">Alerty</a>\n    </nav>\n  </div>\n</header>\n';
 }
 function foot(depth) {
   var r = depth ? "../" : "";
@@ -222,7 +222,7 @@ function biblioteka() {
 }
 
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
-var urls = [SITE + "/", SITE + "/opinie/"];
+var urls = [SITE + "/", SITE + "/opinie/", SITE + "/dziennik/"];
 FIRMS.forEach(function (f) {
   fs.writeFileSync(path.join(ROOT, "opinie", slug(f.nazwa) + ".html"), strona(f));
   urls.push(SITE + "/opinie/" + slug(f.nazwa) + ".html");
