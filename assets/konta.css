@@ -1,0 +1,113 @@
+/* Menedżer kont prop (konta/index.html) */
+.konta{padding-top:40px}
+.konta h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:8px}
+.konta h2{font-size:1.35rem}
+.nav nav a[aria-current="page"]{color:#fff}
+.ktop{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.ktop p{margin:0}
+.konta .btn.primary,.kdlg .btn.primary{background:var(--navy);color:#fff}
+.konta .btn.primary:hover,.kdlg .btn.primary:hover{background:#13305a}
+.kakcje{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+.konta .btn.link,.kdlg .btn.link{min-height:44px;color:var(--navy)}
+.konta [hidden],.kdlg [hidden],.ktoast[hidden],.ktoast [hidden]{display:none!important}
+.kalert{padding:12px 16px;border-radius:8px;background:#fdf0f0;color:var(--bad)}
+.kpusto{border:1px solid var(--line);border-radius:14px;padding:clamp(24px,5vw,48px);background:var(--bg2)}
+.kpusto p{max-width:560px;margin:0 0 20px}
+
+/* bilans */
+.kbilans{display:grid;grid-template-columns:auto 1fr auto;gap:20px 48px;align-items:center;padding:24px 28px;border-radius:14px;background:var(--navy);color:#c3cede}
+.kbilans p{margin:0}
+.kbglowny>p:first-child{font-size:.88rem}
+.knetto{font-size:clamp(2rem,5vw,2.9rem);font-weight:600;letter-spacing:-.03em;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kliczby{display:flex;flex-wrap:wrap;gap:14px 36px;margin:0}
+.kliczby dt{font-size:.82rem}
+.kliczby dd{margin:0;color:#fff;font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kbilans .seg{flex-wrap:nowrap}
+.kbilans .seg button{min-height:38px;color:#c3cede;border-color:#3a4f70}
+.kbilans .seg button:hover{color:#fff}
+.kbilans .seg button[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--navy)}
+.kbilans .seg button:focus-visible{outline-color:#fff}
+#kBrak{margin:10px 0 0}
+
+/* lista kont */
+.kpasek{margin:32px 0 12px}
+.kpasek .seg button{min-height:40px;padding:0 14px}
+.klista{display:grid;gap:10px}
+.kkonto{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 20px}
+.kkonto.nieaktywne{background:var(--bg2)}
+.kwiersz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) auto;gap:16px 28px;align-items:center}
+.kkto{display:flex;gap:12px;align-items:center}
+.kkto h3{margin:0;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}
+.kkto p{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+.kstatus{display:inline-block;padding:2px 9px;border-radius:6px;font-size:.76rem;font-weight:600;background:rgba(11,31,58,.08);color:var(--navy)}
+.kstatus.funded{background:#dcf5ea;color:#08724e}
+.kstatus.stracone{background:#fbe6e6;color:#a32626}
+.kreg{display:flex;flex-wrap:wrap;gap:10px 26px;margin:0}
+.kreg dt{font-size:.76rem;color:var(--dim)}
+.kreg dd{margin:0;font-size:.95rem;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.kreg small{font-weight:400;color:var(--dim)}
+.kkasa{text-align:right;font-variant-numeric:tabular-nums}
+.kkasa b{display:block;font-size:1.2rem;white-space:nowrap}
+.kkasa span{font-size:.8rem;color:var(--muted)}
+.plus{color:#08724e}.minus{color:var(--bad)}
+.kguziki{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.kg{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--navy);font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
+.kg:hover{border-color:var(--navy)}
+.kg:focus-visible,.ktoast button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.kg.usun{color:var(--bad)}
+.kkonto details{margin:12px 0 0}
+.kkonto summary{padding:8px 0;color:var(--navy)}
+.kwpisy{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.kwpisy td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.kwpisy td:nth-child(3){text-align:right;white-space:nowrap}
+.kwpisy td:last-child{text-align:right;width:1%;padding-right:0}
+.kwpisy small{color:var(--dim);display:block}
+.kmini{min-height:36px;padding:0 8px;border:0;background:transparent;color:var(--muted);font:500 .82rem Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.kmini:hover{color:var(--navy)}
+.khist,.knot{font-size:.85rem;color:var(--muted);margin:12px 0}
+.knot{white-space:pre-line;overflow-wrap:anywhere}
+
+.ksekcja{margin-top:48px}
+.ktabele{display:grid;grid-template-columns:3fr 2fr;gap:36px;align-items:start}
+.kprzewin{overflow-x:auto}
+.ktabela{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.ktabela th,.ktabela td{padding:10px 0 10px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ktabela th:first-child,.ktabela td:first-child{text-align:left;padding-left:0;white-space:normal}
+.ktabela thead th{color:var(--dim);font-weight:500;font-size:.8rem}
+.ktabela tbody th{font-weight:600;color:var(--navy)}
+.kkopia{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap;padding:22px 24px;border:1px solid var(--line);border-radius:12px}
+.kkopia h2{margin-bottom:6px}
+.kkopia p{margin:0;max-width:600px}
+
+/* okna */
+.kdlg{width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:0;border-radius:14px;padding:26px;color:var(--text)}
+.kdlg-m{width:min(480px,calc(100% - 24px))}
+.kdlg::backdrop{background:rgba(11,31,58,.55)}
+.kdlg h2{font-size:1.35rem}
+.kdlg textarea{font:inherit;font-size:16px;color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;width:100%;resize:vertical}
+.kdlg textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kdlg .kakcje{margin-top:18px}
+.kform-blad{color:var(--bad);font-size:.88rem;margin:10px 0 0}
+.kform-blad:empty{display:none}
+.kcheck{flex-direction:row;align-items:center;gap:10px;margin-top:12px;font-size:.9rem;min-height:40px}
+.kcheck input{width:20px;height:20px;min-height:0;flex:none;padding:0;accent-color:var(--navy)}
+
+.ktoast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:16px;max-width:calc(100% - 24px);padding:10px 18px;min-height:48px;border-radius:10px;background:var(--navy);color:#fff;font-size:.9rem;box-shadow:0 8px 24px rgba(11,31,58,.28)}
+.ktoast button{min-height:36px;border:0;background:transparent;color:#fff;font:600 .9rem Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+
+@media (max-width:860px){
+  .kbilans{grid-template-columns:1fr auto;padding:20px}
+  .kbilans .kliczby{grid-column:1/-1;grid-row:2}
+  .kwiersz{grid-template-columns:minmax(0,1fr) auto}
+  .kwiersz .kreg{grid-column:1/-1;grid-row:2}
+  .ktabele{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .kliczby{display:grid;grid-template-columns:1fr 1fr}
+  .kkonto{padding:16px}
+  .kguziki .kg{flex:1 1 auto}
+  .kdlg{padding:20px}
+  .ktabela{font-size:.84rem}
+  .ktabela th,.ktabela td{padding-left:8px}
+  #kFirmy th:nth-child(2),#kFirmy td:nth-child(2){display:none}
+}
