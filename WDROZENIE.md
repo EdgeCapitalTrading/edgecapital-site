@@ -4,7 +4,7 @@ Strona jest statyczna (HTML, CSS, JS, bez serwera i bazy danych). Wystarczy wrzu
 
 ## Co jest w folderze
 
-- `index.html` – cała strona (porównywarka, kalkulator pozycji, matematyka challenge'u, komentarz rynkowy, stopka z zastrzeżeniami)
+- `index.html` – cała strona (porównywarka, kalkulator pozycji, matematyka challenge'u, stopka z zastrzeżeniami)
 - `assets/firms.js` – **dane prop firm. Tu wpisujesz ceny, kody rabatowe i linki afiliacyjne** (pola `cena`, `kod`, `rabat`, `link`)
 - `assets/app.js` – logika filtrów i kalkulatorów
 - `assets/styles.css` – wygląd
