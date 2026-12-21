@@ -72,6 +72,7 @@ function faq(f) {
   return q;
 }
 
+var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
 var NAV = [["Znajdź firmę", "#quiz"], ["Prop firmy", "#propy"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Kalkulator", "#kalkulator"], ["Alerty", "#alerty"]];
 function head(title, desc, url, depth, extra, sekcja) {
   var r = depth ? "../" : "";
@@ -149,7 +150,7 @@ function strona(f) {
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a></div>' +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n</body>\n</html>\n";
+    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 function indeks() {
@@ -164,7 +165,7 @@ function indeks() {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
           (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : "") + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
-    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n</body>\n</html>\n";
+    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Biblioteka ---------- */
@@ -197,7 +198,7 @@ function artykul(a) {
       return '<a href="' + x.slug + '.html"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
     }).join("") + "</div>" : "") +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową. Reguły prop firm się zmieniają, więc przed zakupem sprawdź je w help center wybranej firmy.</p>' +
-    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n</body>\n</html>\n';
+    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
 }
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
@@ -216,7 +217,7 @@ function bibIndeks() {
       return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + x[2] + '.html">Więcej</a>' : "") + "</dd></div>";
     }).join("") + "</dl>" +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową.</p>' +
-    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n</body>\n</html>\n';
+    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
 }
 function biblioteka() {
   fs.mkdirSync(path.join(ROOT, "biblioteka"), { recursive: true });
