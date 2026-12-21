@@ -72,7 +72,8 @@ function faq(f) {
   return q;
 }
 
-function head(title, desc, url, depth, extra) {
+var NAV = [["Znajdź firmę", "#quiz"], ["Prop firmy", "#propy"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Kalkulator", "#kalkulator"], ["Alerty", "#alerty"]];
+function head(title, desc, url, depth, extra, sekcja) {
   var r = depth ? "../" : "";
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     "<title>" + esc(title) + "</title>\n" + '<meta name="description" content="' + esc(desc) + '">\n' +
@@ -81,8 +82,12 @@ function head(title, desc, url, depth, extra) {
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
-    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n    <nav aria-label="Główna nawigacja">\n' +
-    '      <a href="' + r + './#quiz">Znajdź firmę</a>\n      <a href="' + r + './#propy">Porównywarka</a>\n      <a href="' + r + 'konta/">Moje konta</a>\n      <a href="' + r + 'dziennik/">Dziennik</a>\n      <a href="' + r + 'opinie/">Opinie o firmach</a>\n      <a href="' + r + 'biblioteka/">Biblioteka</a>\n      <a href="' + r + './#alerty">Alerty</a>\n    </nav>\n  </div>\n</header>\n';
+    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n' +
+    '    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>\n' +
+    '    <nav id="mainnav" aria-label="Główna nawigacja">\n' + NAV.map(function (x) {
+      var href = x[1].charAt(0) === "#" ? r + "./" + x[1] : r + x[1];
+      return '      <a href="' + href + '"' + (x[1] === sekcja ? ' aria-current="page"' : "") + ">" + x[0] + "</a>\n";
+    }).join("") + '    </nav>\n  </div>\n</header>\n';
 }
 function foot(depth) {
   var r = depth ? "../" : "";
@@ -121,7 +126,7 @@ function strona(f) {
     : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
   var btn = f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "";
 
-  return head(title, desc, url, 1, extra) +
+  return head(title, desc, url, 1, extra, "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n' +
     '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Opinie o prop firmach</a> › ' + esc(f.nazwa) + "</nav>" +
     '<div class="ophead">' + (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="56" height="56">' : "") +
@@ -144,13 +149,13 @@ function strona(f) {
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a></div>' +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n</body>\n</html>\n";
+    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n</body>\n</html>\n";
 }
 
 function indeks() {
   var url = SITE + "/opinie/";
   var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD"]];
-  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers i Vest.", url, 1) +
+  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers i Vest.", url, 1, "", "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
     "<h1>Opinie o prop firmach " + ROK + "</h1>" +
     '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł.</p>' +
@@ -159,7 +164,7 @@ function indeks() {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
           (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : "") + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
-    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n</body>\n</html>\n";
+    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n</body>\n</html>\n";
 }
 
 /* ---------- Biblioteka ---------- */
@@ -182,7 +187,7 @@ function artykul(a) {
       { "@type": "ListItem", "position": 3, "name": a.tytul, "item": url } ] } ] };
   var c = CTA[a.cta] || CTA.propy;
   var pow = (a.powiazane || []).map(function (sl) { return ARTS.filter(function (x) { return x.slug === sl; })[0]; }).filter(Boolean);
-  return head(a.tytul + " · Edge Capital", a.opis, url, 1, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>\n") +
+  return head(a.tytul + " · Edge Capital", a.opis, url, 1, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>\n", "biblioteka/") +
     '<main class="block op lib">\n  <div class="wrap">\n' +
     '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Biblioteka</a> › ' + esc(a.grupa) + "</nav>" +
     '<article class="libart"><p class="libmeta">' + esc(a.grupa) + " · " + a.czas + " min czytania</p><h1>" + esc(a.tytul) + '</h1><p class="lead-s">' + esc(a.opis) + "</p>" +
@@ -192,11 +197,11 @@ function artykul(a) {
       return '<a href="' + x.slug + '.html"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
     }).join("") + "</div>" : "") +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową. Reguły prop firm się zmieniają, więc przed zakupem sprawdź je w help center wybranej firmy.</p>' +
-    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n</body>\n</html>\n';
+    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n</body>\n</html>\n';
 }
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
-  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Biblioteka Edge Capital: proste wyjaśnienia pojęć prop tradingu po polsku. Drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety, skalowanie i słowniczek.", url, 1) +
+  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Biblioteka Edge Capital: proste wyjaśnienia pojęć prop tradingu po polsku. Drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety, skalowanie i słowniczek.", url, 1, "", "biblioteka/") +
     '<main class="block op lib">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Biblioteka</nav>' +
     "<h1>Biblioteka prop tradera</h1>" +
     '<p class="lead-s">Pojęcia i zasady prop tradingu wyjaśnione po polsku, na liczbach. Dla tych, którzy zaczynają, i dla tych, którym konta przepadają częściej, niż by chcieli.</p>' +
@@ -211,7 +216,7 @@ function bibIndeks() {
       return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + x[2] + '.html">Więcej</a>' : "") + "</dd></div>";
     }).join("") + "</dl>" +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową.</p>' +
-    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n</body>\n</html>\n';
+    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n</body>\n</html>\n';
 }
 function biblioteka() {
   fs.mkdirSync(path.join(ROOT, "biblioteka"), { recursive: true });

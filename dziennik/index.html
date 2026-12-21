@@ -20,14 +20,16 @@
 <body>
 <header class="top">
   <div class="wrap nav">
-    <a class="logo" href=".././">edge<b>capital</b></a>
-    <nav aria-label="Główna nawigacja">
-      <a href=".././#quiz">Znajdź firmę</a>
-      <a href=".././#propy">Porównywarka</a>
+    <a class="logo" href="../">edge<b>capital</b></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" aria-label="Główna nawigacja">
+      <a href="../#quiz">Znajdź firmę</a>
+      <a href="../#propy">Prop firmy</a>
       <a href="../konta/">Moje konta</a>
-      <a href="./" aria-current="page">Dziennik</a>
-      <a href="../opinie/">Opinie o firmach</a>
+      <a href="../dziennik/" aria-current="page">Dziennik</a>
+      <a href="../opinie/">Opinie</a>
       <a href="../biblioteka/">Biblioteka</a>
+      <a href="../#kalkulator">Kalkulator</a>
       <a href="../#alerty">Alerty</a>
     </nav>
   </div>
@@ -202,5 +204,6 @@
 <script src="../assets/konta-store.js"></script>
 <script src="../assets/journal.js"></script>
 <script src="../assets/snieg.js"></script>
+<script src="../assets/menu.js"></script>
 </body>
 </html>
