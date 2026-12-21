@@ -123,7 +123,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Rise, karta, przelew (od 1 000 USD)",
     plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
-    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com",
+    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com/?fpr=EDGECAP",
     plany: [
       { nazwa: "Rapid Daily", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / brak", konsFunded: false, minDni: "1", szybka: true,
         wyplata: "Codziennie, po przekroczeniu bufora",
@@ -343,7 +343,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Confirmo, Rise",
     plusy: "Duży wybór planów i rozmiarów", minusy: "Limit szybkich transakcji: mniej niż 30% pozycji zamkniętych w 30 s",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
-    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com",
+    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com/?fpr=EDGECAP",
     plany: [
       { nazwa: "Stellar 2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false, skalowanie: true,
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
