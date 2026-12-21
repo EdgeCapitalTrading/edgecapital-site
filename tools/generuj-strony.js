@@ -136,6 +136,7 @@ function strona(f) {
     '<div class="opgrid"><div class="opmain">' +
     "<h2>W skrócie</h2>" +
     '<div class="opsum"><div><h3>Plusy</h3><p>' + esc(f.plusy) + "</p></div><div><h3>Minusy</h3><p>" + esc(f.minusy) + "</p></div></div>" +
+    (f.trustpilot ? '<p class="small muted op-tpnote">Chcesz zobaczyć doświadczenia innych traderów? <a href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów ' + esc(f.nazwa.split(" ")[0]) + " na Trustpilot ↗</a></p>" : "") +
     "<h2>Dla kogo jest " + esc(f.nazwa) + "</h2>" +
     '<h3 class="op-sub">Pasuje, jeśli:</h3><ul class="opl ok">' + k.tak.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
     '<h3 class="op-sub">Uważaj na:</h3><ul class="opl no">' + k.nie.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
@@ -147,7 +148,8 @@ function strona(f) {
     '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
     "</div>" +
     '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(p0, a0) + "</b>" + (a0.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>" + code + btn +
-    '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a></div>' +
+    '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
+    (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
     "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";

@@ -202,6 +202,7 @@
         kv([["Metody wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
         '<a class="oplink" href="opinie/' + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + '.html">' + esc(f.nazwa) + " opinie: pełne reguły i wypłaty →</a>" +
+        (f.trustpilot ? '<a class="oplink tplink" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") +
       "</details>" +
       '<div class="buybox">' + price + per + code + link + cmpBtn +
         '<a class="addacc" href="konta/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Mam to konto, dodaj do menedżera</a>' +
