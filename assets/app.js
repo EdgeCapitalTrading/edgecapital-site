@@ -108,6 +108,17 @@
     var d = ddKwota(p, a), c = cenaUsd(f, a);
     return c != null && d ? c / d * 1000 : null;
   }
+  // cel zysku jako % maksymalnego drawdownu, osobno dla każdej fazy (null = bez ewaluacji lub brak danych)
+  function celDd(p, a) {
+    var d = ddKwota(p, a), fazy;
+    if (!d) return null;
+    if (p.celPct) fazy = p.celPct.map(function (x) { return a.r * x / 100 / d * 100; });
+    else fazy = typeof a.cel === "number" ? [a.cel / d * 100] : [];
+    if (!fazy.length) return null;
+    var suma = fazy.reduce(function (x, y) { return x + y; }, 0);
+    return { fazy: fazy, suma: suma, txt: fazy.map(function (x) { return Math.round(x) + "%"; }).join(" + ") };
+  }
+  function celDdTxt(r) { return r.txt + (r.fazy.length > 1 ? " (razem " + Math.round(r.suma) + "%)" : ""); }
 
   function renderFirms() {
     var idx = Array.prototype.map.call(document.querySelectorAll('input[name="rynek"]:checked'), function (i) { return i.value; });
@@ -132,6 +143,10 @@
     if (sort === "dd") list.sort(function (a, b) {
       var x = per1k(a.f, a.st.plan, a.st.acc), y = per1k(b.f, b.st.plan, b.st.acc);
       return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
+    });
+    if (sort === "celdd") list.sort(function (a, b) {
+      var x = celDd(a.st.plan, a.st.acc), y = celDd(b.st.plan, b.st.acc);
+      return (x ? x.suma : 1e9) - (y ? y.suma : 1e9);
     });
     if (sort === "name") list.sort(function (a, b) { return a.f.nazwa.localeCompare(b.f.nazwa, "pl"); });
 
@@ -186,6 +201,8 @@
       (a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + "katalogowa, przed rabatem</small>" : "") + "</div>";
     var k = per1k(f, p, a);
     var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
+    var cd = celDd(p, a);
+    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. Im mniej, tym łatwiej.">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (faza 1 + faza 2, razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
     var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
       (inCmp ? "W porównaniu" : "Porównaj") + "</button>";
@@ -282,6 +299,7 @@
     var rows = [
       ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
       ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.f, c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
+      ["Cel zysku / drawdown", function (c) { var r = celDd(c.p, c.a); return r ? celDdTxt(r) : "–"; }],
       ["Cel zysku", function (c) { return values(c.p, c.a).cel; }],
       ["Max drawdown", function (c) { var v = values(c.p, c.a); return v.dd + "\n" + v.ddSub; }],
       ["Limit dzienny", function (c) { return values(c.p, c.a).dzien; }],
