@@ -455,3 +455,9 @@ button.btn.link{background:transparent;border:0}
 .card .tplink{margin-top:6px}
 .op-tp{text-align:center;padding:6px 0 0}
 .op-tpnote{margin:12px 0 0}.op-tpnote a{color:var(--navy);font-weight:600}
+
+/* granatowe płatki w tle (tylko w sezonie, klasa z assets/snieg.js) */
+.snow-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.snieg-tlo{background:var(--bg)}
+.snieg-tlo body{background:transparent}
+.snieg-tlo .block.alt{background:rgba(245,247,250,.72)}

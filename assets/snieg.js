@@ -1,4 +1,4 @@
-/* Sezonowy śnieg w sekcji hero i czapka Mikołaja na logo. Oba wyłączają się same od 15 stycznia 2027 (KONIEC). */
+/* Sezonowy śnieg w sekcji hero, granatowe płatki w tle strony głównej i czapka Mikołaja na logo. Oba wyłączają się same od 15 stycznia 2027 (KONIEC). */
 (function () {
   "use strict";
   var KONIEC = new Date("2027-01-15T00:00:00+01:00");
@@ -47,4 +47,55 @@
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
   // nie animuj, gdy hero jest poza ekranem
   if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { e[0].isIntersecting ? start() : stop(); }).observe(hero);
+
+  // granatowe płatki w tle jasnej części strony (za kartami i tabelami, więc nie zasłaniają treści)
+  var bg = document.createElement("canvas");
+  bg.className = "snow-bg";
+  bg.setAttribute("aria-hidden", "true");
+  document.body.insertBefore(bg, document.body.firstChild);
+  document.documentElement.classList.add("snieg-tlo");
+  var bx = bg.getContext("2d"), bw = 0, bh = 0, bd = 1, pl = [], braf = 0, blast = 0;
+  function bsize() {
+    bd = Math.min(window.devicePixelRatio || 1, 2);
+    bw = window.innerWidth; bh = window.innerHeight;
+    bg.width = bw * bd; bg.height = bh * bd;
+    bx.setTransform(bd, 0, 0, bd, 0, 0);
+    var n = Math.round(Math.min(36, bw / 40));
+    while (pl.length < n) pl.push(platek(true));
+    pl.length = n;
+  }
+  function platek(anyY) {
+    var r = 4 + Math.random() * 7;
+    return { x: Math.random() * bw, y: anyY ? Math.random() * bh : -12, r: r, vy: 10 + r * 2.2, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 0.6, sway: Math.random() * 6.28, a: 0.07 + Math.random() * 0.1 };
+  }
+  function rysuj(p) {
+    bx.save(); bx.translate(p.x, p.y); bx.rotate(p.rot); bx.globalAlpha = p.a;
+    bx.strokeStyle = "#0B1F3A"; bx.lineWidth = Math.max(1, p.r / 6); bx.lineCap = "round";
+    bx.beginPath();
+    for (var k = 0; k < 6; k++) {
+      var c = Math.cos(k * 1.0472), s = Math.sin(k * 1.0472), b = p.r * 0.55, g = p.r * 0.28;
+      bx.moveTo(0, 0); bx.lineTo(c * p.r, s * p.r);
+      // małe gałązki na ramionach
+      var bxp = c * b, byp = s * b;
+      bx.moveTo(bxp, byp); bx.lineTo(bxp + Math.cos(k * 1.0472 + 0.8) * g, byp + Math.sin(k * 1.0472 + 0.8) * g);
+      bx.moveTo(bxp, byp); bx.lineTo(bxp + Math.cos(k * 1.0472 - 0.8) * g, byp + Math.sin(k * 1.0472 - 0.8) * g);
+    }
+    bx.stroke(); bx.restore();
+  }
+  function btick(t) {
+    var dt = Math.min(0.05, (t - (blast || t)) / 1000); blast = t;
+    bx.clearRect(0, 0, bw, bh);
+    for (var i = 0; i < pl.length; i++) {
+      var p = pl[i];
+      p.y += p.vy * dt; p.rot += p.vr * dt; p.sway += dt * 0.6; p.x += Math.sin(p.sway) * 0.3;
+      if (p.y > bh + 12) pl[i] = p = platek(false);
+      rysuj(p);
+    }
+    braf = requestAnimationFrame(btick);
+  }
+  function bstart() { if (!braf) { blast = 0; braf = requestAnimationFrame(btick); } }
+  function bstop() { cancelAnimationFrame(braf); braf = 0; }
+  bsize(); bstart();
+  window.addEventListener("resize", bsize);
+  document.addEventListener("visibilitychange", function () { document.hidden ? bstop() : bstart(); });
 })();
