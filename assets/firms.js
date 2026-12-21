@@ -267,7 +267,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "E8 Futures", kat: "futures", typ: "Futures CME",
+    nazwa: "E8 Futures", logo: "assets/logos/e8-futures.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME (ES, NQ, CL, GC i inne)", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Krypto"],
     wyplata: "Na żądanie, pierwsza najwcześniej po 3 dniach, max 4 wypłaty", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Bez opłaty aktywacyjnej, ewaluacja możliwa w 1 dzień", minusy: "Konsystencja 35%, max 4 wypłaty z konta",
@@ -383,7 +383,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "E8 Markets", kat: "cfd", typ: "CFD i perpy",
+    nazwa: "E8 Markets", logo: "assets/logos/e8-markets.png", kat: "cfd", typ: "CFD i perpy",
     instrumenty: "Forex, indeksy, surowce, metale, krypto i akcje (CFD albo perpy, do wyboru przy zakupie)", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto", "Akcje"],
     wyplata: "Zależnie od planu, zwykle ok. 24 h od wniosku", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Konta od 2K do 500K, Pro i Classic z codziennymi wypłatami bez konsystencji", minusy: "Brak wypłat w weekendy, twardy limit dzienny",
@@ -408,11 +408,11 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Breakout", kat: "cfd", typ: "Krypto",
+    nazwa: "Breakout", logo: "assets/logos/breakout.png", kat: "cfd", typ: "Perpy",
     cechy: ["Należy do Krakena"],
-    instrumenty: "Ponad 60 par krypto, indeksy, surowce i akcje, dźwignia do 5x", rynki: ["Krypto", "Indeksy", "Surowce", "Akcje"],
+    instrumenty: "Perpy: ponad 60 krypto, Nasdaq 100 i S&P 500, 16 akcji (np. Nvidia, Apple, Tesla), złoto, srebro, miedź, ropa i gaz. Dźwignia do 10x, zależnie od instrumentu", rynki: ["Krypto", "Indeksy", "Akcje", "Surowce", "Metale"],
     wyplata: "Na żądanie, zwykle do 24 h", metoda: "Na konto Kraken",
-    plusy: "Statyczny drawdown, brak konsystencji i limitów zysku, handel 24/7", minusy: "Niska dźwignia, 2x poza BTC i ETH, bezzwrotna opłata",
+    plusy: "Statyczny drawdown, brak konsystencji i limitów zysku, handel 24/7", minusy: "Brak forexu, dźwignia od 2x na mniejszych krypto, bezzwrotna opłata",
     trustpilot: "https://www.trustpilot.com/review/breakoutprop.com",
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://www.kraken.com/breakout",
     plany: [
