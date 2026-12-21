@@ -13,7 +13,7 @@
          cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy)
   cechy: firma i plan mogą mieć cechy, np. ["Do 20 kont naraz"] (pokazywane obok cech liczonych automatycznie),
          plan może mieć skalowanie: true, abonament: true (cena to miesięczna subskrypcja)
-  konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2], ddPct, dzienPct
+  konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
          (konto może nadpisać ddPct / dzienPct)
 
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
@@ -106,6 +106,14 @@ window.EC_FIRMS = [
           { r: 50000, cena: 492, cel: "bez ewaluacji", dd: 2000, dzien: 1250 },
           { r: 100000, cena: 660, cel: "bez ewaluacji", dd: 3500, dzien: 2250 },
           { r: 150000, cena: 796, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
+        ] },
+      { nazwa: "Miami", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
+        wyplata: "Codziennie, od 200 / 400 / 600 USD",
+        uwaga: "Cena dla podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
+        konta: [
+          { r: 10000, cena: 191, cel: 600, dd: 500, dzien: null },
+          { r: 25000, cena: 368, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 591, cel: 3500, dd: 1500, dzien: null }
         ] }
     ]
   },
@@ -138,6 +146,14 @@ window.EC_FIRMS = [
           { r: 50000, cena: 141.99, cel: 2500, dd: 1500, dzien: null },
           { r: 100000, cena: 273.99, cel: 5000, dd: 2500, dzien: null },
           { r: 150000, cena: 490.99, cel: 8000, dd: 4000, dzien: null }
+        ] },
+      { nazwa: "Direct", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%", konsFunded: true, minDni: "–", szybka: false, split: "90%",
+        wyplata: "Limit 1 200–2 500 USD, max 5 wypłat",
+        uwaga: "Konto od razu funded, bez ewaluacji. Limit dzienny jest miękki, czyli wstrzymuje handel do końca sesji.",
+        konta: [
+          { r: 50000, cena: 249.99, cel: "bez ewaluacji", dd: 2000, dzien: 1000 },
+          { r: 100000, cena: 516.99, cel: "bez ewaluacji", dd: 3500, dzien: 2000 },
+          { r: 150000, cena: 666.99, cel: "bez ewaluacji", dd: 5000, dzien: 3000 }
         ] }
     ]
   },
@@ -169,7 +185,7 @@ window.EC_FIRMS = [
     nazwa: "Bulenox", logo: "assets/logos/bulenox.png", kat: "futures", typ: "Futures CME",
     instrumenty: "Futures CME", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "ACH, przelew lub PayPal (raz w tygodniu, od 1 000 USD)",
-    plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, aktywacja konta płatna osobno",
+    plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, w planie Qualification aktywacja płatna osobno",
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://bulenox.com",
     plany: [
@@ -180,6 +196,24 @@ window.EC_FIRMS = [
           { r: 50000, cena: 175, cel: 3000, dd: 2500, dzien: null },
           { r: 100000, cena: 215, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, cena: 325, cel: 9000, dd: 4500, dzien: null }
+        ] },
+      { nazwa: "Fast Track", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak danych", konsFunded: false, minDni: "–", szybka: true,
+        wyplata: "Bez minimum dni, wniosek rozpatrywany tego samego dnia",
+        uwaga: "Konto od razu funded, bez opłaty aktywacyjnej. Pierwsza wypłata po zysku 1 500 / 3 000 / 6 000 / 9 000 USD. W wersji EOD kont 50K–150K jest limit dzienny 1 200–3 300 USD.",
+        konta: [
+          { r: 25000, cena: 338, cel: "bez ewaluacji", dd: 1000, dzien: null },
+          { r: 50000, cena: 488, cel: "bez ewaluacji", dd: 2000, dzien: null },
+          { r: 100000, cena: 648, cel: "bez ewaluacji", dd: 4000, dzien: null },
+          { r: 150000, cena: 788, cel: "bez ewaluacji", dd: 5500, dzien: null }
+        ] },
+      { nazwa: "Momentum", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
+        wyplata: "Po 5 dniach z zyskiem",
+        uwaga: "Jedna płatność, konto Master bez opłaty aktywacyjnej. W wersji EOD jest limit dzienny 600–3 300 USD.",
+        konta: [
+          { r: 25000, cena: 94, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 143, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 248, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 358, cel: 9000, dd: 4500, dzien: null }
         ] }
     ]
   },
@@ -205,6 +239,49 @@ window.EC_FIRMS = [
           { r: 50000, cena: 580, cel: 4000, dd: 2500, dzien: null },
           { r: 100000, cena: 723, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, cena: 863, cel: 9000, dd: 4500, dzien: null }
+        ] },
+      { nazwa: "Premium", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "1", szybka: false, split: "75–100%",
+        wyplata: "Co 5 dni, limit 2 000–2 750 USD na cykl",
+        uwaga: "Pozycje można trzymać przez noc i weekend. Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 149–169 USD.",
+        konta: [
+          { r: 50000, cena: 723, cel: 4000, dd: 2500, dzien: null },
+          { r: 100000, cena: 900, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 1123, cel: 9000, dd: 4500, dzien: null }
+        ] }
+    ]
+  },
+  {
+    nazwa: "The5ers Futures", logo: "assets/logos/the5ers.png", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME (ES, NQ, CL, GC i inne) oraz micro futures na akcje", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Akcje"],
+    wyplata: "Po 5 dniach z zyskiem 100–150 USD+, max 5 wypłat", metoda: "Brak danych",
+    plusy: "Niska cena, zwrot opłaty przy 3. wypłacie, handel na newsach", minusy: "Tylko konta 25K i 50K, konsystencja 40% w funded",
+    trustpilot: "https://www.trustpilot.com/review/the5ers.com",
+    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://the5ers.com/futures/",
+    plany: [
+      { nazwa: "DayTrade", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
+        uwaga: "Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
+        konta: [
+          { r: 25000, cena: 57, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 97, cel: 3000, dd: 2000, dzien: null }
+        ] }
+    ]
+  },
+  {
+    nazwa: "E8 Futures", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME (ES, NQ, CL, GC i inne)", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Krypto"],
+    wyplata: "Na żądanie, pierwsza najwcześniej po 3 dniach, max 4 wypłaty", metoda: "Rise (przelew lub krypto), WorkMarket",
+    plusy: "Bez opłaty aktywacyjnej, ewaluacja możliwa w 1 dzień", minusy: "Konsystencja 35%, max 4 wypłaty z konta",
+    trustpilot: "https://www.trustpilot.com/review/e8markets.com",
+    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://e8futures.com",
+    plany: [
+      { nazwa: "Signature", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false, split: "80%",
+        wyplata: "Kolejne po 5 dniach z zyskiem, limit 1 000–3 495 USD, max 4 wypłaty",
+        uwaga: "W funded dzienna pauza po stracie 500 / 1 000 / 2 000 / 3 000 USD. Przed wypłatą na koncie musi zostać bufor równy drawdownowi.",
+        konta: [
+          { r: 25000, cena: 120, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 170, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 280, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 450, cel: 9000, dd: 4000, dzien: null }
         ] }
     ]
   },
@@ -238,7 +315,7 @@ window.EC_FIRMS = [
     ]
   },
 
-  /* ---------------- CFD ---------------- */
+  /* ---------------- CFD I KRYPTO ---------------- */
   {
     nazwa: "FTMO", logo: "assets/logos/ftmo.png", kat: "cfd", typ: "CFD", waluta: "EUR",
     instrumenty: "CFD: forex, indeksy, surowce, metale, krypto, akcje", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto", "Akcje"],
@@ -252,7 +329,12 @@ window.EC_FIRMS = [
         konta: [ { r: 10000, cena: 89 }, { r: 25000, cena: 250 }, { r: 50000, cena: 345 }, { r: 100000, cena: 540 }, { r: 200000, cena: 1080 } ] },
       { nazwa: "1-Step", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false,
         celPct: [10], ddPct: 10, dzienPct: 3,
-        konta: [ { r: 10000, cena: 79 }, { r: 25000, cena: 199 }, { r: 50000, cena: 319 }, { r: 100000, cena: 499 }, { r: 200000, cena: 999 } ] }
+        konta: [ { r: 10000, cena: 79 }, { r: 25000, cena: 199 }, { r: 50000, cena: 319 }, { r: 100000, cena: 499 }, { r: 200000, cena: 999 } ] },
+      { nazwa: "Instant", dd: "trailing", ddOpis: "Trailing od salda, w ciągu dnia", kons: "– / 30%", konsFunded: true, minDni: "–", szybka: false, split: "90%",
+        wyplata: "Brak danych o terminie",
+        uwaga: "Konto od razu funded, bez ewaluacji. Opłata nie podlega zwrotowi.",
+        celPct: [], ddPct: 10, dzienPct: 3,
+        konta: [ { r: 5000, cena: 169 }, { r: 10000, cena: 339 }, { r: 25000, cena: 749 }, { r: 50000, cena: 1499 }, { r: 100000, cena: 2999 } ] }
     ]
   },
   {
@@ -292,7 +374,57 @@ window.EC_FIRMS = [
         konta: [ { r: 5000, cena: null }, { r: 10000, cena: null }, { r: 20000, cena: null } ] },
       { nazwa: "Pro Growth (1-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak danych", konsFunded: false, minDni: "3 dni z zyskiem", szybka: false, skalowanie: true,
         celPct: [10], ddPct: 6, dzienPct: 3,
-        konta: [ { r: 5000, cena: 52 }, { r: 10000, cena: null }, { r: 20000, cena: null }, { r: 50000, cena: null } ] }
+        konta: [ { r: 5000, cena: 52 }, { r: 10000, cena: null }, { r: 20000, cena: null }, { r: 50000, cena: null } ] },
+      { nazwa: "Winter Plan (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, split: "80–100%",
+        wyplata: "Co 14 dni, limit do 1 500 USD (50K) lub 3 000 USD (100K)",
+        uwaga: "Oferta sezonowa. Konto się nie skaluje, a limit wypłaty i podział zysku rosną z liczbą dni z zyskiem.",
+        celPct: [10, 5], ddPct: 10, dzienPct: 3,
+        konta: [ { r: 50000, cena: 89 }, { r: 100000, cena: 139 } ] }
+    ]
+  },
+  {
+    nazwa: "E8 Markets", kat: "cfd", typ: "CFD i perpy",
+    instrumenty: "Forex, indeksy, surowce, metale, krypto i akcje (CFD albo perpy, do wyboru przy zakupie)", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto", "Akcje"],
+    wyplata: "Zależnie od planu, zwykle ok. 24 h od wniosku", metoda: "Rise (przelew lub krypto), WorkMarket",
+    plusy: "Konta od 2K do 500K, Pro i Classic z codziennymi wypłatami bez konsystencji", minusy: "Brak wypłat w weekendy, twardy limit dzienny",
+    trustpilot: "https://www.trustpilot.com/review/e8markets.com",
+    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://e8markets.com",
+    plany: [
+      { nazwa: "E8 One (1-Step)", dd: "trailing", ddOpis: "Trailing od zamkniętych zysków", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false, split: "80–100%",
+        wyplata: "Pierwsza po 3 dniach, potem na żądanie",
+        uwaga: "Dane dla ustawienia domyślnego z podziałem 80%. Drawdown i podział zysku wybierasz przy zakupie, co zmienia cenę.",
+        celPct: [9], ddPct: 6, dzienPct: 4,
+        konta: [ { r: 5000, cena: 48 }, { r: 10000, cena: 88 }, { r: 25000, cena: 188 }, { r: 50000, cena: 288 }, { r: 100000, cena: 488 }, { r: 200000, cena: 798 }, { r: 400000, cena: 1598 }, { r: 500000, cena: 1998 } ] },
+      { nazwa: "E8 Pro (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–100%",
+        wyplata: "Codziennie, przy zysku min. 1%",
+        uwaga: "W funded dziennie liczy się zysk do 2% konta, a wypłacić możesz połowę zysku. Podział 80% lub 100% wybierasz przy zakupie.",
+        celPct: [8], ddPct: 8, dzienPct: 2.5,
+        konta: [ { r: 5000, cena: 32 }, { r: 10000, cena: 68 }, { r: 25000, cena: 148 }, { r: 50000, cena: 228 }, { r: 100000, cena: 488 }, { r: 200000, cena: 998 }, { r: 400000, cena: 2098 }, { r: 500000, cena: 2598 } ] },
+      { nazwa: "E8 Classic (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
+        wyplata: "Codziennie, od 100 USD zysku",
+        uwaga: "Wersja z limitem dziennym 2%, bez niego jest droższa. Pomoc E8 podaje drawdown 4%, a strona planu 5%. Przyjęliśmy ostrożniejsze 4%.",
+        celPct: [8], ddPct: 4, dzienPct: 2,
+        konta: [ { r: 2000, cena: 29 }, { r: 5000, cena: 59 }, { r: 10000, cena: 119 }, { r: 25000, cena: 229 }, { r: 50000, cena: 449 } ] }
+    ]
+  },
+  {
+    nazwa: "Breakout", kat: "cfd", typ: "Krypto",
+    cechy: ["Należy do Krakena"],
+    instrumenty: "Ponad 60 par krypto, indeksy, surowce i akcje, dźwignia do 5x", rynki: ["Krypto", "Indeksy", "Surowce", "Akcje"],
+    wyplata: "Na żądanie, zwykle do 24 h", metoda: "Na konto Kraken",
+    plusy: "Statyczny drawdown, brak konsystencji i limitów zysku, handel 24/7", minusy: "Niska dźwignia, 2x poza BTC i ETH, bezzwrotna opłata",
+    trustpilot: "https://www.trustpilot.com/review/breakoutprop.com",
+    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://www.kraken.com/breakout",
+    plany: [
+      { nazwa: "Starter (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
+        celPct: [10], ddPct: 6, dzienPct: 3,
+        konta: [ { r: 5000, cena: 45 }, { r: 10000, cena: 85 }, { r: 25000, cena: 215 }, { r: 50000, cena: 400 }, { r: 100000, cena: 800 } ] },
+      { nazwa: "Intermediate (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
+        celPct: [12], ddPct: 5, dzienPct: 3,
+        konta: [ { r: 5000, cena: 33 }, { r: 10000, cena: 65 }, { r: 25000, cena: 150 }, { r: 50000, cena: 280 }, { r: 100000, cena: 545 }, { r: 200000, cena: 1090 } ] },
+      { nazwa: "Advanced (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
+        celPct: [9], ddPct: 3, dzienPct: 3,
+        konta: [ { r: 5000, cena: 20 }, { r: 10000, cena: 40 }, { r: 25000, cena: 95 }, { r: 50000, cena: 180 }, { r: 100000, cena: 330 }, { r: 200000, cena: 660 } ] }
     ]
   }
 ];
