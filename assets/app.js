@@ -19,7 +19,7 @@
   var pick = {}; // wybór w karcie: { nazwaFirmy: { p: indeks planu, r: rozmiar konta } }
   var KAT_INFO = {
     futures: "Kontrakty terminowe z giełd CME (indeksy, surowce, metale, waluty, obligacje) oraz perpy na indeksy. Kwoty celu i drawdownu w USD.",
-    cfd: "Kontrakty CFD u brokera firmy (forex, indeksy, surowce, metale, krypto). Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
+    cfd: "Kontrakty CFD u brokera firmy (forex, indeksy, surowce, metale, krypto) oraz firmy krypto. Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
   };
 
   var usd = function (n) {
@@ -59,8 +59,8 @@
       var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
       var two = p.celPct.length > 1;
       return {
-        cel: p.celPct.map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("\n"),
-        celSub: two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
+        cel: p.celPct.map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("\n") || "bez ewaluacji",
+        celSub: !p.celPct.length ? "" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
         dd: usd(a.r * ddp / 100), ddSub: ddp + "% · " + p.ddOpis,
         dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
       };
@@ -323,7 +323,7 @@
     var Q = [
       { id: "kat", q: "Co chcesz handlować?", opts: [
         { v: "futures", t: "Futures", d: "ES, NQ i inne kontrakty z CME" },
-        { v: "cfd", t: "CFD", d: "Forex, indeksy, surowce, krypto" },
+        { v: "cfd", t: "CFD i krypto", d: "Forex, indeksy, surowce, krypto" },
         { v: "", t: "Bez znaczenia", d: "Pokaż oba rodzaje" } ] },
       { id: "size", q: "Jakiej wielkości konto Cię interesuje?", opts: [
         { v: 25000, t: "Do 25K" }, { v: 50000, t: "50K" }, { v: 100000, t: "100K" }, { v: 150000, t: "150K i więcej" } ] },

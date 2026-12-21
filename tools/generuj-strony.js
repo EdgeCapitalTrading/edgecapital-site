@@ -24,7 +24,7 @@ function acc(p, a) {
   if (p.celPct) {
     var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
     return {
-      cel: p.celPct.map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("<br>"),
+      cel: p.celPct.map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("<br>") || "bez ewaluacji",
       dd: usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
       ddNum: a.r * ddp / 100
     };
@@ -32,6 +32,11 @@ function acc(p, a) {
   return { cel: esc(t(a.cel)), dd: a.dd == null ? "brak danych" : esc(t(a.dd)), dzien: esc(t(a.dzien)), ddNum: typeof a.dd === "number" ? a.dd : null };
 }
 function cena(f, p, a) { return a.cena != null ? (f.waluta === "EUR" ? usd(a.cena).replace("$", "€") : usd(a.cena)) + (p.abonament ? " / mies." : "") : "u firmy"; }
+// logo albo monogram, tak jak w assets/app.js
+function logo(f, px, lazy) {
+  if (f.logo) return '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="' + px + '" height="' + px + '"' + (lazy ? ' loading="lazy"' : "") + ">";
+  return '<span class="flogo mono" aria-hidden="true">' + esc(f.nazwa.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase()) + "</span>";
+}
 function near50(p) { return p.konta.reduce(function (b, a) { return Math.abs(a.r - 50000) < Math.abs(b.r - 50000) ? a : b; }); }
 
 function dlaKogo(f) {
@@ -130,7 +135,7 @@ function strona(f) {
   return head(title, desc, url, 1, extra, "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n' +
     '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Opinie o prop firmach</a> › ' + esc(f.nazwa) + "</nav>" +
-    '<div class="ophead">' + (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="56" height="56">' : "") +
+    '<div class="ophead">' + logo(f, 56) +
     "<div><h1>" + esc(f.nazwa) + " opinie " + ROK + "</h1>" +
     '<p class="lead-s">' + esc(f.typ) + " · " + esc(f.rynki.join(", ")) + ' · <span class="verified-i">dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</span></p></div></div>" +
     '<div class="opgrid"><div class="opmain">' +
@@ -157,15 +162,15 @@ function strona(f) {
 
 function indeks() {
   var url = SITE + "/opinie/";
-  var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD"]];
-  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers i Vest.", url, 1, "", "opinie/") +
+  var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD i krypto"]];
+  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers, Vest, E8 Markets i Breakout.", url, 1, "", "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
     "<h1>Opinie o prop firmach " + ROK + "</h1>" +
     '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł.</p>' +
     grupy.map(function (g) {
       return "<h2>" + g[1] + '</h2><div class="cards oplist">' + FIRMS.filter(function (f) { return f.kat === g[0]; }).map(function (f) {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
-          (f.logo ? '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : "") + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
+          logo(f, 40, true) + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
     }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }

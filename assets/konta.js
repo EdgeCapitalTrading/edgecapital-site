@@ -212,7 +212,7 @@
   /* ---------- Okno: konto ---------- */
   var edytowane = null, INNA = "*";
   $("kfFirma").innerHTML = ["futures", "cfd"].map(function (kat) {
-    return '<optgroup label="' + (kat === "cfd" ? "CFD" : "Futures") + '">' + opcje(FIRMY.filter(function (f) { return f.kat === kat; }).map(function (f) { return [f.nazwa, f.nazwa]; })) + "</optgroup>";
+    return '<optgroup label="' + (kat === "cfd" ? "CFD i krypto" : "Futures") + '">' + opcje(FIRMY.filter(function (f) { return f.kat === kat; }).map(function (f) { return [f.nazwa, f.nazwa]; })) + "</optgroup>";
   }).join("") + '<option value="' + INNA + '">Inna firma</option>';
   $("kfStatus").innerHTML = opcje(Object.keys(E.STATUSY).map(function (s) { return [s, E.STATUSY[s]]; }));
 
