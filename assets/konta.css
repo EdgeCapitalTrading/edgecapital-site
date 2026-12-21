@@ -51,7 +51,7 @@
 .kkasa span{font-size:.8rem;color:var(--muted)}
 .plus{color:#08724e}.minus{color:var(--bad)}
 .kguziki{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.kg{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--navy);font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
+.kg{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--navy);font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
 .kg:hover{border-color:var(--navy)}
 .kg:focus-visible,.ktoast button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .kg.usun{color:var(--bad)}

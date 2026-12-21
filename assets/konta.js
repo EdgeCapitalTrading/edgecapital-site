@@ -137,6 +137,7 @@
         (n ? '<button type="button" class="kg" data-akcja="status" data-status="' + n[0] + '">' + n[1] + "</button>" : "") +
         (E.aktywne(k) ? '<button type="button" class="kg" data-akcja="status" data-status="stracone">Konto stracone</button>' : "") +
         (k.status === "stracone" ? '<button type="button" class="kg" data-akcja="reset">Dodaj reset</button>' : "") +
+        '<a class="kg" href="../dziennik/?konto=' + encodeURIComponent(k.id) + '">Dziennik konta</a>' +
         '<button type="button" class="kg" data-akcja="edytuj">Edytuj</button>' +
       "</div>" +
       "<details" + (otwarte[k.id] ? " open" : "") + "><summary>Historia konta (" + wpisy.length + " " + odmiana(wpisy.length, "kwota", "kwoty", "kwot") + ")</summary>" +
