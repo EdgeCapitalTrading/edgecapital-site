@@ -452,3 +452,7 @@ button.btn.link{background:transparent;border:0}
   .top.open .nav nav a{padding:12px 0;font-size:1rem;border-bottom:1px solid rgba(255,255,255,.08)}
   .top.open .nav nav a:last-child{border-bottom:0}
 }
+.tplink{display:block;color:var(--navy);font-size:.85rem;font-weight:600}
+.card .tplink{margin-top:6px}
+.op-tp{text-align:center;padding:6px 0 0}
+.op-tpnote{margin:12px 0 0}.op-tpnote a{color:var(--navy);font-weight:600}
