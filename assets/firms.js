@@ -292,7 +292,7 @@ window.EC_FIRMS = [
     wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Tylko indeksy US, wypłaty w krypto, brak licencji, krótka historia",
     trustpilot: "https://www.trustpilot.com/review/vestmarkets.com",
-    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "",
+    zweryfikowano: "2026-12-20", kod: "HJEDGDECAPITAL", rabat: "2,5% zniżki", link: "https://next.vestmarkets.com/r/hjedgdecapital",
     plany: [
       { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–95%",
         uwaga: "Cel i drawdown wybierasz przy zakupie, co zmienia cenę. Podziały zysku 70–95%.",
