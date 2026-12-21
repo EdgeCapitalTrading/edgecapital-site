@@ -26,6 +26,9 @@
     var d = n % 1 ? 2 : 0, parts = Number(n).toFixed(d).split(".");
     return "$" + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + parts[1] : "");
   };
+  // ceny firm z waluta: "EUR" pokazujemy w euro, a do porównań przeliczamy na USD
+  var cenaTxt = function (f, a) { return f.waluta === "EUR" ? usd(a.cena).replace("$", "€") : usd(a.cena); };
+  var cenaUsd = function (f, a) { return a.cena == null ? null : a.cena * (f.waluta === "EUR" ? window.EC_EURUSD : 1); };
   var dataPl = function (d) { var t = String(d).split("-"); return t.length === 3 ? t[2] + "." + t[1] + "." + t[0] : d; };
   var kSize = function (r) { return r >= 1000 ? fmt(r / 1000, r % 1000 ? 1 : 0) + "K" : String(r); };
 
@@ -101,9 +104,9 @@
     if (p.celPct) return a.r * (a.ddPct != null ? a.ddPct : p.ddPct) / 100;
     return typeof a.dd === "number" ? a.dd : null;
   }
-  function per1k(p, a) {
-    var d = ddKwota(p, a);
-    return a.cena != null && d ? a.cena / d * 1000 : null;
+  function per1k(f, p, a) {
+    var d = ddKwota(p, a), c = cenaUsd(f, a);
+    return c != null && d ? c / d * 1000 : null;
   }
 
   function renderFirms() {
@@ -123,11 +126,11 @@
     });
     var sort = $("sort").value;
     if (sort === "price") list.sort(function (a, b) {
-      var x = a.st.acc.cena, y = b.st.acc.cena;
+      var x = cenaUsd(a.f, a.st.acc), y = cenaUsd(b.f, b.st.acc);
       return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
     });
     if (sort === "dd") list.sort(function (a, b) {
-      var x = per1k(a.st.plan, a.st.acc), y = per1k(b.st.plan, b.st.acc);
+      var x = per1k(a.f, a.st.plan, a.st.acc), y = per1k(b.f, b.st.plan, b.st.acc);
       return (x == null ? 1e9 : x) - (y == null ? 1e9 : y);
     });
     if (sort === "name") list.sort(function (a, b) { return a.f.nazwa.localeCompare(b.f.nazwa, "pl"); });
@@ -179,9 +182,9 @@
       ? '<a class="btn primary buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>"
       : "";
     var price = '<div class="price"><span class="pl">Cena konta ' + kSize(a.r) + "</span><b>" +
-      (a.cena != null ? usd(a.cena) : "u firmy") + "</b>" +
+      (a.cena != null ? cenaTxt(f, a) : "u firmy") + "</b>" +
       (a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + "katalogowa, przed rabatem</small>" : "") + "</div>";
-    var k = per1k(p, a);
+    var k = per1k(f, p, a);
     var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
     var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
@@ -277,8 +280,8 @@
   function renderCmpTable() {
     var cols = cmp.map(cmpFind).filter(Boolean);
     var rows = [
-      ["Cena", function (c) { return c.a.cena != null ? usd(c.a.cena) + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
-      ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
+      ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
+      ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.f, c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
       ["Cel zysku", function (c) { return values(c.p, c.a).cel; }],
       ["Max drawdown", function (c) { var v = values(c.p, c.a); return v.dd + "\n" + v.ddSub; }],
       ["Limit dzienny", function (c) { return values(c.p, c.a).dzien; }],
@@ -292,12 +295,12 @@
     ];
     // najniższy koszt za 1 000 USD DD wyróżniony
     var best = null;
-    cols.forEach(function (c) { var k = per1k(c.p, c.a); if (k != null && (best == null || k < best)) best = k; });
+    cols.forEach(function (c) { var k = per1k(c.f, c.p, c.a); if (k != null && (best == null || k < best)) best = k; });
     $("cmpTable").innerHTML = "<thead><tr><th scope=\"col\"><span class=\"sr\">Parametr</span></th>" + cols.map(function (c) {
       return '<th scope="col">' + esc(c.f.nazwa) + "<small>" + esc(c.p.nazwa) + " · " + kSize(c.a.r) + "</small></th>";
     }).join("") + "</tr></thead><tbody>" + rows.map(function (r) {
       return '<tr><th scope="row">' + r[0] + "</th>" + cols.map(function (c) {
-        var hi = r[2] && best != null && cols.length > 1 && per1k(c.p, c.a) === best;
+        var hi = r[2] && best != null && cols.length > 1 && per1k(c.f, c.p, c.a) === best;
         return "<td" + (hi ? ' class="best"' : "") + ">" + esc(r[1](c)) + "</td>";
       }).join("") + "</tr>";
     }).join("") + "</tbody>";
@@ -358,8 +361,8 @@
         var best = null;
         f.plany.forEach(function (p) {
           var a = p.konta.reduce(function (b, x) { return Math.abs(Math.log(x.r / ans.size)) < Math.abs(Math.log(b.r / ans.size)) ? x : b; });
-          if (a.cena != null && a.cena > ans.budget) return;
-          var c = cechy(f, p, a), k = per1k(p, a), sc = 0;
+          if (a.cena != null && cenaUsd(f, a) > ans.budget) return;
+          var c = cechy(f, p, a), k = per1k(f, p, a), sc = 0;
           var hit = prio.filter(function (x) { return x !== "cena" && c.indexOf(x) >= 0; });
           var miss = prio.filter(function (x) { return x !== "cena" && c.indexOf(x) < 0; });
           sc += hit.length * 4 - miss.length * 2;
@@ -381,7 +384,7 @@
         (top.length ? '<ol class="qres">' + top.map(function (r, i) {
           var key = r.f.nazwa + "|" + r.p.nazwa + "|" + r.a.r;
           return "<li><div class=\"qrh\"><span class=\"qn\">" + (i + 1) + "</span><div><h3>" + esc(r.f.nazwa) + "</h3><p>" + esc(r.p.nazwa) + " · " + kSize(r.a.r) +
-            " · " + (r.a.cena != null ? usd(r.a.cena) + (r.p.abonament ? " / mies." : "") : "cena u firmy") +
+            " · " + (r.a.cena != null ? cenaTxt(r.f, r.a) + (r.p.abonament ? " / mies." : "") : "cena u firmy") +
             (r.k != null ? " · " + usd(Math.round(r.k)) + " za 1 000 USD DD" : "") + "</p></div></div>" +
             '<ul class="qwhy">' + r.hit.map(function (h) { return '<li class="ok">' + esc(h) + "</li>"; }).join("") +
             r.miss.map(function (h) { return '<li class="no">' + esc(h) + "</li>"; }).join("") +
