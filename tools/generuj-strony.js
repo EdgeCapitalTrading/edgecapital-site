@@ -31,7 +31,7 @@ function acc(p, a) {
   }
   return { cel: esc(t(a.cel)), dd: a.dd == null ? "brak danych" : esc(t(a.dd)), dzien: esc(t(a.dzien)), ddNum: typeof a.dd === "number" ? a.dd : null };
 }
-function cena(p, a) { return a.cena != null ? usd(a.cena) + (p.abonament ? " / mies." : "") : "u firmy"; }
+function cena(f, p, a) { return a.cena != null ? (f.waluta === "EUR" ? usd(a.cena).replace("$", "€") : usd(a.cena)) + (p.abonament ? " / mies." : "") : "u firmy"; }
 function near50(p) { return p.konta.reduce(function (b, a) { return Math.abs(a.r - 50000) < Math.abs(b.r - 50000) ? a : b; }); }
 
 function dlaKogo(f) {
@@ -63,7 +63,7 @@ function dlaKogo(f) {
 function faq(f) {
   var p0 = f.plany[0], a0 = near50(p0), v0 = acc(p0, a0), q = [];
   q.push(["Ile kosztuje konto " + kSize(a0.r) + " w " + f.nazwa + "?",
-    a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + cena(p0, a0) + " (cena katalogowa, przed rabatem)." + (p0.abonament ? " To miesięczna subskrypcja." : "")
+    a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + cena(f, p0, a0) + " (cena katalogowa, przed rabatem)." + (p0.abonament ? " To miesięczna subskrypcja." : "")
       : f.nazwa + " nie podaje ceny w naszych danych. Sprawdź aktualną cenę na stronie firmy."]);
   q.push(["Jaki drawdown ma " + f.nazwa + "?", f.plany.map(function (p) { var a = near50(p); return p.nazwa + ": " + acc(p, a).dd.replace(/<br>/g, " ") + " na koncie " + kSize(a.r) + ", " + p.ddOpis.toLowerCase(); }).join(". ") + "."]);
   q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + " (ewaluacja / funded)"; }).join(". ") + "."]);
@@ -111,8 +111,8 @@ function strona(f) {
 
   var plany = f.plany.map(function (p) {
     var rows = p.konta.map(function (a) {
-      var v = acc(p, a), per = a.cena != null && v.ddNum ? usd(Math.round(a.cena / v.ddNum * 1000)) : "–";
-      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + cena(p, a) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + per + "</td></tr>";
+      var v = acc(p, a), per = a.cena != null && v.ddNum ? usd(Math.round(a.cena * (f.waluta === "EUR" ? window.EC_EURUSD : 1) / v.ddNum * 1000)) : "–";
+      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + cena(f, p, a) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + per + "</td></tr>";
     }).join("");
     return '<h3>' + esc(p.nazwa) + "</h3>" +
       '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
@@ -147,7 +147,7 @@ function strona(f) {
     q.map(function (x) { return '<details class="opfaq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>"; }).join("") +
     '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
     "</div>" +
-    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(p0, a0) + "</b>" + (a0.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>" + code + btn +
+    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(f, p0, a0) + "</b>" + (a0.cena != null ? "<small>katalogowa, przed rabatem</small>" : "") + "</div>" + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +

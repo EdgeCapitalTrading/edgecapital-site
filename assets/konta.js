@@ -249,9 +249,11 @@
     wpiszReguly(r || { cele: [], dd: null, ddTyp: "trailing", dzien: null });
     if (edytowane) return;
     $("kfStatus").value = r && !r.cele.length ? "funded" : "faza1";
-    $("kfCena").value = w.a ? doPola(w.a.cena) : "";
+    var eur = !!(w.f && w.f.waluta === "EUR");
+    // pole przyjmuje USD, więc cenę w euro przeliczamy
+    $("kfCena").value = w.a ? doPola(eur && w.a.cena != null ? Math.round(w.a.cena * window.EC_EURUSD) : w.a.cena) : "";
     $("kfCenaI").textContent = w.a && w.a.cena != null
-      ? "Podpowiadamy cenę katalogową" + (w.p.abonament ? " za miesiąc" : "") + ". Wpisz kwotę, którą naprawdę zapłaciłeś, po rabacie."
+      ? "Podpowiadamy cenę katalogową" + (w.p.abonament ? " za miesiąc" : "") + (eur ? " (" + w.a.cena + " EUR w przeliczeniu na USD)" : "") + ". Wpisz kwotę, którą naprawdę zapłaciłeś, po rabacie."
       : "Wpisz kwotę, którą naprawdę zapłaciłeś. Zostaw puste, jeśli konto było za darmo.";
   }
   $("kfFirma").addEventListener("change", poleFirmy);
