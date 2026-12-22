@@ -237,6 +237,7 @@ h1,h2,h3{color:var(--navy)}
 .feats li::before{content:"";width:10px;height:6px;border-left:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(-45deg) translate(1px,-1px)}
 
 /* Koszt za 1 000 USD drawdownu */
+.promo{display:inline-block;padding:2px 8px;border-radius:999px;background:#e3f6ec;color:#0b6b3f;font-size:.75rem;font-weight:600}
 .buybox .per{margin:-4px 0 0;font-size:.8rem;color:var(--muted)}
 .buybox .per b{color:var(--navy);font-variant-numeric:tabular-nums}
 

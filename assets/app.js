@@ -27,8 +27,12 @@
     return "$" + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + parts[1] : "");
   };
   // ceny firm z waluta: "EUR" pokazujemy w euro, a do porównań przeliczamy na USD
-  var cenaTxt = function (f, a) { return f.waluta === "EUR" ? usd(a.cena).replace("$", "€") : usd(a.cena); };
-  var cenaUsd = function (f, a) { return a.cena == null ? null : a.cena * (f.waluta === "EUR" ? window.EC_EURUSD : 1); };
+  var kwota = function (f, n) { return f.waluta === "EUR" ? usd(n).replace("$", "€") : usd(n); };
+  // cena do zapłaty: promocyjna (konto.promo), a bez promocji katalogowa
+  var cenaTeraz = function (a) { return a.promo != null ? a.promo : a.cena; };
+  var cenaTxt = function (f, a) { return kwota(f, cenaTeraz(a)); };
+  var rabatPct = function (a) { return Math.round((1 - a.promo / a.cena) * 100); };
+  var cenaUsd = function (f, a) { return a.cena == null ? null : cenaTeraz(a) * (f.waluta === "EUR" ? window.EC_EURUSD : 1); };
   var dataPl = function (d) { var t = String(d).split("-"); return t.length === 3 ? t[2] + "." + t[1] + "." + t[0] : d; };
   var kSize = function (r) { return r >= 1000 ? fmt(r / 1000, r % 1000 ? 1 : 0) + "K" : String(r); };
 
@@ -198,7 +202,12 @@
       : "";
     var price = '<div class="price"><span class="pl">Cena konta ' + kSize(a.r) + "</span><b>" +
       (a.cena != null ? cenaTxt(f, a) : "u firmy") + "</b>" +
-      (a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + "katalogowa, przed rabatem</small>" : "") + "</div>";
+      (a.promo != null ? "<small><s>" + kwota(f, a.cena) + '</s></small><span class="promo">−' + rabatPct(a) + "%</span>"
+        : a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + (f.bezKodu ? "katalogowa" : "katalogowa, przed rabatem") + "</small>" : "") + "</div>";
+    if (a.promo != null) price += '<p class="per">Promocja ' + esc(f.nazwa) + ". " + esc(p.promoWar || "") + "</p>";
+    else p.konta.forEach(function (q) {
+      if (q.promo != null) price += '<p class="per"><span class="promo">Promocja</span> Konto ' + kSize(q.r) + " za <b>" + cenaTxt(f, q) + "</b> zamiast " + kwota(f, q.cena) + "</p>";
+    });
     var k = per1k(f, p, a);
     var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
     var cd = celDd(p, a);
@@ -297,7 +306,7 @@
   function renderCmpTable() {
     var cols = cmp.map(cmpFind).filter(Boolean);
     var rows = [
-      ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
+      ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.a.promo != null ? " (promocja, katalogowo " + kwota(c.f, c.a.cena) + ")" : "") + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
       ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.f, c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
       ["Cel zysku / drawdown", function (c) { var r = celDd(c.p, c.a); return r ? celDdTxt(r) : "–"; }],
       ["Cel zysku", function (c) { return values(c.p, c.a).cel; }],
@@ -402,7 +411,7 @@
         (top.length ? '<ol class="qres">' + top.map(function (r, i) {
           var key = r.f.nazwa + "|" + r.p.nazwa + "|" + r.a.r;
           return "<li><div class=\"qrh\"><span class=\"qn\">" + (i + 1) + "</span><div><h3>" + esc(r.f.nazwa) + "</h3><p>" + esc(r.p.nazwa) + " · " + kSize(r.a.r) +
-            " · " + (r.a.cena != null ? cenaTxt(r.f, r.a) + (r.p.abonament ? " / mies." : "") : "cena u firmy") +
+            " · " + (r.a.cena != null ? cenaTxt(r.f, r.a) + (r.a.promo != null ? " w promocji" : "") + (r.p.abonament ? " / mies." : "") : "cena u firmy") +
             (r.k != null ? " · " + usd(Math.round(r.k)) + " za 1 000 USD DD" : "") + "</p></div></div>" +
             '<ul class="qwhy">' + r.hit.map(function (h) { return '<li class="ok">' + esc(h) + "</li>"; }).join("") +
             r.miss.map(function (h) { return '<li class="no">' + esc(h) + "</li>"; }).join("") +
@@ -411,7 +420,7 @@
             '<button type="button" class="btn link" data-qcmp="' + esc(key) + '">' + (cmpHas(key) ? "✓ W porównaniu" : "+ Dodaj do porównania") + "</button></div></li>";
         }).join("") + "</ol>" : '<p class="muted">Żadne konto nie mieści się w tym budżecie. Zwiększ budżet albo wybierz mniejsze konto.</p>') +
         '<div class="qnav"><button type="button" class="btn link" data-nav="back">← Zmień odpowiedzi</button><button type="button" class="btn link" data-nav="reset">Zacznij od nowa</button></div>' +
-        '<p class="small muted qdisc">Dopasowanie liczymy na podstawie reguł z porównywarki i cen katalogowych. To nie jest rekomendacja inwestycyjna.</p>';
+        '<p class="small muted qdisc">Dopasowanie liczymy na podstawie reguł z porównywarki i cen z porównywarki. To nie jest rekomendacja inwestycyjna.</p>';
     }
 
     box.addEventListener("click", function (e) {
