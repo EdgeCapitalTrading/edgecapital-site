@@ -138,6 +138,10 @@ function strona(f) {
       '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
       "<div><dt>Min. dni</dt><dd>" + esc(p.minDni) + "</dd></div>" + (p.split ? "<div><dt>Podział zysku</dt><dd>" + esc(p.split) + "</dd></div>" : "") +
       (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") +
+      [["Newsy", "newsy"], ["Trzymanie przez noc", "noc"], ["Brak aktywności", "nieakt"], ["Czas trzymania", "inne"]].map(function (x) {
+        var t = p[x[1]] || f[x[1]];
+        return t ? "<div><dt>" + x[0] + "</dt><dd>" + esc(t) + (x[1] === "noc" && /\d:\d/.test(t) ? " <small>(czas polski)</small>" : "") + "</dd></div>" : "";
+      }).join("") + (p.limitDni ? "<div><dt>Limit czasu</dt><dd>" + p.limitDni + " dni kalendarzowych na ewaluację</dd></div>" : "") +
       (window.EC_aktywacja(p, p.konta[0], true) ? "<div><dt>Aktywacja</dt><dd>" + p.konta.map(function (a) { return usd(window.EC_aktywacja(p, a, true)); }).filter(function (x, i, l) { return l.indexOf(x) === i; }).join(" / ") + " po zaliczeniu" + (p.aktywacjaPromo ? doKonca(p, p.konta[0], ", teraz " + usd(p.aktywacjaPromo), "") : "") + "</dd></div>" : "") + "</dl>" +
       '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Konto</th><th scope="col">Cena</th><th scope="col">Cel zysku</th><th scope="col">Max drawdown</th><th scope="col">Limit dzienny</th><th scope="col">Koszt za 1 000 USD DD' + (window.EC_aktywacja(p, p.konta[0], true) ? " z aktywacją" : "") + '</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "");

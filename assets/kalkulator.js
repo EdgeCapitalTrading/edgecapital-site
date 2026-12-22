@@ -28,13 +28,64 @@
   var firmy = (window.EC_FIRMS || []).filter(function (f) {
     return f.plany.some(function (p) { return p.konta.some(function (a) { return a.kontr; }); });
   });
-  var st = { f: firmy[0], p: firmy[0].plany[0], a: null, sort: "szansa", wszystkie: false };
+  var st = { f: firmy[0], p: firmy[0].plany[0], a: null, sort: "szansa", wszystkie: false, otwarte: {} };
   var ryzykoReczne = false, wyniki = [], bieg = 0, czeka;
 
   function blisko(p, r) { return p.konta.reduce(function (b, a) { return Math.abs(a.r - r) < Math.abs(b.r - r) ? a : b; }); }
   function liczba(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : 0; }
   function instr() { return INSTR.filter(function (i) { return i.id === $("kInstr").value; })[0]; }
   function cena(a) { return a.promo != null ? a.promo : a.cena; }
+
+  /* ---------- Ograniczenia konta ---------- */
+  function pole(f, p, k) { return p[k] || f[k] || ""; }
+  // "40% / brak" -> [ewaluacja, funded]
+  function konsystencja(p) {
+    var t = (p.kons || "").split(" / ");
+    if (t.length < 2) return ["", "firma nie podaje"];
+    return t.map(function (x) { return x.replace(" dziennie", "").replace("Brak", "brak"); });
+  }
+  function najlepszyDzien(x) { return /%/.test(x) ? "najlepszy dzień to max " + x + " zysku" : x; }
+  function skrotOgr(p, a, bezDnia) { // najważniejsze, widoczne od razu
+    var k = konsystencja(p), min = parseInt(p.minDni, 10) || 0, out = [];
+    if (typeof a.cel === "number") {
+      if (/%/.test(k[0])) out.push("Konsystencja " + k[0]);
+      if (typeof a.dzien === "number" && !bezDnia) out.push("Limit dzienny " + usd(a.dzien));
+      if (p.limitDni) out.push(p.limitDni + " dni na zaliczenie");
+      if (min > 1) out.push("Min. " + min + " " + odmiana(min, "dzień", "dni", "dni"));
+    }
+    if (p.tylkoMikro) out.push("Tylko mikro");
+    if (/%/.test(k[1])) out.push("W funded konsystencja " + k[1]);
+    return out.length ? '<ul class="kogr-s">' + out.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "";
+  }
+  function listaOgr(f, p, a) {
+    var k = konsystencja(p), min = p.minDni, ew = typeof a.cel === "number";
+    var dzien = typeof a.dzien === "number" ? usd(a.dzien) : a.dzien || "brak";
+    var minTxt = /^0 \(/.test(min) ? min.replace(/^0 \((.*)\)$/, "brak, $1") : min === "0" ? "brak"
+      : /^\d+$/.test(min) ? min + " " + odmiana(+min, "dzień", "dni", "dni")
+      : /z zyskiem/.test(min) ? min + " (liczymy jako dni handlu)" : min;
+    var blok = function (tytul, r) {
+      return "<div><h3>" + tytul + "</h3><dl>" + r.filter(function (x) { return x[1]; }).map(function (x) {
+        return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>";
+      }).join("") + "</dl></div>";
+    };
+    var reszta = [
+      ["Konsystencja w funded", najlepszyDzien(k[1])],
+      ["Wypłata", pole(f, p, "wyplata")],
+      ["Newsy", pole(f, p, "newsy")],
+      ["Trzymanie przez noc", pole(f, p, "noc")],
+      ["Limit kontraktów", p.tylkoMikro ? a.kontr * 10 + " mikro, bez mini" : a.kontr + " mini albo " + a.kontr * 10 + " mikro"],
+      ["Brak aktywności", pole(f, p, "nieakt")],
+      ["Czas trzymania", pole(f, p, "inne")]
+    ];
+    return '<div class="kogr' + (ew ? "" : " jedna") + '">' + (ew ? blok("Uwzględnione w szansie", [
+      ["Drawdown", usd(a.dd) + ", " + p.ddOpis.replace("Trailing", "trailing").replace("Statyczny", "statyczny")],
+      ["Limit dzienny", dzien],
+      ["Konsystencja w ewaluacji", najlepszyDzien(k[0])],
+      ["Minimum dni", minTxt],
+      ["Limit czasu", p.limitDni ? p.limitDni + " dni kalendarzowych" : p.limitDni === 0 ? "brak" : "firma nie podaje"]
+    ]) + blok("Poza szansą, weź pod uwagę", reszta) : blok("Zasady konta", [["Limit dzienny", dzien]].concat(reszta))) +
+      (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "") + "</div>";
+  }
 
   /* ---------- 1. Konto ---------- */
   function seg(id, items, active) {
@@ -58,6 +109,8 @@
     $("kFakty").innerHTML = fakty.map(function (x) {
       return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</dd></div>";
     }).join("");
+    $("kOgrSkrot").innerHTML = skrotOgr(p, a, true);
+    $("kOgrLista").innerHTML = listaOgr(f, p, a);
     var q = "firma=" + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r;
     $("kLinki").innerHTML = '<a href="../?' + q + '">Zobacz konto w porównywarce</a><a href="../opinie/' + slug(f.nazwa) + '.html">Pełne reguły ' + esc(f.nazwa) + "</a>";
     if (!ryzykoReczne) $("kRyzyko").value = Math.round(a.dd / 10 / 5) * 5; // na start 10% drawdownu
@@ -127,10 +180,11 @@
     var limit = typeof a.dzien === "number" ? a.dzien : Infinity;
     var kons = /^\s*(\d+)%/.exec(p.kons || ""); kons = kons ? kons[1] / 100 : 0;
     var minDni = parseInt(p.minDni, 10) || 0;
-    var zal = 0, tr = 0, dni = 0, oplaty = 0, c = cena(a);
+    var maxDni = p.limitDni ? Math.floor(p.limitDni * 5 / 7) : Infinity; // dni kalendarzowe -> dni handlu
+    var zal = 0, tr = 0, dni = 0, oplaty = 0, poCzasie = 0, c = cena(a);
     for (var s = 0; s < proby; s++) {
       var saldo = 0, prog = -a.dd, najlepszy = 0, t = 0, d = 0, koniec = false;
-      while (!koniec && t < 3000) {
+      while (!koniec && t < 3000 && d < maxDni) {
         var dzis = 0; d++;
         for (var k = 0; k < naDzien && !koniec; k++) {
           if (dzis - ryzyko <= -limit) break; // kolejna strata złamałaby limit dzienny, więc koniec na dziś
@@ -144,9 +198,10 @@
         najlepszy = Math.max(najlepszy, dzis);
         if (eod) prog = Math.max(prog, Math.min(saldo - a.dd, 0));
       }
+      if (!koniec && d >= maxDni) poCzasie++;
       oplaty += p.abonament ? c * Math.ceil(d / 21) : c;
     }
-    return { p: zal / proby, tr: zal ? tr / zal : 0, dni: zal ? dni / zal : 0,
+    return { p: zal / proby, poCzasie: poCzasie / proby, tr: zal ? tr / zal : 0, dni: zal ? dni / zal : 0,
       koszt: c != null && zal ? oplaty / zal + window.EC_aktywacja(p, a) : null };
   }
   // Gdy jedna strata wyczerpuje limit dzienny, takim ryzykiem nie da się handlować.
@@ -181,6 +236,7 @@
       : w.obnizone ? "Strata " + usd(ryzyko) + " wyczerpałaby cały limit dzienny " + usd(a.dzien) + ". Dlatego wynik liczymy dla ryzyka " + usd(w.ryzyko) + "."
       : edge <= 0 ? "Przy takim win rate i R:R system średnio traci (" + fmt(edge, 2) + " R na transakcję). Zaliczenie to wtedy kwestia szczęścia."
       : "Twój system zarabia średnio " + fmt(edge, 2) + " R na transakcję, czyli około " + usd(Math.round(edge * ryzyko)) + ".";
+    if (w && w.poCzasie >= 0.05) $("kEdge").textContent += " W " + fmt(w.poCzasie * 100) + "% prób zabrakło czasu, bo na zaliczenie jest " + p.limitDni + " dni. Więcej transakcji dziennie albo większe ryzyko skraca czas, ale większe ryzyko szybciej zamyka konto.";
     $("kRanking").hidden = !ok;
     if (!ok) return;
 
@@ -207,10 +263,13 @@
     var widac = st.wszystkie ? l : l.slice(0, 6);
     if (moje && widac.indexOf(moje) < 0) widac = widac.concat([moje]);
     $("kLista").innerHTML = widac.map(function (k) {
-      return '<tr class="' + (k === moje ? "moje" : "") + '"><td class="nr">' + (l.indexOf(k) + 1) + '</td><th scope="row"><button type="button" data-k="' + esc([k.f.nazwa, k.p.nazwa, k.a.r].join("|")) + '">' +
+      var id = [k.f.nazwa, k.p.nazwa, k.a.r].join("|"), otw = !!st.otwarte[id];
+      return '<tr class="' + (k === moje ? "moje" : "") + '"><td class="nr">' + (l.indexOf(k) + 1) + '</td><th scope="row"><button type="button" data-k="' + esc(id) + '">' +
         esc(k.f.nazwa + " " + k.p.nazwa) + (k === moje ? ' <span class="twoje">wybrane</span>' : "") + "</button><small>cel " + usd(k.a.cel) + ", drawdown " + usd(k.a.dd) + " " + (k.p.dd === "statyczny" ? "statyczny" : k.p.ddOpis.replace("Trailing", "trailing")) + "</small>" +
-        (k.w.obnizone ? '<small class="obn">ryzyko obniżone do ' + usd(k.w.ryzyko) + ", bo limit dzienny to " + usd(k.a.dzien) + "</small>" : "") + "</th>" +
-        '<td class="sz"><b>' + szansaTxt(k.w.p) + '</b><span class="pasek"><i style="width:' + (k.w.p * 100).toFixed(1) + '%"></i></span></td><td class="ko">' + kosztTxt(k.w, k.a) + (window.EC_aktywacja(k.p, k.a) ? "<small>z aktywacją " + usd(window.EC_aktywacja(k.p, k.a)) + "</small>" : "") + "</td></tr>";
+        (k.w.obnizone ? '<small class="obn">ryzyko obniżone do ' + usd(k.w.ryzyko) + ", bo limit dzienny to " + usd(k.a.dzien) + "</small>" : "") + skrotOgr(k.p, k.a) +
+        '<button type="button" class="kogr-b" data-o="' + esc(id) + '" aria-expanded="' + otw + '">Wszystkie ograniczenia</button></th>' +
+        '<td class="sz"><b>' + szansaTxt(k.w.p) + '</b><span class="pasek"><i style="width:' + (k.w.p * 100).toFixed(1) + '%"></i></span></td><td class="ko">' + kosztTxt(k.w, k.a) + (window.EC_aktywacja(k.p, k.a) ? "<small>z aktywacją " + usd(window.EC_aktywacja(k.p, k.a)) + "</small>" : "") + "</td></tr>" +
+        '<tr class="kogr-w' + (k === moje ? " moje" : "") + '"' + (otw ? "" : " hidden") + '><td colspan="4">' + listaOgr(k.f, k.p, k.a) + "</td></tr>";
     }).join("");
     $("kWszystkie").hidden = l.length <= 6;
     $("kWszystkie").textContent = st.wszystkie ? "Pokaż mniej" : "Pokaż wszystkie (" + l.length + ")";
@@ -249,6 +308,12 @@
   });
   $("kWszystkie").addEventListener("click", function () { st.wszystkie = !st.wszystkie; ranking(); });
   $("kLista").addEventListener("click", function (e) {
+    var o = e.target.closest("button[data-o]");
+    if (o) {
+      var otw = st.otwarte[o.dataset.o] = !st.otwarte[o.dataset.o];
+      o.setAttribute("aria-expanded", otw); o.closest("tr").nextElementSibling.hidden = !otw;
+      return;
+    }
     var b = e.target.closest("button[data-k]"); if (!b) return;
     var t = b.dataset.k.split("|"), f = znajdz(t[0]), pct = liczba("kRyzyko") / st.a.dd, p = planPo(f, t[1]);
     // to samo ryzyko względem drawdownu, żeby wynik zgadzał się z listą

@@ -13,6 +13,8 @@
          cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy),
          kontr (limit kontraktów mini na starcie konta, 1 mini = 10 mikro; bez pola konta nie ma w kalkulatorze)
          plan: tylkoMikro: true (firma pozwala tylko na mikro), aktywacja (opłata po zaliczeniu w USD; może być też przy koncie), aktywacjaPromo (obniżona do promoDo)
+         ograniczenia (futures, przy firmie; plan może nadpisać): newsy, noc (trzymanie pozycji, godziny polskie), nieakt (brak aktywności), inne;
+         plan: limitDni (dni kalendarzowe na zaliczenie ewaluacji; 0 = bez limitu, bez pola = firma nie podaje)
   cechy: firma i plan mogą mieć cechy, np. ["Do 20 kont naraz"] (pokazywane obok cech liczonych automatycznie),
          plan może mieć skalowanie: true, abonament: true (cena to miesięczna subskrypcja)
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
@@ -40,16 +42,17 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/apextraderfunding.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://apextraderfunding.com",
     promoKod: "SAVENOW", promoWar: "Tylko nowe konta. Kod nie obejmuje resetów ani aktywacji.", promoDo: "2026-12-26T04:59:00Z",
+    newsy: "można handlować w trakcie, ale strategie nastawione na same newsy są zakazane", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
-      { nazwa: "EOD", aktywacjaPromo: 99, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
-        uwaga: "Jest też droższa wersja bez opłaty aktywacyjnej. Ceny na platformach Rithmic i WealthCharts.",
+      { nazwa: "EOD", limitDni: 30, aktywacjaPromo: 99, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Limit dzienny jest miękki, czyli wstrzymuje handel do końca sesji. Jest też droższa wersja bez opłaty aktywacyjnej. Ceny na platformach Rithmic i WealthCharts.",
         konta: [
           { r: 25000, kontr: 4, cena: 490, promo: 49, aktywacja: 149, cel: 1500, dd: 1000, dzien: 500 },
           { r: 50000, kontr: 6, cena: 599, promo: 59.9, aktywacja: 149, cel: 3000, dd: 2000, dzien: 1000 },
           { r: 100000, kontr: 8, cena: 1190, promo: 119, aktywacja: 149, cel: 6000, dd: 3000, dzien: 1500 },
           { r: 150000, kontr: 12, cena: 2190, promo: 219, aktywacja: 149, cel: 9000, dd: 4000, dzien: 2000 }
         ] },
-      { nazwa: "Intraday", aktywacjaPromo: 79, dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Intraday", limitDni: 30, aktywacjaPromo: 79, dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Na platformie Tradovate konta 25K i 50K są droższe o ok. 20 USD. Drawdown liczony w czasie rzeczywistym, także od niezrealizowanego zysku.",
         konta: [
           { r: 25000, kontr: 4, cena: 197, promo: 19.7, aktywacja: 109, cel: 1500, dd: 1000, dzien: null },
@@ -67,8 +70,9 @@ window.EC_FIRMS = [
     plusy: "Marka FTMO, brak opłaty aktywacyjnej, 90% zysku dla tradera", minusy: "Subskrypcja miesięczna, max 3 konta funded",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com/en/futures/",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10",
     plany: [
-      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / 40%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 3)", szybka: false, split: "90%",
+      { nazwa: "Growth", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / 40%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 3)", szybka: false, split: "90%",
         wyplata: "Gdy najlepszy dzień to max 40% zysku, wypłacasz 50% zysku, limit 2 500–4 000 USD",
         uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Reset kosztuje 109 / 159 / 219 USD. W funded limit dzienny jest miękki (1 000–3 000 USD).",
         konta: [
@@ -76,7 +80,7 @@ window.EC_FIRMS = [
           { r: 100000, kontr: 10, cena: 169, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, kontr: 15, cena: 229, cel: 9000, dd: 4500, dzien: null }
         ] },
-      { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false, split: "90%",
+      { nazwa: "Pro", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false, split: "90%",
         wyplata: "Gdy najlepszy dzień to max 50% zysku, wypłacasz 100% zysku, limit 5 000–8 000 USD",
         uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Reset kosztuje 129 / 189 / 259 USD. Limit dzienny twardy.",
         konta: [
@@ -94,8 +98,10 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/tradeify.co",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://tradeify.co",
     promoKod: "DEC", promoWar: "Kod firmy na wszystkie plany.", promoDo: "2027-01-01T04:59:00Z",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:45", nieakt: "min. 1 transakcja w tygodniu",
+    inne: "w funded ponad połowa transakcji i zysku musi pochodzić z pozycji trzymanych dłużej niż 10 sekund",
     plany: [
-      { nazwa: "Growth Gauntlet", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Growth Gauntlet", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Na platformie Tradovate ceny są wyższe: 89 / 136 / 243 / 384 USD. Limit dzienny jest miękki, czyli wstrzymuje handel tylko na ten dzień. Konto zamyka się po 5. wypłacie.",
         konta: [
           { r: 25000, kontr: 1, cena: 69, promo: 48, cel: 1500, dd: 1000, dzien: 600 },
@@ -103,14 +109,14 @@ window.EC_FIRMS = [
           { r: 100000, kontr: 8, cena: 189, promo: 132, cel: 6000, dd: 3500, dzien: 2500 },
           { r: 150000, kontr: 12, cena: 299, promo: 209, cel: 9000, dd: 5000, dzien: 3750 }
         ] },
-      { nazwa: "Select", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
+      { nazwa: "Select", wyplata: "Flex: po 5 dniach z zyskiem, Daily: codziennie", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
         konta: [
           { r: 25000, kontr: 1, cena: 109, promo: 76, cel: 1500, dd: 1000, dzien: null },
           { r: 50000, kontr: 4, cena: 165, promo: 116, cel: 3000, dd: 2000, dzien: null },
           { r: 100000, kontr: 8, cena: 265, promo: 186, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, kontr: 12, cena: 369, promo: 258, cel: 9000, dd: 4500, dzien: null }
         ] },
-      { nazwa: "Lightning", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%, 25%, potem 30%", konsFunded: true, minDni: "–", szybka: false,
+      { nazwa: "Lightning", wyplata: "Bez minimum dni", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%, 25%, potem 30%", konsFunded: true, minDni: "–", szybka: false,
         uwaga: "Konto od razu funded, bez ewaluacji. Nie da się go zresetować.",
         konta: [
           { r: 25000, kontr: 1, cena: 345, promo: 242, cel: "bez ewaluacji", dd: 1000, dzien: null },
@@ -135,6 +141,7 @@ window.EC_FIRMS = [
     plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
     zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com/?fpr=EDGECAP",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 30 dniach bez transakcji",
     plany: [
       { nazwa: "Rapid Daily", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / brak", konsFunded: false, minDni: "1", szybka: true,
         wyplata: "Codziennie, po przekroczeniu bufora",
@@ -158,7 +165,7 @@ window.EC_FIRMS = [
           { r: 100000, kontr: 5, cena: 273.99, cel: 5000, dd: 2500, dzien: null },
           { r: 150000, kontr: 8, cena: 490.99, cel: 8000, dd: 4000, dzien: null }
         ] },
-      { nazwa: "Direct", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%", konsFunded: true, minDni: "–", szybka: false, split: "90%",
+      { nazwa: "Direct", nieakt: "konto zamyka się po 7 dniach bez transakcji", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%", konsFunded: true, minDni: "–", szybka: false, split: "90%",
         wyplata: "Limit 1 200–2 500 USD, max 5 wypłat",
         uwaga: "Konto od razu funded, bez ewaluacji. Limit dzienny jest miękki, czyli wstrzymuje handel do końca sesji.",
         konta: [
@@ -176,6 +183,7 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/lucidtrading.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://lucidtrading.com",
     promoKod: "VAULT", promoWar: "Nie obejmuje resetów. Firma nie podaje daty końca.",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:45", nieakt: "konto może zostać usunięte po 30 dniach bez transakcji",
     plany: [
       { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
         uwaga: "Bez opłaty aktywacyjnej. Cena dotyczy wersji z limitem dziennym, bez niego konto jest droższe.",
@@ -203,8 +211,9 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://bulenox.com",
     promoKod: "BULENOX", promoWar: "Ceny dla opcji trailing, w opcji EOD rabat bywa mniejszy. Firma nie podaje wysokości rabatu, więc sprawdź cenę w koszyku.",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
-      { nazwa: "Qualification", aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Qualification", limitDni: 0, aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
         konta: [
           { r: 25000, kontr: 3, cena: 145, promo: 15.95, cel: 1500, dd: 1500, dzien: null },
@@ -221,7 +230,7 @@ window.EC_FIRMS = [
           { r: 100000, kontr: 12, cena: 648, promo: 388.8, cel: "bez ewaluacji", dd: 4000, dzien: null },
           { r: 150000, kontr: 15, cena: 788, promo: 472.8, cel: "bez ewaluacji", dd: 5500, dzien: null }
         ] },
-      { nazwa: "Momentum", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Momentum", limitDni: 30, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
         wyplata: "Po 5 dniach z zyskiem",
         uwaga: "Jedna płatność, konto Master bez opłaty aktywacyjnej. W wersji EOD jest limit dzienny 600–3 300 USD.",
         konta: [
@@ -240,6 +249,7 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/www.phidiaspropfirm.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
     promoKod: "SNOWBALL", promoWar: "Dotyczy płatności jednorazowej.", promoDo: "2026-12-23T22:00:00Z",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
         uwaga: "Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 83–169 USD.",
@@ -256,7 +266,7 @@ window.EC_FIRMS = [
           { r: 100000, kontr: 14, cena: 723, promo: 145, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, kontr: 17, cena: 863, promo: 173, cel: 9000, dd: 4500, dzien: null }
         ] },
-      { nazwa: "Premium", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "1", szybka: false, split: "75–100%",
+      { nazwa: "Premium", noc: "tak, także przez weekend", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "1", szybka: false, split: "75–100%",
         wyplata: "Co 5 dni, limit 2 000–2 750 USD na cykl",
         uwaga: "Pozycje można trzymać przez noc i weekend. Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 149–169 USD.",
         konta: [
@@ -273,8 +283,9 @@ window.EC_FIRMS = [
     plusy: "Niska cena, zwrot opłaty przy 3. wypłacie, handel na newsach", minusy: "Tylko konta 25K i 50K, konsystencja 40% w funded",
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://the5ers.com/futures/",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje 10 minut przed końcem sesji (22:50)", nieakt: "konto zamyka się po 14 dniach bez transakcji",
     plany: [
-      { nazwa: "DayTrade", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
+      { nazwa: "DayTrade", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
         uwaga: "Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
         konta: [
           { r: 25000, kontr: 2, cena: 57, cel: 1500, dd: 1000, dzien: null },
@@ -290,8 +301,9 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/e8markets.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://e8futures.com",
     promoKod: "E8", promoWar: "Firma nie podaje daty końca.",
+    newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 7 dniach bez transakcji",
     plany: [
-      { nazwa: "Signature", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false, split: "80%",
+      { nazwa: "Signature", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false, split: "80%",
         wyplata: "Kolejne po 5 dniach z zyskiem, limit 1 000–3 495 USD, max 4 wypłaty",
         uwaga: "W funded dzienna pauza po stracie 500 / 1 000 / 2 000 / 3 000 USD. Przed wypłatą na koncie musi zostać bufor równy drawdownowi.",
         konta: [

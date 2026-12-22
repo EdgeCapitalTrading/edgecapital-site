@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/styles.css?v=2ebc65ac">
+<link rel="stylesheet" href="../assets/styles.css?v=62f90cbe">
 </head>
 <body>
 <header class="top">
@@ -49,6 +49,11 @@
       <div><span class="klabel" id="kRozL">Wielkość konta</span><div id="kRozmiar" class="seg" role="group" aria-labelledby="kRozL"></div></div>
     </div>
     <dl id="kFakty" class="kfakty"></dl>
+    <div id="kOgrSkrot"></div>
+    <details class="kogr-d">
+      <summary>Wszystkie ograniczenia tego konta</summary>
+      <div id="kOgrLista"></div>
+    </details>
     <p id="kLinki" class="klinki"></p>
   </div>
 </section>
@@ -103,9 +108,10 @@
   <button type="button" id="kWszystkie" class="cmpbtn kwiecej" hidden></button>
   <details class="kjak">
     <summary>Jak to liczymy?</summary>
-    <p>Dla każdego konta symulujemy do 10 000 prób z Twoim win rate, R:R i ryzykiem. Próba kończy się zaliczeniem, gdy saldo dojdzie do celu, albo porażką, gdy spadnie do drawdownu. Uwzględniamy rodzaj drawdownu, limit dzienny i konsystencję w ewaluacji. Zakładamy, że przestajesz handlować na dany dzień, zanim kolejna strata złamałaby limit dzienny. Jeśli już jedna strata wyczerpałaby ten limit, liczymy konto z ryzykiem obniżonym do 90% limitu i piszemy o tym przy wyniku.</p>
+    <p>Dla każdego konta symulujemy do 10 000 prób z Twoim win rate, R:R i ryzykiem. Próba kończy się zaliczeniem, gdy saldo dojdzie do celu, albo porażką, gdy spadnie do drawdownu. Uwzględniamy rodzaj drawdownu, limit dzienny, konsystencję w ewaluacji, minimum dni i limit czasu, na przykład 30 dni w Apex. Zakładamy, że przestajesz handlować na dany dzień, zanim kolejna strata złamałaby limit dzienny. Jeśli już jedna strata wyczerpałaby ten limit, liczymy konto z ryzykiem obniżonym do 90% limitu i piszemy o tym przy wyniku.</p>
     <p>Średni koszt to cena konta (z promocją, jeśli trwa) razy średnia liczba prób. Przy abonamencie liczymy każdy zaczęty miesiąc, czyli 21 dni handlu. Jeśli konto ma opłatę aktywacyjną, też ją doliczamy.</p>
-    <p>To symulacja, a nie prognoza. Nie obejmuje prowizji, poślizgu, błędów w dyscyplinie ani zysku, który miałeś na otwartej pozycji i oddałeś. Na kontach z trailingiem intraday prawdziwa szansa jest przez to niższa.</p>
+    <p>Szansa nie obejmuje zasad, które zależą od Twojego stylu albo działają dopiero w funded: konsystencji w funded, warunków wypłaty, newsów, trzymania pozycji przez noc, limitu kontraktów i braku aktywności. Znajdziesz je przy każdym koncie pod „Wszystkie ograniczenia”. Godziny podajemy w czasie polskim. Przez kilka tygodni w marcu oraz na przełomie października i listopada wypadają godzinę wcześniej.</p>
+    <p>To symulacja, a nie prognoza. Nie obejmuje też prowizji, poślizgu, błędów w dyscyplinie ani zysku, który miałeś na otwartej pozycji i oddałeś. Na kontach z trailingiem intraday prawdziwa szansa jest przez to niższa.</p>
   </details>
 </section>
 
@@ -117,8 +123,8 @@
     <p class="small muted">© 2026 Edge Capital · edgecapital.pl</p>
   </div>
 </footer>
-<script src="../assets/firms.js?v=49cb4cac"></script>
-<script src="../assets/kalkulator.js?v=2fd884db"></script>
+<script src="../assets/firms.js?v=79c2c20a"></script>
+<script src="../assets/kalkulator.js?v=b2fb1b0c"></script>
 <script src="../assets/snieg.js?v=3961195c"></script>
 <script src="../assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
