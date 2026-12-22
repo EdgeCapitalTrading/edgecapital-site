@@ -148,6 +148,41 @@ module.exports = [
 <p>W porównywarce znajdziesz konta ze skalowaniem po filtrze „Skalowanie konta”.</p>`
 },
 {
+  slug: "kontrakty-bezterminowe", grupa: "Podstawy", czas: 4, cta: "propy",
+  tytul: "Kontrakty bezterminowe (perpetuals): czym są i ile kosztuje ich trzymanie",
+  opis: "Czym kontrakty bezterminowe różnią się od futures i CFD, jak działa funding i jak nalicza go Vest Markets, Breakout i E8 Markets.",
+  powiazane: ["futures-czy-cfd", "jak-dziala-prop-firma", "drawdown-statyczny-trailing"],
+  html: `
+<p>Kontrakt bezterminowy (<i>perpetual futures</i>, w skrócie „perp”) działa jak futures, ale <b>nigdy nie wygasa</b>. Zarabiasz albo tracisz na zmianie ceny, możesz grać na wzrost i na spadek, a pozycji nie trzeba przenosić na kolejną serię.</p>
+<h2>Po co jest funding?</h2>
+<p>Zwykły futures ma termin wygaśnięcia, więc jego cena wraca do ceny rynku. Kontrakt bezterminowy nie ma terminu, dlatego giełda pilnuje ceny opłatą zwaną <b>funding</b>. Traderzy płacą ją sobie nawzajem:</p>
+<ul>
+<li>kontrakt droższy niż rynek: kupujący (long) płacą sprzedającym (short),</li>
+<li>kontrakt tańszy niż rynek: sprzedający płacą kupującym.</li>
+</ul>
+<p>Funding liczy się od wartości całej pozycji, a nie od depozytu. Przy krótkich transakcjach prawie go nie widać. Przy trzymaniu przez kilka dni to realny koszt albo zysk.</p>
+<h2>Jak to wygląda w prop firmach</h2>
+<table class="ltable"><thead><tr><th>Firma</th><th>Opłata za trzymanie pozycji</th></tr></thead><tbody>
+<tr><td>Vest Markets</td><td>Funding rozliczany co godzinę między long i short</td></tr>
+<tr><td>Breakout</td><td>Stała opłata 0,033% wartości pozycji dziennie, pobierana w częściach co 4 godziny od otwarcia</td></tr>
+<tr><td>E8 Markets</td><td>Funding z Hyperliquid, rozliczany co godzinę (tylko konta z kontraktami bezterminowymi)</td></tr></tbody></table>
+<p>Przykład dla Breakout: pozycja warta 10 000 USD kosztuje 3,30 USD za dobę, a przez 5 dni 16,50 USD.</p>
+<h2>Perpetuals, futures czy CFD?</h2>
+<table class="ltable"><thead><tr><th></th><th>Bezterminowe</th><th>Futures CME</th><th>CFD</th></tr></thead><tbody>
+<tr><td>Wygasanie</td><td>Nie</td><td>Co miesiąc lub kwartał</td><td>Zwykle nie</td></tr>
+<tr><td>Koszt trzymania</td><td>Funding</td><td>Brak osobnej opłaty</td><td>Swap za noc</td></tr>
+<tr><td>Skąd cena</td><td>Platforma</td><td>Giełda CME</td><td>Broker</td></tr>
+<tr><td>Wielkość pozycji</td><td>Także ułamki</td><td>Całe mini i mikro</td><td>Loty i ich części</td></tr></tbody></table>
+<h2>Na co uważać</h2>
+<ul>
+<li>Gdy płacisz funding, saldo spada, więc jesteś bliżej <a href="drawdown-statyczny-trailing.html">drawdownu</a>.</li>
+<li>Cena może się trochę różnić od wykresu CME. Stop ustawiaj według wykresu platformy, na której handlujesz.</li>
+<li>Prowizja jest zwykle procentem wartości pozycji, a nie stałą kwotą za kontrakt.</li>
+</ul>
+<div class="tip"><b>W skrócie:</b> kontrakt bezterminowy to futures bez daty wygaśnięcia. Zamiast rolowania masz funding, więc przy dłuższych pozycjach sprawdź jego wysokość.</div>
+<p class="small muted">Zasady opłat sprawdzone 22.12.2026 w dokumentacji <a href="https://docs.vestmarkets.com/trading/funding-mechanism" target="_blank" rel="noopener nofollow">Vest</a>, <a href="https://intercom.help/breakoutprop/en/articles/14211148-how-are-swap-fees-charged-on-the-breakout-terminal" target="_blank" rel="noopener nofollow">Breakout</a> i <a href="https://help.e8markets.com/en/articles/16769844-what-are-perpetual-futures" target="_blank" rel="noopener nofollow">E8 Markets</a>.</p>`
+},
+{
   slug: "futures-czy-cfd", grupa: "Podstawy", czas: 5, cta: "quiz",
   tytul: "Futures czy CFD w prop tradingu? Różnice, które mają znaczenie",
   opis: "Porównanie prop firm futures i CFD: instrumenty, godziny handlu, koszty, sposób liczenia reguł i dla kogo jest każdy rodzaj.",
@@ -208,5 +243,7 @@ module.exports.slowniczek = [
   ["Skalowanie", "Zwiększenie kapitału konta funded po spełnieniu warunków.", "skalowanie-konta"],
   ["EOD", "End of day, czyli liczone na zamknięcie dnia.", "drawdown-statyczny-trailing"],
   ["Equity", "Saldo konta razem z wynikiem otwartych pozycji.", "dzienny-limit-straty"],
+  ["Kontrakt bezterminowy (perpetual)", "Futures bez daty wygaśnięcia. Zamiast rolowania pozycji płacisz albo dostajesz funding.", "kontrakty-bezterminowe"],
+  ["Funding", "Regularna opłata między kupującymi i sprzedającymi, która trzyma cenę kontraktu bezterminowego blisko rynku.", "kontrakty-bezterminowe"],
   ["Mini / micro kontrakt", "Wielkości kontraktów futures, np. NQ = 20 USD za punkt, MNQ = 2 USD za punkt.", "futures-czy-cfd"]
 ];

@@ -303,8 +303,8 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Vest Markets", logo: "assets/logos/vest.png", kat: "futures", typ: "Perpy na indeksy",
-    instrumenty: "Kontrakty perpetual ES, NQ, YM, RTY (24/5)", rynki: ["Indeksy"],
+    nazwa: "Vest Markets", logo: "assets/logos/vest.png", kat: "futures", typ: "Kontrakty bezterminowe na indeksy",
+    instrumenty: "Kontrakty bezterminowe (perpetuals) na S&P 500, Nasdaq 100, Dow Jones i Russell 2000 (24/5)", rynki: ["Indeksy"],
     cechy: ["Wypłata na żądanie", "Handel 24/5"],
     wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Tylko indeksy US, wypłaty w krypto, brak licencji, krótka historia",
@@ -404,8 +404,8 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "E8 Markets", logo: "assets/logos/e8-markets.png", kat: "cfd", typ: "CFD i perpy",
-    instrumenty: "Forex, indeksy, surowce, metale, krypto i akcje (CFD albo perpy, do wyboru przy zakupie)", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto", "Akcje"],
+    nazwa: "E8 Markets", logo: "assets/logos/e8-markets.png", kat: "cfd", typ: "CFD i kontrakty bezterminowe",
+    instrumenty: "Forex, indeksy, surowce, metale, krypto i akcje (CFD albo kontrakty bezterminowe, do wyboru przy zakupie)", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto", "Akcje"],
     wyplata: "Zależnie od planu, zwykle ok. 24 h od wniosku", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Konta od 2K do 500K, Pro i Classic z codziennymi wypłatami bez konsystencji", minusy: "Brak wypłat w weekendy, twardy limit dzienny",
     trustpilot: "https://www.trustpilot.com/review/e8markets.com",
@@ -413,13 +413,13 @@ window.EC_FIRMS = [
     promoKod: "SANTA", promoDo: "2026-12-31T22:59:00Z",
     plany: [
       { nazwa: "E8 One (1-Step)", dd: "trailing", ddOpis: "Trailing od zamkniętych zysków", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false, split: "80–100%",
-        promoWar: "Cena wersji CFD. Wersja z perpami jest tańsza, np. 50K za 136 USD.",
+        promoWar: "Cena wersji CFD. Wersja z kontraktami bezterminowymi (perpetuals) jest tańsza, np. 50K za 136 USD.",
         wyplata: "Pierwsza po 3 dniach, potem na żądanie",
         uwaga: "Dane dla ustawienia domyślnego z podziałem 80%. Drawdown i podział zysku wybierasz przy zakupie, co zmienia cenę.",
         celPct: [9], ddPct: 6, dzienPct: 4,
         konta: [ { r: 5000, cena: 48, promo: 32 }, { r: 10000, cena: 88, promo: 58 }, { r: 25000, cena: 188, promo: 123 }, { r: 50000, cena: 288, promo: 188 }, { r: 100000, cena: 488, promo: 318 }, { r: 200000, cena: 798, promo: 519 }, { r: 400000, cena: 1598, promo: 1039 }, { r: 500000, cena: 1998, promo: 1299 } ] },
       { nazwa: "E8 Pro (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–100%",
-        promoWar: "Cena wersji CFD. Wersja z perpami jest tańsza, np. 50K za 108 USD.",
+        promoWar: "Cena wersji CFD. Wersja z kontraktami bezterminowymi (perpetuals) jest tańsza, np. 50K za 108 USD.",
         wyplata: "Codziennie, przy zysku min. 1%",
         uwaga: "W funded dziennie liczy się zysk do 2% konta, a wypłacić możesz połowę zysku. Podział 80% lub 100% wybierasz przy zakupie.",
         celPct: [8], ddPct: 8, dzienPct: 2.5,
@@ -433,9 +433,9 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Breakout", logo: "assets/logos/breakout.png", kat: "cfd", typ: "Perpy",
+    nazwa: "Breakout", logo: "assets/logos/breakout.png", kat: "cfd", typ: "Kontrakty bezterminowe",
     cechy: ["Należy do Krakena"],
-    instrumenty: "Perpy: ponad 60 krypto, Nasdaq 100 i S&P 500, 16 akcji (np. Nvidia, Apple, Tesla), złoto, srebro, miedź, ropa i gaz. Dźwignia do 10x, zależnie od instrumentu", rynki: ["Krypto", "Indeksy", "Akcje", "Surowce", "Metale"],
+    instrumenty: "Kontrakty bezterminowe (perpetuals): ponad 60 krypto, Nasdaq 100 i S&P 500, 16 akcji (np. Nvidia, Apple, Tesla), złoto, srebro, miedź, ropa i gaz. Dźwignia do 10x, zależnie od instrumentu", rynki: ["Krypto", "Indeksy", "Akcje", "Surowce", "Metale"],
     wyplata: "Na żądanie, zwykle do 24 h", metoda: "Na konto Kraken",
     plusy: "Statyczny drawdown, brak konsystencji i limitów zysku, handel 24/7", minusy: "Brak forexu, dźwignia od 2x na mniejszych krypto, bezzwrotna opłata",
     trustpilot: "https://www.trustpilot.com/review/breakoutprop.com",
