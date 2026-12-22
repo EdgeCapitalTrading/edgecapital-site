@@ -165,6 +165,14 @@
     }).join("") + "</div>";
   }
 
+  // zielone pole promocji: nagłówek, kod do skopiowania, warunki i koniec
+  function promoBox(tytul, p) {
+    var opis = [p.promoWar, window.EC_promoDo(p.promoDo)].filter(Boolean).join(" ");
+    return '<div class="promobox"><b>' + esc(tytul) + "</b>" +
+      (p.promoKod ? '<span class="pk">Kod <code>' + esc(p.promoKod) + '</code><button type="button" class="copy" data-code="' + esc(p.promoKod) + '" aria-label="Kopiuj kod ' + esc(p.promoKod) + '">Kopiuj</button></span>' : "") +
+      (opis ? "<span>" + esc(opis) + "</span>" : "") + "</div>";
+  }
+
   function logo(f) {
     if (f.logo) return '<img class="flogo" src="' + esc(f.logo) + '" alt="Logo ' + esc(f.nazwa) + '" width="40" height="40" loading="lazy">';
     var ini = f.nazwa.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
@@ -177,7 +185,8 @@
     var plans = x.plans.length > 1
       ? seg("plans", x.plans.map(function (q) { return { v: String(f.plany.indexOf(q)), t: q.nazwa }; }), String(f.plany.indexOf(p)), "Rodzaj konta")
       : '<p class="oneplan">' + esc(p.nazwa) + "</p>";
-    var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r), rabat: q.promo != null ? rabatPct(q) : 0 }; }), String(a.r), "Wielkość konta");
+    var wszystkie = p.konta.every(function (q) { return q.promo != null; }); // rabat na każdy rozmiar: bez znaczków
+    var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r), rabat: q.promo != null && !wszystkie ? rabatPct(q) : 0 }; }), String(a.r), "Wielkość konta");
 
     // wiersze od najważniejszego do najmniej ważnego
     var rows = [
@@ -196,7 +205,7 @@
     var code = f.kod
       ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span>" +
         "<code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '" aria-label="Kopiuj kod ' + esc(f.kod) + '">Kopiuj</button></div>'
-      : f.bezKodu ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
+      : f.bezKodu || f.promoInfo || (a.promo != null && p.promoKod) ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
     var link = f.link
       ? '<a class="btn primary buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>"
       : "";
@@ -204,7 +213,8 @@
       (a.cena != null ? cenaTxt(f, a) : "u firmy") + "</b>" +
       (a.promo != null ? "<small><s>" + kwota(f, a.cena) + '</s></small><span class="promo">−' + rabatPct(a) + "%</span>"
         : a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + (f.bezKodu ? "katalogowa" : "katalogowa, przed rabatem") + "</small>" : "") + "</div>";
-    if (a.promo != null) price += '<p class="promobox"><b>Oszczędzasz ' + kwota(f, a.cena - a.promo) + "</b>" + esc(p.promoWar || "") + "</p>";
+    if (a.promo != null) price += promoBox("Oszczędzasz " + kwota(f, a.cena - a.promo), p);
+    else if (f.promoInfo) price += promoBox(f.promoInfo, p);
     else p.konta.forEach(function (q) {
       if (q.promo != null) price += '<button type="button" class="promobox" data-promo="' + q.r + '"><b>Promocja: konto ' + kSize(q.r) + " za " + cenaTxt(f, q) + "</b><span><s>" + kwota(f, q.cena) + "</s> −" + rabatPct(q) + "% · zobacz warunki</span></button>";
     });
