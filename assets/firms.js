@@ -16,6 +16,8 @@
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
          (konto może nadpisać ddPct / dzienPct)
 
+  bezKodu: true przy firmie = nie pokazuj pola „Kod rabatowy wkrótce” (np. gdy kodu długo nie będzie)
+
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
 */
 window.EC_UPDATED = "grudzień 2026";
@@ -56,7 +58,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
     plusy: "Marka FTMO, brak opłaty aktywacyjnej, brak konsystencji w funded", minusy: "Subskrypcja miesięczna, max 3 konta funded",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://ftmo.com/en/futures/",
+    zweryfikowano: "2026-12-21", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com/en/futures/",
     plany: [
       { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤40% / brak", abonament: true, konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
         wyplata: "Po 4 dniach z zyskiem (150–450 USD+), wypłacasz 50% zysku, limit 2 500–4 000 USD",
@@ -322,7 +324,7 @@ window.EC_FIRMS = [
     wyplata: "Pierwsza po 14 dniach od pierwszej transakcji", metoda: "Przelew, Visa Direct / Mastercard Send, Skrill, krypto",
     plusy: "Najdłużej działająca marka, szeroka lista instrumentów", minusy: "14 dni do pierwszej wypłaty",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://ftmo.com",
+    zweryfikowano: "2026-12-21", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
     plany: [
       { nazwa: "2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true,
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
