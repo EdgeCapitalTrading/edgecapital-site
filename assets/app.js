@@ -19,8 +19,8 @@
   var otwarte = {}; // karty rozwinięte na telefonie: { nazwaFirmy: true }
   var pick = {}; // wybór w karcie: { nazwaFirmy: { p: indeks planu, r: rozmiar konta } }
   var KAT_INFO = {
-    futures: "Kontrakty terminowe z giełd CME (indeksy, surowce, metale, waluty, obligacje) oraz perpy na indeksy. Kwoty celu i drawdownu w USD.",
-    cfd: "Kontrakty CFD i perpy na forex, indeksy, akcje, surowce, metale i krypto, zależnie od firmy. Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
+    futures: "Kontrakty terminowe z giełd CME (indeksy, surowce, metale, waluty, obligacje) oraz kontrakty bezterminowe (perpetuals) na indeksy. Kwoty celu i drawdownu w USD.",
+    cfd: "Kontrakty CFD i bezterminowe (perpetuals) na forex, indeksy, akcje, surowce, metale i krypto, zależnie od firmy. Cel i drawdown podawane w % konta, kwoty przeliczamy dla wybranego rozmiaru."
   };
 
   var usd = function (n) {
@@ -131,7 +131,7 @@
       $("tab-" + k).setAttribute("aria-selected", String(k === kat));
       $("tc-" + k).textContent = firms.filter(function (f) { return f.kat === k; }).length;
     });
-    $("katInfo").textContent = KAT_INFO[kat];
+    $("katInfo").innerHTML = esc(KAT_INFO[kat]) + ' <a href="biblioteka/kontrakty-bezterminowe.html">Co to są kontrakty bezterminowe?</a>';
     przyciskFiltrow();
 
     var all = firms.filter(function (f) { return f.kat === kat; });

@@ -601,4 +601,5 @@ button.btn.link{background:transparent;border:0}
   .f-przycisk{min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--navy);font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
   .f-przycisk:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 }
-@media (max-width:620px){.jtab{font-size:.85rem}.jtab th,.jtab td{padding:9px 5px;overflow-wrap:anywhere}}
+@media (max-width:620px){.ltable{display:block;overflow-x:auto;font-size:.82rem}.ltable th,.ltable td{padding:9px 5px}}
+.katinfo a{color:var(--navy);font-weight:600}
