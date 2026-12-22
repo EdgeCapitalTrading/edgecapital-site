@@ -12,7 +12,7 @@
   konto (futures): r (rozmiar USD), cena (USD, cena katalogowa; null = brak danych),
          cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy),
          kontr (limit kontraktów mini na starcie konta, 1 mini = 10 mikro; bez pola konta nie ma w kalkulatorze)
-         plan: tylkoMikro: true (firma pozwala tylko na mikro), aktywacja (opłata po zaliczeniu w USD albo "osobno", gdy kwoty nie znamy)
+         plan: tylkoMikro: true (firma pozwala tylko na mikro), aktywacja (opłata po zaliczeniu w USD; może być też przy koncie), aktywacjaPromo (obniżona do promoDo)
   cechy: firma i plan mogą mieć cechy, np. ["Do 20 kont naraz"] (pokazywane obok cech liczonych automatycznie),
          plan może mieć skalowanie: true, abonament: true (cena to miesięczna subskrypcja)
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
@@ -38,24 +38,24 @@ window.EC_FIRMS = [
     wyplata: "5 dni kwalifikujących (100–350 USD+, zależnie od konta), max 6 wypłat z konta", metoda: "Plane, przelew",
     plusy: "Do 20 kont, copy trading w tym samym kierunku", minusy: "Reguła 50% w funded, obowiązkowy stop, opłata aktywacyjna konta PA",
     trustpilot: "https://www.trustpilot.com/review/apextraderfunding.com",
-    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://apextraderfunding.com",
-    promoKod: "SAVENOW", promoInfo: "Do −90% na ewaluacje", promoWar: "Tylko nowe konta. Nie obejmuje resetów ani aktywacji konta PA.", promoDo: "2026-12-26T11:00:00Z",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://apextraderfunding.com",
+    promoKod: "SAVENOW", promoWar: "Tylko nowe konta. Kod nie obejmuje resetów ani aktywacji.", promoDo: "2026-12-26T04:59:00Z",
     plany: [
-      { nazwa: "EOD", aktywacja: "osobno", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
-        uwaga: "Ceny katalogowe. Apex niemal zawsze ma duże rabaty, a aktywacja konta PA jest płatna osobno.",
+      { nazwa: "EOD", aktywacjaPromo: 99, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Jest też droższa wersja bez opłaty aktywacyjnej. Ceny na platformach Rithmic i WealthCharts.",
         konta: [
-          { r: 25000, kontr: 4, cena: 490, cel: 1500, dd: 1000, dzien: 500 },
-          { r: 50000, kontr: 6, cena: 590, cel: 3000, dd: 2000, dzien: 1000 },
-          { r: 100000, kontr: 8, cena: 1190, cel: 6000, dd: 3000, dzien: 1500 },
-          { r: 150000, kontr: 12, cena: 2190, cel: 9000, dd: 4000, dzien: 2000 }
+          { r: 25000, kontr: 4, cena: 490, promo: 49, aktywacja: 149, cel: 1500, dd: 1000, dzien: 500 },
+          { r: 50000, kontr: 6, cena: 599, promo: 59.9, aktywacja: 149, cel: 3000, dd: 2000, dzien: 1000 },
+          { r: 100000, kontr: 8, cena: 1190, promo: 119, aktywacja: 149, cel: 6000, dd: 3000, dzien: 1500 },
+          { r: 150000, kontr: 12, cena: 2190, promo: 219, aktywacja: 149, cel: 9000, dd: 4000, dzien: 2000 }
         ] },
-      { nazwa: "Intraday", aktywacja: "osobno", dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
-        uwaga: "Ceny katalogowe. Drawdown liczony w czasie rzeczywistym, także od niezrealizowanego zysku.",
+      { nazwa: "Intraday", aktywacjaPromo: 79, dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+        uwaga: "Na platformie Tradovate konta 25K i 50K są droższe o ok. 20 USD. Drawdown liczony w czasie rzeczywistym, także od niezrealizowanego zysku.",
         konta: [
-          { r: 25000, kontr: 4, cena: 167, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 6, cena: 249, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, kontr: 8, cena: 790, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, kontr: 12, cena: 1190, cel: 9000, dd: 4000, dzien: null }
+          { r: 25000, kontr: 4, cena: 197, promo: 19.7, aktywacja: 109, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 6, cena: 249, promo: 24.9, aktywacja: 119, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 8, cena: 990, promo: 99, aktywacja: 139, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 12, cena: 1490, promo: 149, aktywacja: 149, cel: 9000, dd: 4000, dzien: null }
         ] }
     ]
   },
@@ -174,22 +174,24 @@ window.EC_FIRMS = [
     wyplata: "Cykl ok. 2 dni roboczych", metoda: "Bank lub USDT",
     plusy: "Tanie ewaluacje, Flex bez konsystencji w funded", minusy: "Zakaz hedgingu także między różnymi firmami",
     trustpilot: "https://www.trustpilot.com/review/lucidtrading.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://lucidtrading.com",
-    promoKod: "VAULT", promoInfo: "Aktualny kod rabatowy firmy", promoWar: "Wysokość rabatu zobaczysz dopiero przy zakupie.",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://lucidtrading.com",
+    promoKod: "VAULT", promoWar: "Nie obejmuje resetów. Firma nie podaje daty końca.",
     plany: [
       { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
+        uwaga: "Bez opłaty aktywacyjnej. Cena dotyczy wersji z limitem dziennym, bez niego konto jest droższe.",
         konta: [
-          { r: 25000, kontr: 2, cena: null, cel: 1250, dd: 1000, dzien: "opcjonalny" },
-          { r: 50000, kontr: 4, cena: null, cel: 3000, dd: 2000, dzien: "opcjonalny" },
-          { r: 100000, kontr: 6, cena: null, cel: 6000, dd: 3000, dzien: "opcjonalny" },
-          { r: 150000, kontr: 10, cena: null, cel: 9000, dd: 4500, dzien: "opcjonalny" }
+          { r: 25000, kontr: 2, cena: 77.43, promo: 54.2, cel: 1250, dd: 1000, dzien: "opcjonalny" },
+          { r: 50000, kontr: 4, cena: 128.43, promo: 89.9, cel: 3000, dd: 2000, dzien: "opcjonalny" },
+          { r: 100000, kontr: 6, cena: 221.46, promo: 155.02, cel: 6000, dd: 3000, dzien: "opcjonalny" },
+          { r: 150000, kontr: 10, cena: 332.69, promo: 232.88, cel: 9000, dd: 4500, dzien: "opcjonalny" }
         ] },
       { nazwa: "LucidPro", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0–1", szybka: true,
+        uwaga: "Bez opłaty aktywacyjnej.",
         konta: [
-          { r: 25000, kontr: 2, cena: null, cel: 1250, dd: 1000, dzien: null },
-          { r: 50000, kontr: 4, cena: null, cel: 3000, dd: 2000, dzien: 1200 },
-          { r: 100000, kontr: 6, cena: null, cel: 6000, dd: 3000, dzien: 1800 },
-          { r: 150000, kontr: 10, cena: null, cel: 9000, dd: 4500, dzien: 2700 }
+          { r: 25000, kontr: 2, cena: 117.43, promo: 82.2, cel: 1250, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 181.43, promo: 127, cel: 3000, dd: 2000, dzien: 1200 },
+          { r: 100000, kontr: 6, cena: 280.16, promo: 196.11, cel: 6000, dd: 3000, dzien: 1800 },
+          { r: 150000, kontr: 10, cena: 375.96, promo: 263.17, cel: 9000, dd: 4500, dzien: 2700 }
         ] }
     ]
   },
@@ -199,34 +201,34 @@ window.EC_FIRMS = [
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "ACH, przelew lub PayPal (raz w tygodniu, od 1 000 USD)",
     plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, w planie Qualification aktywacja płatna osobno",
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://bulenox.com",
-    promoKod: "BULENOX", promoInfo: "Stały kod rabatowy firmy", promoWar: "Działa na wszystkie plany. Wysokość rabatu zobaczysz dopiero przy zakupie.",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://bulenox.com",
+    promoKod: "BULENOX", promoWar: "Ceny dla opcji trailing, w opcji EOD rabat bywa mniejszy. Firma nie podaje wysokości rabatu, więc sprawdź cenę w koszyku.",
     plany: [
       { nazwa: "Qualification", aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
         konta: [
-          { r: 25000, kontr: 3, cena: 145, cel: 1500, dd: 1500, dzien: null },
-          { r: 50000, kontr: 7, cena: 175, cel: 3000, dd: 2500, dzien: null },
-          { r: 100000, kontr: 12, cena: 215, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, kontr: 15, cena: 325, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, kontr: 3, cena: 145, promo: 15.95, cel: 1500, dd: 1500, dzien: null },
+          { r: 50000, kontr: 7, cena: 175, promo: 19.25, cel: 3000, dd: 2500, dzien: null },
+          { r: 100000, kontr: 12, cena: 215, promo: 23.65, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 15, cena: 325, promo: 35.75, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Fast Track", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak danych", konsFunded: false, minDni: "–", szybka: true,
         wyplata: "Bez minimum dni, wniosek rozpatrywany tego samego dnia",
         uwaga: "Konto od razu funded, bez opłaty aktywacyjnej. Pierwsza wypłata po zysku 1 500 / 3 000 / 6 000 / 9 000 USD. W wersji EOD kont 50K–150K jest limit dzienny 1 200–3 300 USD.",
         konta: [
-          { r: 25000, kontr: 3, cena: 338, cel: "bez ewaluacji", dd: 1000, dzien: null },
-          { r: 50000, kontr: 7, cena: 488, cel: "bez ewaluacji", dd: 2000, dzien: null },
-          { r: 100000, kontr: 12, cena: 648, cel: "bez ewaluacji", dd: 4000, dzien: null },
-          { r: 150000, kontr: 15, cena: 788, cel: "bez ewaluacji", dd: 5500, dzien: null }
+          { r: 25000, kontr: 3, cena: 338, promo: 202.8, cel: "bez ewaluacji", dd: 1000, dzien: null },
+          { r: 50000, kontr: 7, cena: 488, promo: 292.8, cel: "bez ewaluacji", dd: 2000, dzien: null },
+          { r: 100000, kontr: 12, cena: 648, promo: 388.8, cel: "bez ewaluacji", dd: 4000, dzien: null },
+          { r: 150000, kontr: 15, cena: 788, promo: 472.8, cel: "bez ewaluacji", dd: 5500, dzien: null }
         ] },
       { nazwa: "Momentum", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
         wyplata: "Po 5 dniach z zyskiem",
         uwaga: "Jedna płatność, konto Master bez opłaty aktywacyjnej. W wersji EOD jest limit dzienny 600–3 300 USD.",
         konta: [
-          { r: 25000, kontr: 3, cena: 94, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 7, cena: 143, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, kontr: 12, cena: 248, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, kontr: 15, cena: 358, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, kontr: 3, cena: 94, promo: 61.1, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 7, cena: 143, promo: 92.95, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 12, cena: 248, promo: 161.2, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 15, cena: 358, promo: 232.7, cel: 9000, dd: 4500, dzien: null }
         ] }
     ]
   },
@@ -457,10 +459,14 @@ window.EC_FIRMS.forEach(function (f) {
   var koniec = function (d) { return !!d && Date.now() >= Date.parse(d); };
   f.plany.forEach(function (p) {
     ["promoKod", "promoWar", "promoDo"].forEach(function (k) { if (p[k] == null && f[k]) p[k] = f[k]; });
-    if (koniec(p.promoDo)) p.konta.forEach(function (a) { delete a.promo; });
+    if (koniec(p.promoDo)) { p.konta.forEach(function (a) { delete a.promo; }); delete p.aktywacjaPromo; }
   });
   if (koniec(f.promoDo)) delete f.promoInfo;
 });
+// opłata aktywacyjna po zaliczeniu w USD (0 = brak); katalogowa = bez promocji
+window.EC_aktywacja = function (p, a, katalogowa) {
+  return (!katalogowa && p.aktywacjaPromo) || a.aktywacja || p.aktywacja || 0;
+};
 // "31 grudnia, 23:59" czasu polskiego
 window.EC_promoDo = function (d) {
   return d ? "Do " + new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : "";

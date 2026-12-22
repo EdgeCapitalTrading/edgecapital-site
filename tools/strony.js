@@ -73,7 +73,7 @@ module.exports = function (d) {
   <details class="kjak">
     <summary>Jak to liczymy?</summary>
     <p>Dla każdego konta symulujemy do 10 000 prób z Twoim win rate, R:R i ryzykiem. Próba kończy się zaliczeniem, gdy saldo dojdzie do celu, albo porażką, gdy spadnie do drawdownu. Uwzględniamy rodzaj drawdownu, limit dzienny i konsystencję w ewaluacji. Zakładamy, że przestajesz handlować na dany dzień, zanim kolejna strata złamałaby limit dzienny.</p>
-    <p>Średni koszt to cena konta (z promocją, jeśli trwa) razy średnia liczba prób. Przy abonamencie liczymy każdy zaczęty miesiąc, czyli 21 dni handlu. Gdy znamy opłatę aktywacyjną, doliczamy ją.</p>
+    <p>Średni koszt to cena konta (z promocją, jeśli trwa) razy średnia liczba prób. Przy abonamencie liczymy każdy zaczęty miesiąc, czyli 21 dni handlu. Jeśli konto ma opłatę aktywacyjną, też ją doliczamy.</p>
     <p>To symulacja, a nie prognoza. Nie obejmuje prowizji, poślizgu, błędów w dyscyplinie ani zysku, który miałeś na otwartej pozycji i oddałeś. Na kontach z trailingiem intraday prawdziwa szansa jest przez to niższa.</p>
   </details>
 </section>

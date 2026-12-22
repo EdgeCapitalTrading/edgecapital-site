@@ -243,6 +243,8 @@
     });
     var k = per1k(f, p, a);
     var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
+    var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
+    if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
     if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. Im mniej, tym łatwiej.">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (faza 1 + faza 2, razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
@@ -383,6 +385,7 @@
     var cols = cmp.map(cmpFind).filter(Boolean);
     var rows = [
       ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.a.promo != null ? " (promocja, katalogowo " + kwota(c.f, c.a.cena) + ")" : "") + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
+      ["Aktywacja", function (c) { var k = window.EC_aktywacja(c.p, c.a); return k ? usd(k) : "brak"; }],
       ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.f, c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
       ["Cel zysku / drawdown", function (c) { var r = celDd(c.p, c.a); return r ? celDdTxt(r) : "–"; }],
       ["Cel zysku", function (c) { return values(c.p, c.a).cel; }],
