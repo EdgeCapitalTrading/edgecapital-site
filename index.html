@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v=33901b46">
 </head>
 <body>
 <header class="top">
@@ -69,27 +69,28 @@
     </div>
     <p id="katInfo" class="katinfo"></p>
     <div class="filters" role="group" aria-label="Filtry">
-      <div class="fgroup">
+      <div class="fgroup f-rynki">
         <span class="flabel">Rynki</span>
         <span id="fRynki" class="chips"></span>
       </div>
-      <div class="fgroup">
+      <div class="fgroup f-reguly">
         <span class="flabel">Reguły</span>
         <label class="chip"><input type="checkbox" id="fStatic"> Statyczny drawdown</label>
-        <label class="chip"><input type="checkbox" id="fNoCons"> Bez konsystencji w funded</label>
-        <label class="chip"><input type="checkbox" id="fFast"> Szybka wypłata (1–2 dni)</label>
-        <label class="chip"><input type="checkbox" id="fScale"> Skalowanie konta</label>
+        <label class="chip f-wiecej"><input type="checkbox" id="fNoCons"> Bez konsystencji w funded</label>
+        <label class="chip"><input type="checkbox" id="fFast"> Szybka wypłata <span class="f-dni">(1–2 dni)</span></label>
+        <label class="chip f-wiecej"><input type="checkbox" id="fScale"> Skalowanie konta</label>
       </div>
-      <div class="fgroup">
-        <label class="flabel" for="sort">Sortuj</label>
+      <div class="fgroup f-sort">
+        <label class="flabel sr" for="sort">Sortuj</label>
         <select id="sort">
-          <option value="default">Domyślnie</option>
+          <option value="default">Sortuj: domyślnie</option>
           <option value="price">Cena rosnąco (wybrane konto)</option>
           <option value="dd">Koszt za 1 000 USD drawdownu</option>
           <option value="celdd">Cel zysku / drawdown (najłatwiej)</option>
           <option value="name">Nazwa A–Z</option>
         </select>
       </div>
+      <button type="button" id="fWiecej" class="f-przycisk" aria-expanded="false">Więcej filtrów</button>
     </div>
     <p id="count" class="muted small" aria-live="polite"></p>
     <div id="firms" class="cards"></div>
@@ -153,11 +154,11 @@
   </div>
 </footer>
 
-<script src="assets/config.js"></script>
-<script src="assets/firms.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/snieg.js"></script>
-<script src="assets/menu.js"></script>
+<script src="assets/config.js?v=6f83eaf9"></script>
+<script src="assets/firms.js?v=cc881a12"></script>
+<script src="assets/app.js?v=566ac44a"></script>
+<script src="assets/snieg.js?v=3961195c"></script>
+<script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

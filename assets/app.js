@@ -132,6 +132,7 @@
       $("tc-" + k).textContent = firms.filter(function (f) { return f.kat === k; }).length;
     });
     $("katInfo").textContent = KAT_INFO[kat];
+    przyciskFiltrow();
 
     var all = firms.filter(function (f) { return f.kat === kat; });
     var list = [];
@@ -278,6 +279,17 @@
   }
 
   document.querySelector(".filters").addEventListener("change", renderFirms);
+  // na telefonie część filtrów jest schowana; przycisk mówi, ile schowanych jest włączonych
+  function przyciskFiltrow() {
+    var otw = document.querySelector(".filters").classList.contains("open");
+    var n = document.querySelectorAll(".f-rynki input:checked, .f-wiecej input:checked").length;
+    $("fWiecej").textContent = otw ? "Mniej filtrów" : "Więcej filtrów" + (n ? " (" + n + ")" : "");
+    $("fWiecej").setAttribute("aria-expanded", String(otw));
+  }
+  $("fWiecej").addEventListener("click", function () {
+    document.querySelector(".filters").classList.toggle("open");
+    przyciskFiltrow();
+  });
   document.querySelector(".tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-kat]");
     if (!b || b.dataset.kat === kat) return;
