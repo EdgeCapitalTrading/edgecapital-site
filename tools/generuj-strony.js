@@ -303,10 +303,17 @@ var SKROTY = {};
 function wersja(n) {
   return SKROTY[n] || (SKROTY[n] = require("crypto").createHash("md5").update(fs.readFileSync(path.join(ROOT, "assets", n))).digest("hex").slice(0, 8));
 }
-["", "konta", "dziennik", "opinie", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
+// Każda strona z menu dostaje też config.js i auth.js (przycisk „Zaloguj się”, gdy konta są włączone w config.js).
+function dodajKonto(html) {
+  if (html.indexOf("assets/auth.js") >= 0) return html;
+  return html.replace(/<script src="((?:\.\.\/)?)assets\/menu\.js[^"]*"><\/script>\n/, function (m, r) {
+    return (html.indexOf("assets/config.js") >= 0 ? "" : '<script src="' + r + 'assets/config.js"></script>\n') + '<script src="' + r + 'assets/auth.js"></script>\n' + m;
+  });
+}
+["", "konta", "dziennik", "konto", "opinie", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
   fs.readdirSync(path.join(ROOT, kat)).filter(function (n) { return /\.html$/.test(n); }).forEach(function (n) {
     var plik = path.join(ROOT, kat, n), html = fs.readFileSync(plik, "utf8");
-    var nowy = html.replace(/((?:href|src)="(?:\.\.\/)?assets\/)([\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, function (m, a, b) { return a + b + "?v=" + wersja(b) + '"'; });
+    var nowy = dodajKonto(html).replace(/((?:href|src)="(?:\.\.\/)?assets\/)([\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, function (m, a, b) { return a + b + "?v=" + wersja(b) + '"'; });
     if (nowy !== html) fs.writeFileSync(plik, nowy);
   });
 });

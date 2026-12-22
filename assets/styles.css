@@ -604,3 +604,66 @@ button.btn.link{background:transparent;border:0}
 @media (max-width:620px){.ltable{display:block;overflow-x:auto;font-size:.82rem}.ltable th,.ltable td{padding:9px 5px}}
 .katinfo a{color:var(--navy);font-weight:600}
 .krank small.obn{color:var(--warn)}
+
+/* Konto użytkownika: przycisk w nagłówku (assets/auth.js) i strona /konto/ */
+.konto-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:8px;color:#fff;text-decoration:none;font-size:.85rem;font-weight:500;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
+.konto-btn:hover,.konto-btn[aria-current="page"]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+.konto-btn.zalogowany{padding:0 12px 0 4px;border-color:rgba(255,255,255,.18)}
+.konto-av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;font-size:.82rem;position:relative}
+.konto-av.big{width:48px;height:48px;font-size:1.2rem;flex-shrink:0}
+.konto-btn.blad .konto-av::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.nav nav{margin-left:auto}
+@media (max-width:1080px){.konto-btn{margin-left:auto}.konto-btn .konto-tx{display:none}.konto-btn.zalogowany{padding:0 4px}.menu-btn{order:3}}
+.konto .k-wrap{display:grid;grid-template-columns:1fr minmax(0,440px);gap:56px;align-items:start}
+.konto h1{font-size:clamp(1.9rem,4vw,2.6rem);letter-spacing:-.03em;margin:0 0 14px}
+.k-perks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px}
+.k-perks li{position:relative;padding-left:28px;color:var(--text)}
+.k-perks li::before{content:"";position:absolute;left:0;top:.3em;width:16px;height:16px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+#konto-app{display:grid;gap:16px}
+.k-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;box-shadow:0 8px 24px rgba(11,31,58,.06)}
+.k-card h2{font-size:1.3rem;margin:0 0 6px}.k-card h3{font-size:1.05rem;margin:0 0 10px}
+.k-card>p{margin:0 0 14px}
+.k-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:8px;padding:4px;margin:0 0 22px}
+.k-tabs button{border:0;background:transparent;font:500 .9rem Inter,sans-serif;color:var(--muted);padding:9px;border-radius:6px;cursor:pointer}
+.k-tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,31,58,.12)}
+.k-form{display:grid;gap:14px;margin:16px 0 0}
+.k-form label{display:grid;gap:6px}
+.k-pass{position:relative;display:block}
+.k-pass input{padding-right:72px}
+.k-show{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--navy);font:600 .8rem Inter,sans-serif;padding:8px;cursor:pointer}
+.k-check{display:flex!important;grid-template-columns:none;align-items:flex-start;gap:10px!important;font-size:.85rem;color:var(--muted)}
+.k-check input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex-shrink:0;accent-color:var(--accent)}
+.k-check a,.k-alt a{color:var(--navy)}
+.k-submit{width:100%;margin-top:4px}
+.btn.busy{opacity:.6;pointer-events:none}
+.k-or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:.8rem;margin:18px 0}
+.k-or::before,.k-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.k-google{width:100%;border-color:var(--line2);color:var(--text);background:#fff}
+.k-alt{margin:18px 0 0;text-align:center;color:var(--muted)}
+.k-alt .btn.link{color:var(--navy);font-size:inherit;font-weight:600}
+.k-note{text-align:center;margin:0}
+.k-msg{padding:12px 14px;border-radius:8px;font-size:.88rem;margin:14px 0 0!important}
+.k-msg.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.k-msg.blad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.k-who{display:flex;align-items:center;gap:14px;margin-bottom:18px}.k-who p{margin:0;word-break:break-all}
+.k-sync{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--bg2);border-radius:8px;font-size:.88rem;margin-bottom:12px}
+.k-sync .dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.k-sync.ok .dot{background:var(--accent)}.k-sync.trwa .dot{background:var(--gold);animation:kpul 1s infinite alternate}.k-sync.blad .dot,.k-sync.konflikt .dot{background:var(--bad)}
+.k-sync .btn.link{margin-left:auto;color:var(--navy);font-size:.85rem;font-weight:600}
+@keyframes kpul{to{opacity:.3}}
+.k-links,.k-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.k-links .btn:not(.primary),.k-actions .btn:not(.primary){border-color:var(--line2);color:var(--text);background:#fff}
+.k-conf .k-actions{margin:12px 0 10px}
+.k-conf{border:1px solid #f5d48a;background:#fffbeb;border-radius:10px;padding:18px;margin:0 0 16px}
+.k-conf p{margin:0 0 6px}
+.k-card details{border-top:1px solid var(--line);padding:12px 0;margin:0}
+.k-card details:last-child{padding-bottom:0}
+.k-card summary{cursor:pointer;font-weight:500;color:var(--navy)}
+.k-card details .k-form,.k-card details>p,.k-card details>label{margin-top:12px}
+.k-card details>.btn{margin-top:10px}
+.k-card details .btn.sm:not(.k-bad){border-color:var(--line2);color:var(--text)}
+.k-danger summary{color:var(--bad)}
+.k-bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+@media (max-width:900px){.konto .k-wrap{grid-template-columns:1fr;gap:28px}.k-perks{display:none}.k-card{padding:22px}}
+.konto .ej-kicker{color:var(--accent);font-weight:600;font-size:.85rem;letter-spacing:.02em;margin:0 0 10px;text-transform:uppercase}
+@media (max-width:900px){.konto #konto-app{order:-1}.konto .k-intro h1{font-size:1.5rem}.konto{padding-top:32px}}

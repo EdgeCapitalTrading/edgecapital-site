@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regulamin konta | Edge Capital</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=904dcc30">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="./">edge<b>capital</b></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
+    <nav id="mainnav" aria-label="Główna nawigacja">
+      <a href="jak-to-dziala/">Jak to działa</a>
+      <a href="./#quiz">Znajdź firmę</a>
+      <a href="./#propy">Prop firmy</a>
+      <a href="kalkulator/">Kalkulator</a>
+      <a href="konta/">Moje konta</a>
+      <a href="dziennik/">Dziennik</a>
+      <a href="opinie/">Opinie</a>
+      <a href="biblioteka/">Biblioteka</a>
+      <a href="./#alerty">Alerty</a>
+    </nav>
+  </div>
+</header>
+<main class="block">
+  <div class="wrap legal">
+    <h1>Regulamin konta Edge Capital</h1>
+    <p>Regulamin opisuje zasady korzystania z darmowego konta w serwisie edgecapital.pl. To regulamin świadczenia usług drogą elektroniczną w rozumieniu ustawy z 18 lipca 2002 r.</p>
+
+    <h2>1. Usługodawca</h2>
+    <p>Serwis prowadzi <span id="admNazwa">Edge Capital</span>. Kontakt: <span id="admEmail">adres podany w stopce wiadomości, którą od nas dostałeś</span>.</p>
+
+    <h2>2. Co daje konto</h2>
+    <ul>
+      <li>Zapis dziennika EdgeJournal i menedżera kont prop na koncie oraz ich synchronizację między urządzeniami.</li>
+      <li>Konto jest darmowe i dobrowolne. Porównywarka, kalkulator, dziennik i menedżer kont działają też bez niego.</li>
+      <li>Płatne funkcje, jeśli się pojawią, będą miały osobny regulamin i cennik. Nie włączymy ich bez Twojej wyraźnej zgody.</li>
+    </ul>
+
+    <h2>3. Wymagania techniczne</h2>
+    <p>Potrzebujesz aktualnej przeglądarki internetowej z włączonym JavaScriptem i pamięcią strony (localStorage) oraz adresu e-mail.</p>
+
+    <h2>4. Założenie i usunięcie konta</h2>
+    <ul>
+      <li>Umowa zostaje zawarta, gdy założysz konto i potwierdzisz adres e-mail. Konto może założyć osoba pełnoletnia.</li>
+      <li>Możesz w każdej chwili usunąć konto przyciskiem „Usuń konto” na stronie <a href="konto/">Moje konto</a>. Umowa wygasa wtedy od razu.</li>
+      <li>Możemy usunąć konto po wcześniejszym powiadomieniu e-mailem z 14-dniowym wyprzedzeniem, na przykład gdy wyłączamy usługę. Bez uprzedzenia możemy zablokować konto, które łamie punkt 5.</li>
+    </ul>
+
+    <h2>5. Zasady korzystania</h2>
+    <ul>
+      <li>Nie wolno używać konta do przesyłania treści bezprawnych, złośliwego oprogramowania ani do prób obejścia zabezpieczeń serwisu.</li>
+      <li>Za swoje hasło i dostęp do skrzynki e-mail odpowiadasz sam.</li>
+    </ul>
+
+    <h2>6. Twoje dane i kopie</h2>
+    <ul>
+      <li>Dane, które zapisujesz w dzienniku i menedżerze kont, należą do Ciebie. Pobierzesz je w każdej chwili jako plik na stronie Moje konto.</li>
+      <li>Dbamy o działanie serwisu, ale nie gwarantujemy, że będzie dostępny bez przerw ani że dane nigdy nie zginą. Co jakiś czas pobierz kopię zapasową w dzienniku.</li>
+      <li>Jak przetwarzamy dane osobowe, opisuje <a href="polityka-prywatnosci.html#konto">polityka prywatności</a>.</li>
+    </ul>
+
+    <h2>7. Charakter serwisu</h2>
+    <p>Edge Capital to serwis edukacyjny. Statystyki, analizy i opisy firm nie są rekomendacją inwestycyjną ani doradztwem. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków.</p>
+
+    <h2>8. Reklamacje</h2>
+    <p>Reklamację wyślij na adres kontaktowy z punktu 1. Opisz problem i podaj adres e-mail konta. Odpowiemy w ciągu 14 dni.</p>
+
+    <h2>9. Zmiany regulaminu</h2>
+    <p>O zmianie regulaminu powiadomimy e-mailem co najmniej 14 dni wcześniej. Jeśli nie akceptujesz zmian, możesz usunąć konto przed ich wejściem w życie. W sprawach nieuregulowanych stosuje się prawo polskie, a konsument zachowuje ochronę, jaką dają mu przepisy kraju zamieszkania.</p>
+
+    <p class="small muted">Obowiązuje od dnia uruchomienia kont. Wersja z 22 grudnia 2026.</p>
+  </div>
+</main>
+<script src="assets/config.js?v=f31623b3"></script>
+<script src="assets/snieg.js?v=3961195c"></script>
+<script>
+  (function () {
+    var a = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
+    if (a.nazwa) document.getElementById("admNazwa").textContent = a.nazwa;
+    if (a.email) {
+      var l = document.createElement("a"); l.href = "mailto:" + a.email; l.textContent = a.email;
+      var s = document.getElementById("admEmail"); s.textContent = ""; s.appendChild(l);
+    }
+  })();
+</script>
+<script src="assets/auth.js?v=e12de0d4"></script>
+<script src="assets/menu.js?v=b6c55c0b"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
