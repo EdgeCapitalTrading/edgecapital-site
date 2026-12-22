@@ -1,0 +1,196 @@
+/*
+  Treść podstron „Kalkulator” i „Jak to działa”. Nagłówek, menu i stopkę dodaje tools/generuj-strony.js.
+  Liczby w przykładzie pochodzą z assets/firms.js.
+*/
+module.exports = function (d) {
+  var usd = d.usd, esc = d.esc, SITE = "https://edgecapital.pl";
+  var okruszki = function (n) { return '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › ' + n + "</nav>\n"; };
+
+  var kalkulator = okruszki("Kalkulator") + `<h1>Kalkulator konta futures</h1>
+<p class="lead-s">Wybierz konto, a cel, drawdown i limity wczytają się same. Zobaczysz, ile kontraktów możesz wziąć, jaką masz szansę na zaliczenie i ile średnio kosztuje dojście do konta funded.</p>
+
+<section id="konto" class="kblok">
+  <h2>1. Twoje konto</h2>
+  <div class="panel kram">
+    <div class="kwybor">
+      <label>Firma <select id="kFirma"></select></label>
+      <div><span class="klabel" id="kPlanL">Plan</span><div id="kPlan" class="seg" role="group" aria-labelledby="kPlanL"></div></div>
+      <div><span class="klabel" id="kRozL">Wielkość konta</span><div id="kRozmiar" class="seg" role="group" aria-labelledby="kRozL"></div></div>
+    </div>
+    <dl id="kFakty" class="kfakty"></dl>
+    <p id="kLinki" class="klinki"></p>
+  </div>
+</section>
+
+<section id="pozycja" class="kblok">
+  <h2>2. Wielkość pozycji</h2>
+  <div class="calc">
+    <form class="panel" autocomplete="off" onsubmit="return false">
+      <label class="kpole">Instrument <select id="kInstr"></select></label>
+      <label class="kpole"><span>Stop (<span id="kStopJ">punkty</span>)</span> <input id="kStop" type="number" inputmode="decimal" min="0" step="0.25" value="40"></label>
+      <label class="kpole">Ryzyko na transakcję (USD) <input id="kRyzyko" type="number" inputmode="decimal" min="0" step="5" value="200"></label>
+    </form>
+    <div class="panel result" aria-live="polite">
+      <p class="muted small">Twoja pozycja</p>
+      <p id="kWynik" class="big">–</p>
+      <p id="kWynikOpis" class="kopis"></p>
+      <dl id="kWiersze" class="kwiersze"></dl>
+      <p id="kUwaga" class="uwaga" hidden></p>
+    </div>
+  </div>
+  <p class="muted small knota">Pozycja jest zaokrąglona w dół, bez prowizji i poślizgu. Limit kontraktów dotyczy startu konta. W funded bywa niższy i rośnie razem z zyskiem.</p>
+</section>
+
+<section id="szanse" class="kblok">
+  <h2>3. Szansa na zaliczenie</h2>
+  <div class="calc">
+    <form class="panel" autocomplete="off" onsubmit="return false">
+      <label class="kpole">Win rate (%) <input id="kWR" type="number" inputmode="decimal" min="1" max="99" value="40"></label>
+      <label class="kpole">R:R, czyli ile razy zysk jest większy od straty <input id="kRR" type="number" inputmode="decimal" min="0.1" step="0.1" value="1.8"></label>
+      <label class="kpole">Transakcji dziennie <input id="kDzien" type="number" inputmode="numeric" min="1" max="20" value="2"></label>
+    </form>
+    <div class="panel result" aria-live="polite">
+      <p id="kSzansaDla" class="muted small"></p>
+      <div class="kstat">
+        <div><p class="muted small">Szansa na zaliczenie</p><p id="kSzansa" class="big">–</p></div>
+        <div><p class="muted small">Średni koszt do konta funded</p><p id="kKoszt" class="big">–</p><p id="kProby" class="muted small"></p></div>
+        <div><p class="muted small">Czas do zaliczenia</p><p id="kCzas" class="mid">–</p><p id="kCzasOpis" class="muted small"></p></div>
+      </div>
+      <p id="kEdge" class="kopis"></p>
+    </div>
+  </div>
+</section>
+
+<section id="kRanking" class="kblok">
+  <h2>Które konto daje Ci największe szanse?</h2>
+  <p id="kRankOpis" class="lead-s"></p>
+  <div id="kSort" class="seg" role="group" aria-label="Kolejność"></div>
+  <table class="krank">
+    <thead><tr><th></th><th>Konto</th><th>Szansa</th><th>Średni koszt</th></tr></thead>
+    <tbody id="kLista"></tbody>
+  </table>
+  <button type="button" id="kWszystkie" class="cmpbtn kwiecej" hidden></button>
+  <details class="kjak">
+    <summary>Jak to liczymy?</summary>
+    <p>Dla każdego konta symulujemy do 10 000 prób z Twoim win rate, R:R i ryzykiem. Próba kończy się zaliczeniem, gdy saldo dojdzie do celu, albo porażką, gdy spadnie do drawdownu. Uwzględniamy rodzaj drawdownu, limit dzienny i konsystencję w ewaluacji. Zakładamy, że przestajesz handlować na dany dzień, zanim kolejna strata złamałaby limit dzienny.</p>
+    <p>Średni koszt to cena konta (z promocją, jeśli trwa) razy średnia liczba prób. Przy abonamencie liczymy każdy zaczęty miesiąc, czyli 21 dni handlu. Gdy znamy opłatę aktywacyjną, doliczamy ją.</p>
+    <p>To symulacja, a nie prognoza. Nie obejmuje prowizji, poślizgu, błędów w dyscyplinie ani zysku, który miałeś na otwartej pozycji i oddałeś. Na kontach z trailingiem intraday prawdziwa szansa jest przez to niższa.</p>
+  </details>
+</section>
+`;
+
+  /* ---------- Jak to działa ---------- */
+  var f = d.FIRMS.filter(function (x) { return x.nazwa === "Tradeify"; })[0], p = f.plany[0];
+  var a = p.konta.filter(function (x) { return x.r === 50000; })[0], cena = d.cenaTeraz(a);
+
+  // wykres: przykładowa ewaluacja konta 50K z trailingiem EOD
+  function wykres() {
+    var dni = [0, 600, 300, 1100, 700, 1500, 2100, 1700, 2400, a.cel + 50], prog = [], szczyt = 0;
+    dni.forEach(function (x) { szczyt = Math.max(szczyt, x); prog.push(Math.min(szczyt - a.dd, 0)); });
+    var W = 560, H = 300, L = 8, P = 8, x = function (i) { return L + i * (W - L - P) / (dni.length - 1); };
+    var min = -a.dd - 700, max = a.cel + 550, y = function (v) { return Math.round((H - (v - min) / (max - min) * H) * 10) / 10; };
+    var linia = dni.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v); }).join("");
+    var sch = "M" + x(0) + " " + y(prog[0]);
+    for (var i = 1; i < prog.length; i++) sch += "H" + x(i).toFixed(1) + "V" + y(prog[i]);
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Przykład: saldo konta 50K rośnie przez 9 dni do celu ' + usd(50000 + a.cel) + ", a próg straty podnosi się za nim z " + usd(50000 - a.dd) + " do " + usd(50000) + '">' +
+      '<line x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" class="w-start"/>' +
+      '<line x1="0" x2="' + W + '" y1="' + y(a.cel) + '" y2="' + y(a.cel) + '" class="w-cel"/>' +
+      '<path d="' + sch + "V" + H + "H" + x(0) + 'Z" class="w-pole"/><path d="' + sch + '" class="w-prog"/><path d="' + linia + '" class="w-saldo"/>' +
+      '<circle cx="' + x(dni.length - 1) + '" cy="' + y(dni[dni.length - 1]) + '" r="5" class="w-koniec"/>' +
+      '<text x="8" y="' + (y(a.cel) - 9) + '">Cel ' + usd(50000 + a.cel) + '</text><text x="8" y="' + (y(0) - 9 + 28) + '">Start ' + usd(50000) + '</text><text x="8" y="' + (y(-a.dd) + 22) + '">Próg straty ' + usd(50000 - a.dd) + "</text></svg>";
+  }
+
+  var pytania = [
+    ["Czy mogę stracić więcej niż cenę konta?", "Nie. Ryzykujesz to, co zapłacisz firmie: opłatę za konto, ewentualne resety i aktywację. Strat na koncie nie pokrywasz z własnej kieszeni."],
+    ["Czy to są prawdziwe pieniądze?", "Ewaluacja to konto symulowane. Konto funded u większości firm też jest symulowane, ale wypłaty z niego są prawdziwe."],
+    ["Ile trwa zaliczenie?", "Od jednego dnia do kilku tygodni. Zależy od celu, Twojego ryzyka i tego, czy plan ma minimalną liczbę dni albo regułę konsystencji."],
+    ["Co, jeśli złamię regułę?", "Konto przepada. Możesz kupić nowe albo, jeśli firma na to pozwala, zapłacić za reset."],
+    ["Od jakiego konta zacząć?", "Od takiego, na którym zwykła strata to 5–10% drawdownu, a cena nie boli przy dwóch lub trzech próbach. Rozmiar konta ma mniejsze znaczenie niż wielkość drawdownu."]
+  ];
+  var regula = function (n, t, l) { return '<li><b>' + n + "</b><p>" + t + "</p>" + (l ? '<a href="' + l[0] + '">' + l[1] + "</a>" : "") + "</li>"; };
+
+  var jak = okruszki("Jak to działa") + `<h1>Jak działa prop firma?</h1>
+<p class="lead-s">Prop firma daje Ci konto do handlu, a Ty dzielisz się zyskiem. Najpierw musisz pokazać, że umiesz zarabiać bez łamania reguł. Oto cała droga, krok po kroku.</p>
+
+<ol class="jkroki">
+  <li><h2>Kupujesz konto</h2><p>Płacisz jednorazowo albo co miesiąc. To jedyne pieniądze, które ryzykujesz.</p></li>
+  <li><h2>Zaliczasz ewaluację</h2><p>Dochodzisz do celu zysku i nie przekraczasz drawdownu. Zwykle to jedna faza, czasem dwie.</p></li>
+  <li><h2>Dostajesz konto funded</h2><p>Handlujesz dalej, ale zysk możesz już wypłacać. Część reguł się zmienia.</p></li>
+  <li><h2>Wypłacasz zysk</h2><p>Najczęściej 80–90% jest Twoje. Firma określa, kiedy i ile możesz wypłacić.</p></li>
+</ol>
+
+<section class="kblok jprzyklad">
+  <div>
+    <h2>Przykład: konto 50K</h2>
+    <p>${esc(f.nazwa)} ${esc(p.nazwa)} kosztuje ${d.kwota(f, cena)}. Nie handlujesz jednak za 50 000 USD. Liczą się trzy inne kwoty:</p>
+    <dl class="kwiersze">
+      <div><dt>Cel zysku</dt><dd>${usd(a.cel)}<small>tyle musisz zarobić</small></dd></div>
+      <div><dt>Max drawdown</dt><dd>${usd(a.dd)}<small>tyle możesz stracić</small></dd></div>
+      <div><dt>Limit dzienny</dt><dd>${usd(a.dzien)}<small>najwięcej jednego dnia</small></dd></div>
+    </dl>
+    <p>Twoim prawdziwym kapitałem jest drawdown, czyli ${usd(a.dd)}. Pod niego dobieraj wielkość pozycji.</p>
+  </div>
+  <figure class="jwykres">
+    ${wykres()}
+    <figcaption><span class="lg saldo">Saldo na koniec dnia</span><span class="lg cel">Cel</span><span class="lg prog">Próg straty</span><p>Przykład z drawdownem trailing EOD. Próg straty idzie w górę za saldem i zatrzymuje się na kwocie startowej. Dojście do progu zamyka konto.</p></figcaption>
+  </figure>
+</section>
+
+<section class="kblok">
+  <h2>Na czym najczęściej przepadają konta</h2>
+  <ul class="jreguly">
+    ${regula("Trailing drawdown", "Próg straty rośnie razem z zyskiem. Możesz być na plusie i stracić konto, bo oddałeś część zysku.", ["../biblioteka/drawdown-statyczny-trailing.html", "Statyczny czy trailing"])}
+    ${regula("Limit dzienny", "Jedna zła sesja kończy konto albo zatrzymuje handel do jutra, zależnie od firmy.", ["../biblioteka/dzienny-limit-straty.html", "Jak liczyć limit dzienny"])}
+    ${regula("Konsystencja", "Jeden dzień nie może dać zbyt dużej części zysku, np. ponad 40%. Najczęściej blokuje to wypłatę.", ["../biblioteka/regula-konsystencji.html", "Reguła konsystencji"])}
+    ${regula("Za duża pozycja", "Konto 50K kusi rozmiarem, a kilka strat z rzędu zdarza się każdemu.", ["../kalkulator/", "Policz swoją pozycję"])}
+  </ul>
+</section>
+
+<section class="kblok">
+  <h2>Ile to naprawdę kosztuje</h2>
+  <p class="jtekst">Większość osób nie zalicza za pierwszym razem. Jeśli konto kosztuje 100 USD, a Twoja szansa to 1 na 4, dojście do funded kosztuje średnio 400 USD. Do tego może dojść opłata aktywacyjna. Dlatego najtańsze konto nie zawsze wychodzi najtaniej.</p>
+  <p><a class="btn primary" href="../kalkulator/#szanse">Policz swoją szansę i koszt</a></p>
+</section>
+
+<section class="kblok">
+  <h2>Na czym zarabia prop firma</h2>
+  <p class="jtekst">Głównie na opłatach za ewaluacje i resety. Część firm kopiuje też na rynek zlecenia najlepszych traderów. Warto o tym pamiętać: firma zarabia, gdy kupujesz kolejne konta, a Ty dopiero wtedy, gdy wypłacasz. Przed zakupem czytaj więc przede wszystkim zasady wypłat.</p>
+</section>
+
+<section class="kblok">
+  <h2>Futures czy CFD?</h2>
+  <table class="ltable jtab">
+    <thead><tr><th></th><th>Futures</th><th>CFD</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Rynek</th><td>Giełda CME, wspólne ceny</td><td>Ceny brokera współpracującego z firmą</td></tr>
+      <tr><th scope="row">Instrumenty</th><td>Indeksy, złoto, ropa, waluty</td><td>Forex, indeksy, metale, krypto, akcje</td></tr>
+      <tr><th scope="row">Ewaluacja</th><td>Zwykle jedna faza</td><td>Jedna lub dwie fazy</td></tr>
+      <tr><th scope="row">Drawdown</th><td>Najczęściej trailing</td><td>Najczęściej statyczny</td></tr>
+    </tbody>
+  </table>
+  <p><a class="oplink" href="../biblioteka/futures-czy-cfd.html">Pełne porównanie futures i CFD →</a></p>
+</section>
+
+<section class="kblok">
+  <h2>Częste pytania</h2>
+  ${pytania.map(function (x) { return '<details class="opfaq"><summary>' + x[0] + "</summary><p>" + x[1] + "</p></details>"; }).join("\n  ")}
+</section>
+
+<aside class="libcta"><div><b>Nie wiesz, którą firmę wybrać?</b><p>Odpowiedz na 4 pytania i zobacz 3 konta dopasowane do Ciebie.</p></div><a class="btn primary" href="../#quiz">Znajdź firmę</a></aside>
+<p class="small muted op-src">Treść edukacyjna, a nie rekomendacja inwestycyjna. Reguły firm się zmieniają, więc przed zakupem sprawdź je na stronie wybranej firmy.</p>
+`;
+
+  return [
+    { katalog: "kalkulator", tytul: "Kalkulator konta prop futures: wielkość pozycji i szansa na zaliczenie · Edge Capital",
+      opis: "Wybierz konto prop futures i policz pozycję na NQ, ES, YM, RTY, złocie, ropie i walutach. Zobacz szansę na zaliczenie challenge'u, średni koszt i najlepsze konta dla Twojej strategii.",
+      skrypty: ["firms.js", "kalkulator.js"], html: kalkulator },
+    { katalog: "jak-to-dziala", tytul: "Jak działa prop firma i challenge? Krok po kroku · Edge Capital",
+      opis: "Czym jest prop firma, jak wygląda ewaluacja, konto funded i wypłata. Przykład na koncie 50K, najczęstsze błędy, prawdziwy koszt i różnica między futures a CFD.",
+      ld: { "@context": "https://schema.org", "@graph": [
+        { "@type": "FAQPage", "mainEntity": pytania.map(function (x) { return { "@type": "Question", "name": x[0], "acceptedAnswer": { "@type": "Answer", "text": x[1] } }; }) },
+        { "@type": "BreadcrumbList", "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Edge Capital", "item": SITE + "/" },
+          { "@type": "ListItem", "position": 2, "name": "Jak działa prop firma", "item": SITE + "/jak-to-dziala/" }] }] },
+      html: jak }
+  ];
+};

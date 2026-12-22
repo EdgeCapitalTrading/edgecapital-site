@@ -467,3 +467,120 @@ button.btn.link{background:transparent;border:0}
 .card .tplink{margin-top:6px}
 .op-tp{text-align:center;padding:6px 0 0}
 .op-tpnote{margin:12px 0 0}.op-tpnote a{color:var(--navy);font-weight:600}
+
+/* Karty firm na telefonie: zwinięte do ceny, celu, drawdownu i promocji */
+.skrot,.wiecej{display:none}
+@media (max-width:760px){
+  #firms .card{padding:18px;position:relative}
+  #firms .card:not(.open)>*{display:none}
+  #firms .card:not(.open)>.ctop{display:flex}
+  #firms .card:not(.open)>.skrot,#firms .card>.wiecej{display:block}
+  .skrot>p{margin:0}
+  .skrot dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:10px 0 0}
+  .skrot dt{font-size:.75rem;color:var(--dim)}
+  .skrot dd{margin:2px 0 0;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.35}
+  .skrot dd small,.skrot dd s{display:block;font-weight:400;font-size:.75rem;color:var(--dim)}
+  .skrot>.skrot-promo{margin-top:12px;padding:7px 10px;border-radius:8px;background:#effaf4;color:#0b6b3f;font-size:.82rem;font-weight:600}
+  .wiecej{width:100%;min-height:42px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--navy);font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
+  .wiecej:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+  #firms .card:not(.open)>.wiecej::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+}
+
+/* Kalkulator konta futures */
+.op .kblok h2{font-size:1.3rem;margin:0 0 14px}
+.kblok{margin-top:44px;scroll-margin-top:84px}
+.kram{border:1px solid var(--line);border-radius:var(--radius)}
+.kwybor{display:grid;grid-template-columns:240px 1fr auto;gap:20px 28px;align-items:start}
+.klabel{display:block;margin-bottom:6px;font-size:.8rem;color:var(--muted)}
+.kwybor .seg button{min-height:44px;padding:0 14px;font-size:.88rem}
+.kfakty{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:22px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.kfakty dt{font-size:.78rem;color:var(--dim)}
+.kfakty dd{margin:2px 0 0;font-size:1.1rem;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.kfakty small,.kwiersze small{display:block;font-size:.76rem;font-weight:400;color:var(--dim)}
+.klinki{display:flex;flex-wrap:wrap;gap:6px 24px;margin:18px 0 0;font-size:.85rem}
+.klinki a,.jreguly a{color:var(--navy);font-weight:600}
+.kpole{margin-bottom:16px}.kpole:last-child{margin-bottom:0}
+.kopis{margin:0;color:var(--muted);font-size:.95rem}
+.kwiersze{margin:18px 0 0;border-top:1px solid var(--line)}
+.kwiersze div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kwiersze dt{font-size:.88rem;color:var(--muted)}
+.kwiersze dd{margin:0;text-align:right;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.result .uwaga{margin-top:16px}
+.knota{margin:12px 0 0;max-width:760px}
+.kstat{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:18px 28px;margin:14px 0 18px}
+.kstat p{margin:0}.kstat .big{margin:4px 0 2px}.kstat .mid{margin:12px 0 4px;color:var(--navy)}
+#kSort{margin:16px 0 4px}
+#kSort button{min-height:40px;padding:0 14px}
+.krank{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.krank thead th{padding:10px 12px;text-align:left;font-size:.78rem;font-weight:400;color:var(--dim);border-bottom:1px solid var(--line2)}
+.krank tbody th,.krank td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.krank .nr{width:32px;color:var(--dim);font-size:.85rem}
+.krank tbody button{padding:4px 0;border:0;background:transparent;color:var(--navy);font:600 .95rem Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.krank tbody button:hover{text-decoration:underline}
+.krank tbody button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.krank small{display:block;font-size:.78rem;font-weight:400;color:var(--dim)}
+.krank .moje{background:var(--bg2)}
+.twoje{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--navy);color:#fff;font-size:.7rem;font-weight:500}
+.krank .sz{width:220px}.krank .sz b{color:var(--navy)}
+.pasek{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--line);overflow:hidden}
+.pasek i{display:block;height:100%;border-radius:3px;background:var(--navy)}
+.krank .ko{width:190px;font-weight:600;color:var(--navy)}
+.kwiecej{max-width:280px;margin:16px 0 0}
+.kwiecej[hidden]{display:none}
+.kjak{margin:20px 0 0;max-width:760px}
+.kjak p{color:var(--muted);font-size:.92rem}
+@media (max-width:860px){
+  .kwybor{grid-template-columns:1fr}
+  .kfakty{grid-template-columns:1fr 1fr}
+  .krank .sz{width:auto}.krank .ko{width:auto}
+}
+@media (max-width:620px){
+  .kram{padding:18px}
+  .kstat{grid-template-columns:1fr}
+  .krank thead{display:none}
+  .krank tr{display:grid;grid-template-columns:24px 1fr 1fr;gap:4px 10px;padding:14px 8px;border-bottom:1px solid var(--line)}
+  .krank tbody th,.krank td{padding:0;border:0}
+  .krank .nr{width:auto;padding-top:5px}
+  .krank tbody th{grid-column:2/-1}
+  .krank .sz{grid-column:2}.krank .ko{text-align:right;font-size:.9rem}
+  .kwiecej{max-width:none}
+}
+
+/* Jak to działa */
+.jkroki{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:36px 0 0;padding:0;list-style:none;counter-reset:krok}
+.jkroki li{counter-increment:krok;padding-top:16px;border-top:2px solid var(--navy)}
+.jkroki li::before{content:counter(krok);font-size:.85rem;font-weight:700;color:var(--accent)}
+.jkroki h2{margin:4px 0 6px;font-size:1.08rem}
+.jkroki p,.jreguly p{margin:0;font-size:.92rem;color:var(--muted)}
+.jprzyklad{display:grid;grid-template-columns:5fr 6fr;gap:40px;align-items:center}
+.jwykres{margin:0;padding:20px;border:1px solid var(--line);border-radius:var(--radius)}
+.jwykres svg{display:block;width:100%;height:auto}
+.jwykres text{font:500 14px Inter,system-ui,sans-serif;fill:var(--muted)}
+.w-start{stroke:var(--line2)}
+.w-cel{stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5}
+.w-pole{fill:var(--bad);opacity:.07}
+.w-prog{fill:none;stroke:var(--bad);stroke-width:2}
+.w-saldo{fill:none;stroke:var(--navy);stroke-width:2.5;stroke-linejoin:round}
+.w-koniec{fill:var(--navy);stroke:#fff;stroke-width:2}
+.jwykres figcaption{margin-top:14px;font-size:.82rem;color:var(--muted)}
+.jwykres figcaption p{margin:8px 0 0}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.lg::before{content:"";width:16px;border-top:3px solid var(--navy)}
+.lg.cel::before{border-top:2px dashed var(--accent)}.lg.prog::before{border-top-color:var(--bad)}
+.jreguly{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;padding:0;list-style:none}
+.jreguly li{padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius)}
+.jreguly b{color:var(--navy)}
+.jreguly a{display:inline-block;margin-top:8px;font-size:.85rem}
+.jreguly p{margin-top:4px}
+.jtekst{max-width:760px;margin:0 0 16px;color:var(--muted)}
+.jtab{max-width:760px}
+@media (max-width:860px){
+  .jkroki{grid-template-columns:1fr 1fr}
+  .jprzyklad{grid-template-columns:1fr;gap:24px}
+}
+@media (max-width:620px){
+  .jkroki,.jreguly{grid-template-columns:1fr}
+  .jwykres{padding:14px}
+  .jwykres text{font-size:20px}
+}
+.filters .chip{flex-direction:row;align-items:center}

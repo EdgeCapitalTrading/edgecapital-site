@@ -10,7 +10,9 @@
          konsFunded (true = jest reguła konsystencji w funded), minDni, szybka (true = wypłata w 1–2 dni),
          wyplata (opcjonalnie, nadpisuje firmę), split (podział zysku, opcjonalnie), uwaga, konta[]
   konto (futures): r (rozmiar USD), cena (USD, cena katalogowa; null = brak danych),
-         cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy)
+         cel, dd, dzien (kwoty USD albo tekst; null = brak / nie dotyczy),
+         kontr (limit kontraktów mini na starcie konta, 1 mini = 10 mikro; bez pola konta nie ma w kalkulatorze)
+         plan: tylkoMikro: true (firma pozwala tylko na mikro), aktywacja (opłata po zaliczeniu w USD albo "osobno", gdy kwoty nie znamy)
   cechy: firma i plan mogą mieć cechy, np. ["Do 20 kont naraz"] (pokazywane obok cech liczonych automatycznie),
          plan może mieć skalowanie: true, abonament: true (cena to miesięczna subskrypcja)
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
@@ -39,21 +41,21 @@ window.EC_FIRMS = [
     zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://apextraderfunding.com",
     promoKod: "SAVENOW", promoInfo: "Do −90% na ewaluacje", promoWar: "Tylko nowe konta. Nie obejmuje resetów ani aktywacji konta PA.", promoDo: "2026-12-26T11:00:00Z",
     plany: [
-      { nazwa: "EOD", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "EOD", aktywacja: "osobno", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny katalogowe. Apex niemal zawsze ma duże rabaty, a aktywacja konta PA jest płatna osobno.",
         konta: [
-          { r: 25000, cena: 490, cel: 1500, dd: 1000, dzien: 500 },
-          { r: 50000, cena: 590, cel: 3000, dd: 2000, dzien: 1000 },
-          { r: 100000, cena: 1190, cel: 6000, dd: 3000, dzien: 1500 },
-          { r: 150000, cena: 2190, cel: 9000, dd: 4000, dzien: 2000 }
+          { r: 25000, kontr: 4, cena: 490, cel: 1500, dd: 1000, dzien: 500 },
+          { r: 50000, kontr: 6, cena: 590, cel: 3000, dd: 2000, dzien: 1000 },
+          { r: 100000, kontr: 8, cena: 1190, cel: 6000, dd: 3000, dzien: 1500 },
+          { r: 150000, kontr: 12, cena: 2190, cel: 9000, dd: 4000, dzien: 2000 }
         ] },
-      { nazwa: "Intraday", dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Intraday", aktywacja: "osobno", dd: "trailing", ddOpis: "Trailing intraday", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny katalogowe. Drawdown liczony w czasie rzeczywistym, także od niezrealizowanego zysku.",
         konta: [
-          { r: 25000, cena: 167, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 249, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 790, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 1190, cel: 9000, dd: 4000, dzien: null }
+          { r: 25000, kontr: 4, cena: 167, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 6, cena: 249, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 8, cena: 790, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 12, cena: 1190, cel: 9000, dd: 4000, dzien: null }
         ] }
     ]
   },
@@ -70,17 +72,17 @@ window.EC_FIRMS = [
         wyplata: "Gdy najlepszy dzień to max 40% zysku, wypłacasz 50% zysku, limit 2 500–4 000 USD",
         uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Reset kosztuje 109 / 159 / 219 USD. W funded limit dzienny jest miękki (1 000–3 000 USD).",
         konta: [
-          { r: 50000, cena: 119, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 169, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 229, cel: 9000, dd: 4500, dzien: null }
+          { r: 50000, kontr: 5, cena: 119, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 10, cena: 169, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 15, cena: 229, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false, split: "90%",
         wyplata: "Gdy najlepszy dzień to max 50% zysku, wypłacasz 100% zysku, limit 5 000–8 000 USD",
         uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Reset kosztuje 129 / 189 / 259 USD. Limit dzienny twardy.",
         konta: [
-          { r: 50000, cena: 139, cel: 3000, dd: 3000, dzien: 1000 },
-          { r: 100000, cena: 199, cel: 6000, dd: 4500, dzien: 1500 },
-          { r: 150000, cena: 269, cel: 9000, dd: 6000, dzien: 2000 }
+          { r: 50000, kontr: 5, cena: 139, cel: 3000, dd: 3000, dzien: 1000 },
+          { r: 100000, kontr: 10, cena: 199, cel: 6000, dd: 4500, dzien: 1500 },
+          { r: 150000, kontr: 15, cena: 269, cel: 9000, dd: 6000, dzien: 2000 }
         ] }
     ]
   },
@@ -96,33 +98,33 @@ window.EC_FIRMS = [
       { nazwa: "Growth Gauntlet", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Na platformie Tradovate ceny są wyższe: 89 / 136 / 243 / 384 USD. Limit dzienny jest miękki, czyli wstrzymuje handel tylko na ten dzień. Konto zamyka się po 5. wypłacie.",
         konta: [
-          { r: 25000, cena: 69, promo: 48, cel: 1500, dd: 1000, dzien: 600 },
-          { r: 50000, cena: 105, promo: 74, cel: 3000, dd: 2000, dzien: 1250 },
-          { r: 100000, cena: 189, promo: 132, cel: 6000, dd: 3500, dzien: 2500 },
-          { r: 150000, cena: 299, promo: 209, cel: 9000, dd: 5000, dzien: 3750 }
+          { r: 25000, kontr: 1, cena: 69, promo: 48, cel: 1500, dd: 1000, dzien: 600 },
+          { r: 50000, kontr: 4, cena: 105, promo: 74, cel: 3000, dd: 2000, dzien: 1250 },
+          { r: 100000, kontr: 8, cena: 189, promo: 132, cel: 6000, dd: 3500, dzien: 2500 },
+          { r: 150000, kontr: 12, cena: 299, promo: 209, cel: 9000, dd: 5000, dzien: 3750 }
         ] },
       { nazwa: "Select", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
         konta: [
-          { r: 25000, cena: 109, promo: 76, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 165, promo: 116, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 265, promo: 186, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 369, promo: 258, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, kontr: 1, cena: 109, promo: 76, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 165, promo: 116, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 8, cena: 265, promo: 186, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 12, cena: 369, promo: 258, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Lightning", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%, 25%, potem 30%", konsFunded: true, minDni: "–", szybka: false,
         uwaga: "Konto od razu funded, bez ewaluacji. Nie da się go zresetować.",
         konta: [
-          { r: 25000, cena: 345, promo: 242, cel: "bez ewaluacji", dd: 1000, dzien: null },
-          { r: 50000, cena: 492, promo: 344, cel: "bez ewaluacji", dd: 2000, dzien: 1250 },
-          { r: 100000, cena: 660, promo: 462, cel: "bez ewaluacji", dd: 3500, dzien: 2250 },
-          { r: 150000, cena: 796, promo: 557, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
+          { r: 25000, kontr: 1, cena: 345, promo: 242, cel: "bez ewaluacji", dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 492, promo: 344, cel: "bez ewaluacji", dd: 2000, dzien: 1250 },
+          { r: 100000, kontr: 8, cena: 660, promo: 462, cel: "bez ewaluacji", dd: 3500, dzien: 2250 },
+          { r: 150000, kontr: 12, cena: 796, promo: 557, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
         ] },
-      { nazwa: "Miami", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
+      { nazwa: "Miami", tylkoMikro: true, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
         wyplata: "Codziennie, od 200 / 400 / 600 USD",
         uwaga: "Cena dla podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
         konta: [
-          { r: 10000, cena: 191, promo: 134, cel: 600, dd: 500, dzien: null },
-          { r: 25000, cena: 368, promo: 258, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 591, promo: 414, cel: 3500, dd: 1500, dzien: null }
+          { r: 10000, kontr: 1, cena: 191, promo: 134, cel: 600, dd: 500, dzien: null },
+          { r: 25000, kontr: 2, cena: 368, promo: 258, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 3, cena: 591, promo: 414, cel: 3500, dd: 1500, dzien: null }
         ] }
     ]
   },
@@ -138,31 +140,31 @@ window.EC_FIRMS = [
         wyplata: "Codziennie, po przekroczeniu bufora",
         uwaga: "Drawdown przestaje się przesuwać, gdy dojdzie do salda startowego +100 USD.",
         konta: [
-          { r: 25000, cena: 125.99, cel: 1500, dd: 1000, dzien: 500 },
-          { r: 50000, cena: 299.99, cel: 3000, dd: 2000, dzien: 1000 },
-          { r: 100000, cena: 483.99, cel: 5000, dd: 2500, dzien: 1250 }
+          { r: 25000, kontr: 2, cena: 125.99, cel: 1500, dd: 1000, dzien: 500 },
+          { r: 50000, kontr: 4, cena: 299.99, cel: 3000, dd: 2000, dzien: 1000 },
+          { r: 100000, kontr: 6, cena: 483.99, cel: 5000, dd: 2500, dzien: 1250 }
         ] },
       { nazwa: "Rapid Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "1", szybka: false,
         wyplata: "Co 3 dni",
         konta: [
-          { r: 25000, cena: 125.99, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 299.99, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 483.99, cel: 5000, dd: 2500, dzien: null }
+          { r: 25000, kontr: 2, cena: 125.99, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 299.99, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 6, cena: 483.99, cel: 5000, dd: 2500, dzien: null }
         ] },
       { nazwa: "Flex", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak", konsFunded: false, minDni: "1", szybka: false,
         wyplata: "Po 5 dniach z zyskiem 200–250 USD+",
         konta: [
-          { r: 50000, cena: 141.99, cel: 2500, dd: 1500, dzien: null },
-          { r: 100000, cena: 273.99, cel: 5000, dd: 2500, dzien: null },
-          { r: 150000, cena: 490.99, cel: 8000, dd: 4000, dzien: null }
+          { r: 50000, kontr: 3, cena: 141.99, cel: 2500, dd: 1500, dzien: null },
+          { r: 100000, kontr: 5, cena: 273.99, cel: 5000, dd: 2500, dzien: null },
+          { r: 150000, kontr: 8, cena: 490.99, cel: 8000, dd: 4000, dzien: null }
         ] },
       { nazwa: "Direct", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%", konsFunded: true, minDni: "–", szybka: false, split: "90%",
         wyplata: "Limit 1 200–2 500 USD, max 5 wypłat",
         uwaga: "Konto od razu funded, bez ewaluacji. Limit dzienny jest miękki, czyli wstrzymuje handel do końca sesji.",
         konta: [
-          { r: 50000, cena: 249.99, cel: "bez ewaluacji", dd: 2000, dzien: 1000 },
-          { r: 100000, cena: 516.99, cel: "bez ewaluacji", dd: 3500, dzien: 2000 },
-          { r: 150000, cena: 666.99, cel: "bez ewaluacji", dd: 5000, dzien: 3000 }
+          { r: 50000, kontr: 3, cena: 249.99, cel: "bez ewaluacji", dd: 2000, dzien: 1000 },
+          { r: 100000, kontr: 6, cena: 516.99, cel: "bez ewaluacji", dd: 3500, dzien: 2000 },
+          { r: 150000, kontr: 8, cena: 666.99, cel: "bez ewaluacji", dd: 5000, dzien: 3000 }
         ] }
     ]
   },
@@ -175,19 +177,19 @@ window.EC_FIRMS = [
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://lucidtrading.com",
     promoKod: "VAULT", promoInfo: "Aktualny kod rabatowy firmy", promoWar: "Wysokość rabatu zobaczysz dopiero przy zakupie.",
     plany: [
-      { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
+      { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
         konta: [
-          { r: 25000, cena: null, cel: 1250, dd: 1000, dzien: "opcjonalny" },
-          { r: 50000, cena: null, cel: 3000, dd: 2000, dzien: "opcjonalny" },
-          { r: 100000, cena: null, cel: 6000, dd: 3000, dzien: "opcjonalny" },
-          { r: 150000, cena: null, cel: 9000, dd: 4500, dzien: "opcjonalny" }
+          { r: 25000, kontr: 2, cena: null, cel: 1250, dd: 1000, dzien: "opcjonalny" },
+          { r: 50000, kontr: 4, cena: null, cel: 3000, dd: 2000, dzien: "opcjonalny" },
+          { r: 100000, kontr: 6, cena: null, cel: 6000, dd: 3000, dzien: "opcjonalny" },
+          { r: 150000, kontr: 10, cena: null, cel: 9000, dd: 4500, dzien: "opcjonalny" }
         ] },
-      { nazwa: "LucidPro", dd: "trailing", ddOpis: "Trailing", kons: "Brak / 40%", konsFunded: true, minDni: "0–1", szybka: true,
+      { nazwa: "LucidPro", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0–1", szybka: true,
         konta: [
-          { r: 25000, cena: null, cel: 1250, dd: 1000, dzien: null },
-          { r: 50000, cena: null, cel: 3000, dd: 2000, dzien: 1200 },
-          { r: 100000, cena: null, cel: 6000, dd: 3000, dzien: 1800 },
-          { r: 150000, cena: null, cel: 9000, dd: 4500, dzien: 2700 }
+          { r: 25000, kontr: 2, cena: null, cel: 1250, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: null, cel: 3000, dd: 2000, dzien: 1200 },
+          { r: 100000, kontr: 6, cena: null, cel: 6000, dd: 3000, dzien: 1800 },
+          { r: 150000, kontr: 10, cena: null, cel: 9000, dd: 4500, dzien: 2700 }
         ] }
     ]
   },
@@ -200,31 +202,31 @@ window.EC_FIRMS = [
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://bulenox.com",
     promoKod: "BULENOX", promoInfo: "Stały kod rabatowy firmy", promoWar: "Działa na wszystkie plany. Wysokość rabatu zobaczysz dopiero przy zakupie.",
     plany: [
-      { nazwa: "Qualification", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Qualification", aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
         konta: [
-          { r: 25000, cena: 145, cel: 1500, dd: 1500, dzien: null },
-          { r: 50000, cena: 175, cel: 3000, dd: 2500, dzien: null },
-          { r: 100000, cena: 215, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 325, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, kontr: 3, cena: 145, cel: 1500, dd: 1500, dzien: null },
+          { r: 50000, kontr: 7, cena: 175, cel: 3000, dd: 2500, dzien: null },
+          { r: 100000, kontr: 12, cena: 215, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 15, cena: 325, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Fast Track", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak danych", konsFunded: false, minDni: "–", szybka: true,
         wyplata: "Bez minimum dni, wniosek rozpatrywany tego samego dnia",
         uwaga: "Konto od razu funded, bez opłaty aktywacyjnej. Pierwsza wypłata po zysku 1 500 / 3 000 / 6 000 / 9 000 USD. W wersji EOD kont 50K–150K jest limit dzienny 1 200–3 300 USD.",
         konta: [
-          { r: 25000, cena: 338, cel: "bez ewaluacji", dd: 1000, dzien: null },
-          { r: 50000, cena: 488, cel: "bez ewaluacji", dd: 2000, dzien: null },
-          { r: 100000, cena: 648, cel: "bez ewaluacji", dd: 4000, dzien: null },
-          { r: 150000, cena: 788, cel: "bez ewaluacji", dd: 5500, dzien: null }
+          { r: 25000, kontr: 3, cena: 338, cel: "bez ewaluacji", dd: 1000, dzien: null },
+          { r: 50000, kontr: 7, cena: 488, cel: "bez ewaluacji", dd: 2000, dzien: null },
+          { r: 100000, kontr: 12, cena: 648, cel: "bez ewaluacji", dd: 4000, dzien: null },
+          { r: 150000, kontr: 15, cena: 788, cel: "bez ewaluacji", dd: 5500, dzien: null }
         ] },
       { nazwa: "Momentum", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false,
         wyplata: "Po 5 dniach z zyskiem",
         uwaga: "Jedna płatność, konto Master bez opłaty aktywacyjnej. W wersji EOD jest limit dzienny 600–3 300 USD.",
         konta: [
-          { r: 25000, cena: 94, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 143, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 248, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 358, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, kontr: 3, cena: 94, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 7, cena: 143, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 12, cena: 248, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 15, cena: 358, cel: 9000, dd: 4500, dzien: null }
         ] }
     ]
   },
@@ -240,25 +242,25 @@ window.EC_FIRMS = [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
         uwaga: "Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 83–169 USD.",
         konta: [
-          { r: 25000, cena: 277, promo: 69, cel: 1500, dd: 500, dzien: null },
-          { r: 50000, cena: 723, promo: 145, cel: 2500, dd: 650, dzien: null },
-          { r: 100000, cena: 900, promo: 180, cel: 3500, dd: 800, dzien: null },
-          { r: 150000, cena: 1125, promo: 225, cel: 4500, dd: 1000, dzien: null }
+          { r: 25000, kontr: 2, cena: 277, promo: 69, cel: 1500, dd: 500, dzien: null },
+          { r: 50000, kontr: 5, cena: 723, promo: 145, cel: 2500, dd: 650, dzien: null },
+          { r: 100000, kontr: 7, cena: 900, promo: 180, cel: 3500, dd: 800, dzien: null },
+          { r: 150000, kontr: 9, cena: 1125, promo: 225, cel: 4500, dd: 1000, dzien: null }
         ] },
       { nazwa: "Fundamental", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "3", szybka: false,
         uwaga: "Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 149–169 USD.",
         konta: [
-          { r: 50000, cena: 580, promo: 116, cel: 4000, dd: 2500, dzien: null },
-          { r: 100000, cena: 723, promo: 145, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 863, promo: 173, cel: 9000, dd: 4500, dzien: null }
+          { r: 50000, kontr: 10, cena: 580, promo: 116, cel: 4000, dd: 2500, dzien: null },
+          { r: 100000, kontr: 14, cena: 723, promo: 145, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 17, cena: 863, promo: 173, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Premium", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "1", szybka: false, split: "75–100%",
         wyplata: "Co 5 dni, limit 2 000–2 750 USD na cykl",
         uwaga: "Pozycje można trzymać przez noc i weekend. Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 149–169 USD.",
         konta: [
-          { r: 50000, cena: 723, promo: 145, cel: 4000, dd: 2500, dzien: null },
-          { r: 100000, cena: 900, promo: 180, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 1123, promo: 225, cel: 9000, dd: 4500, dzien: null }
+          { r: 50000, kontr: 10, cena: 723, promo: 145, cel: 4000, dd: 2500, dzien: null },
+          { r: 100000, kontr: 14, cena: 900, promo: 180, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 17, cena: 1123, promo: 225, cel: 9000, dd: 4500, dzien: null }
         ] }
     ]
   },
@@ -273,8 +275,8 @@ window.EC_FIRMS = [
       { nazwa: "DayTrade", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
         uwaga: "Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
         konta: [
-          { r: 25000, cena: 57, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 97, cel: 3000, dd: 2000, dzien: null }
+          { r: 25000, kontr: 2, cena: 57, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 97, cel: 3000, dd: 2000, dzien: null }
         ] }
     ]
   },
@@ -291,10 +293,10 @@ window.EC_FIRMS = [
         wyplata: "Kolejne po 5 dniach z zyskiem, limit 1 000–3 495 USD, max 4 wypłaty",
         uwaga: "W funded dzienna pauza po stracie 500 / 1 000 / 2 000 / 3 000 USD. Przed wypłatą na koncie musi zostać bufor równy drawdownowi.",
         konta: [
-          { r: 25000, cena: 120, promo: 90, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 170, promo: 128, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 280, promo: 210, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 450, promo: 338, cel: 9000, dd: 4000, dzien: null }
+          { r: 25000, kontr: 2, cena: 120, promo: 90, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 170, promo: 128, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 8, cena: 280, promo: 210, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 12, cena: 450, promo: 338, cel: 9000, dd: 4000, dzien: null }
         ] }
     ]
   },

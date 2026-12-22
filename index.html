@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edge Capital – porównywarka prop firm i kalkulatory dla traderów indeksów</title>
-<meta name="description" content="Porównaj prop firmy futures i CFD w jednym miejscu: drawdown, konsystencja, skalowanie, szybkość i metody wypłat, kody rabatowe. Kalkulator wielkości pozycji ES, NQ, FDAX i matematyka challenge'u.">
-<meta property="og:title" content="Edge Capital – prop firmy i kalkulatory dla traderów indeksów">
+<title>Edge Capital – porównywarka prop firm futures i CFD po polsku</title>
+<meta name="description" content="Porównaj prop firmy futures i CFD w jednym miejscu: drawdown, konsystencja, skalowanie, szybkość i metody wypłat, kody rabatowe. Kalkulator pozycji i szans na zaliczenie challenge'u.">
+<meta property="og:title" content="Edge Capital – porównywarka prop firm futures i CFD">
 <meta property="og:description" content="Porównaj prop firmy futures i CFD i zobacz, które pasują do Twojego stylu handlu.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://edgecapital.pl/">
@@ -22,13 +22,14 @@
     <a class="logo" href="#">edge<b>capital</b></a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
     <nav id="mainnav" aria-label="Główna nawigacja">
+      <a href="jak-to-dziala/">Jak to działa</a>
       <a href="#quiz">Znajdź firmę</a>
       <a href="#propy">Prop firmy</a>
+      <a href="kalkulator/">Kalkulator</a>
       <a href="konta/">Moje konta</a>
       <a href="dziennik/">Dziennik</a>
       <a href="opinie/">Opinie</a>
       <a href="biblioteka/">Biblioteka</a>
-      <a href="#kalkulator">Kalkulator</a>
       <a href="#alerty">Alerty</a>
     </nav>
   </div>
@@ -130,134 +131,6 @@
         <label class="consent"><input type="checkbox" id="nlZgoda" required> <span>Zgadzam się na otrzymywanie od Edge Capital wiadomości e-mail o promocjach prop firm i zmianach ich reguł. Zgodę mogę wycofać w każdej chwili. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</span></label>
         <p id="nlMsg" class="small muted" aria-live="polite"></p>
       </form>
-    </div>
-  </div>
-</section>
-
-<section id="kalkulator" class="block alt">
-  <div class="wrap">
-    <div class="head">
-      <h2>Kalkulator wielkości pozycji</h2>
-      <p>Podaj kapitał (albo drawdown konta prop), ryzyko i stop w punktach. Kalkulator pokaże, ile kontraktów mini, micro albo lotów CFD możesz wziąć.</p>
-    </div>
-    <div class="calc">
-      <form id="posForm" class="panel" autocomplete="off">
-        <div class="row">
-          <label>Indeks
-            <select id="pIndex">
-              <option value="NQ">Nasdaq 100</option>
-              <option value="ES">S&amp;P 500</option>
-              <option value="DAX">DAX 40</option>
-            </select>
-          </label>
-          <label>Waluta konta
-            <select id="pCur">
-              <option>USD</option><option>EUR</option><option>PLN</option>
-            </select>
-          </label>
-        </div>
-        <div class="row">
-          <label>Kapitał / drawdown konta
-            <input id="pCap" type="number" min="0" step="100" value="50000">
-          </label>
-          <label>Ryzyko
-            <div class="split">
-              <input id="pRisk" type="number" min="0" step="0.1" value="1">
-              <select id="pRiskMode" aria-label="Rodzaj ryzyka">
-                <option value="pct">% kapitału</option>
-                <option value="abs">kwota</option>
-              </select>
-            </div>
-          </label>
-        </div>
-        <div class="row">
-          <label>Stop (punkty)
-            <input id="pStop" type="number" min="0" step="0.25" value="40">
-          </label>
-          <label>Cel (punkty, opcjonalnie)
-            <input id="pTarget" type="number" min="0" step="0.25" value="80">
-          </label>
-        </div>
-        <details>
-          <summary>Kursy walut i CFD</summary>
-          <div class="row">
-            <label>EUR/USD <input id="fxEurUsd" type="number" step="0.0001" value="1.17"></label>
-            <label>USD/PLN <input id="fxUsdPln" type="number" step="0.0001" value="3.60"></label>
-          </div>
-          <div class="row">
-            <label>Wartość 1 pkt na 1 lot CFD (w walucie instrumentu)
-              <input id="cfdPt" type="number" step="0.01" value="1">
-            </label>
-            <label>Krok lota CFD
-              <input id="cfdStep" type="number" step="0.01" value="0.01">
-            </label>
-          </div>
-          <p class="muted small">Wpisz aktualne kursy. Wartość punktu CFD zależy od brokera lub propa (zwykle 1 USD/EUR za punkt na 1 lot), sprawdź specyfikację instrumentu.</p>
-        </details>
-      </form>
-      <div class="panel result">
-        <p class="muted small">Ryzyko na transakcję</p>
-        <p id="rAmount" class="big">–</p>
-        <table class="rtable">
-          <thead><tr><th>Instrument</th><th>Wartość 1 pkt</th><th>Pozycja</th><th>Realne ryzyko</th><th>Zysk na celu</th></tr></thead>
-          <tbody id="rBody"></tbody>
-        </table>
-        <p id="rWarn" class="warn" hidden></p>
-        <p class="muted small">Pozycja zaokrąglona w dół. Nie uwzględnia poślizgu, prowizji ani limitów kontraktów na koncie prop.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="matematyka" class="block">
-  <div class="wrap">
-    <div class="head">
-      <h2>Matematyka challenge'u</h2>
-      <p>Symulacja Monte Carlo 10 000 prób: ile razy przy Twoim win rate, R:R i ryzyku dojdziesz do celu, zanim uderzysz w drawdown, i ile średnio wydasz, zanim dostaniesz konto.</p>
-    </div>
-    <div class="calc">
-      <form id="mcForm" class="panel" autocomplete="off">
-        <div class="row">
-          <label>Cena challenge'u (USD) <input id="mPrice" type="number" min="0" value="150"></label>
-          <label>Cel zysku (USD) <input id="mTarget" type="number" min="1" value="3000"></label>
-        </div>
-        <div class="row">
-          <label>Max drawdown (USD) <input id="mDD" type="number" min="1" value="2000"></label>
-          <label>Typ drawdownu
-            <select id="mDDType"><option value="static">Statyczny</option><option value="trailing">Trailing (od szczytu)</option></select>
-          </label>
-        </div>
-        <div class="row">
-          <label>Win rate (%) <input id="mWR" type="number" min="1" max="99" value="45"></label>
-          <label>R:R (zysk / strata) <input id="mRR" type="number" min="0.1" step="0.1" value="2"></label>
-        </div>
-        <div class="row">
-          <label>Ryzyko na trade (USD) <input id="mRisk" type="number" min="1" value="400"></label>
-          <label>Limit transakcji <input id="mMax" type="number" min="1" value="60"></label>
-        </div>
-        <details>
-          <summary>Wartość oczekiwana po zaliczeniu (opcjonalnie)</summary>
-          <div class="row">
-            <label>Szansa na wypłatę z konta funded (%) <input id="mPPay" type="number" min="0" max="100" value="40"></label>
-            <label>Średnia wypłata (USD, po splicie) <input id="mPay" type="number" min="0" value="1500"></label>
-          </div>
-        </details>
-        <button class="btn primary" type="submit">Przelicz</button>
-      </form>
-      <div class="panel result">
-        <div class="stats">
-          <div><p class="muted small">Szansa zaliczenia</p><p id="mPass" class="big">–</p></div>
-          <div><p class="muted small">Średni koszt do konta funded</p><p id="mCost" class="big">–</p></div>
-          <div><p class="muted small">Średnio transakcji do celu</p><p id="mTrades" class="mid">–</p></div>
-          <div><p class="muted small">Wartość oczekiwana jednej próby</p><p id="mEV" class="mid">–</p></div>
-        </div>
-        <p id="mEdge" class="muted small"></p>
-        <div class="formula">
-          <p><b>Koszt do konta funded</b> = cena ÷ P(zaliczenie)</p>
-          <p><b>EV próby</b> = P(zaliczenie) × P(wypłata | funded) × średnia wypłata − cena</p>
-          <p class="muted small">Ten sam limit procentowy przy trailing drawdownie realnie obniża szansę zaliczenia, bo każdy nowy szczyt podnosi linię straty. Przełącz typ i porównaj.</p>
-        </div>
-      </div>
     </div>
   </div>
 </section>

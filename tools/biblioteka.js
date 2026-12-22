@@ -1,29 +1,14 @@
 /*
   Treści Biblioteki (edgecapital.pl/biblioteka/). Każdy artykuł: slug, tytul, opis (meta + lead),
-  grupa, czas (min czytania), powiazane [slugi], cta ("quiz" | "propy" | "kalkulator" | "matematyka"), html.
+  grupa, czas (min czytania), powiazane [slugi], przenies (adres, gdy treść ma własną stronę; zostaje przekierowanie), cta ("quiz" | "propy" | "kalkulator" | "matematyka"), html.
   Po zmianie uruchom: node tools/generuj-strony.js
 */
 module.exports = [
 {
-  slug: "jak-dziala-prop-firma", grupa: "Podstawy", czas: 5, cta: "quiz",
+  slug: "jak-dziala-prop-firma", przenies: "../jak-to-dziala/", grupa: "Podstawy", czas: 5, cta: "quiz",
   tytul: "Jak działa prop firma i challenge? Prosto, krok po kroku",
   opis: "Czym jest prop firma, za co płacisz, czym różni się ewaluacja od konta funded i skąd prop firmy biorą pieniądze na wypłaty.",
-  powiazane: ["drawdown-statyczny-trailing", "regula-konsystencji", "wyplaty-z-prop-firmy"],
-  html: `
-<p>Prop firma (od <i>proprietary trading</i>) daje Ci do handlu konto z kapitałem, np. 50 000 USD, w zamian za opłatę za test i część zysku. Nie wpłacasz własnego kapitału, ryzykujesz tylko opłatę.</p>
-<h2>Trzy etapy</h2>
-<ol>
-<li><b>Ewaluacja (challenge).</b> Kupujesz konto testowe. Musisz osiągnąć <b>cel zysku</b>, np. 3 000 USD na koncie 50K, i nie przekroczyć <b>maksymalnego drawdownu</b> ani <b>limitu dziennego</b>. W planach „2-Step” są dwie fazy, w „1-Step” jedna.</li>
-<li><b>Konto funded.</b> Po zaliczeniu dostajesz konto, z którego wolno Ci wypłacać zysk. Reguły często się zmieniają: dochodzi konsystencja, progi wypłat, czasem opłata aktywacyjna.</li>
-<li><b>Wypłaty.</b> Dostajesz ustalony procent zysku (np. 80–90%), zwykle po spełnieniu warunków, np. liczby dni z zyskiem.</li>
-</ol>
-<h2>Co się dzieje, gdy złamiesz regułę?</h2>
-<p>Konto przepada. Żeby spróbować znowu, kupujesz nowe albo płacisz za <a href="koszt-resetu-i-aktywacji.html">reset</a>. Większość traderów nie przechodzi ewaluacji za pierwszym razem, dlatego liczy się nie tylko cena konta, ale też to, ile prób potrzebujesz.</p>
-<h2>Skąd prop firmy mają pieniądze?</h2>
-<p>Głównym przychodem są opłaty za ewaluacje i resety. Część firm handluje w tle zleceniami najlepszych traderów, ale u większości konta funded to konta symulowane, a wypłaty są pokrywane z opłat. Dlatego reguły wypłat są tak ważne: decydują, ile z zarobionego zysku realnie trafi do Ciebie.</p>
-<h2>Futures czy CFD?</h2>
-<p>Firmy futures dają konta na kontrakty z giełdy CME (ES, NQ i inne). Firmy CFD dają konta u brokera na forex, indeksy, surowce i krypto. Więcej w artykule <a href="futures-czy-cfd.html">Futures czy CFD w prop tradingu</a>.</p>
-<div class="tip"><b>W skrócie:</b> płacisz za test, zaliczasz cel bez łamania reguł, a potem wypłacasz część zysku. Przed zakupem sprawdź przede wszystkim rodzaj drawdownu i zasady wypłat.</div>`
+  powiazane: ["drawdown-statyczny-trailing", "regula-konsystencji", "wyplaty-z-prop-firmy"]
 },
 {
   slug: "drawdown-statyczny-trailing", grupa: "Reguły", czas: 6, cta: "propy",
@@ -73,7 +58,7 @@ module.exports = [
 <h2>Jak go nie dotknąć</h2>
 <ul>
 <li>Ustal <b>własny stop dzienny</b> na poziomie 50–60% limitu firmy. Przy limicie 2 000 USD kończysz dzień po stracie 1 000–1 200 USD.</li>
-<li>Licz ryzyko na transakcję tak, żeby <b>3–4 straty z rzędu</b> nie zbliżyły Cię do limitu. Pomoże w tym <a href="../#kalkulator">kalkulator wielkości pozycji</a>.</li>
+<li>Licz ryzyko na transakcję tak, żeby <b>3–4 straty z rzędu</b> nie zbliżyły Cię do limitu. Pomoże w tym <a href="../kalkulator/">kalkulator wielkości pozycji</a>.</li>
 <li>Uważaj na publikacje danych makro: poślizg na stopie potrafi zabrać więcej, niż zakładałeś.</li>
 </ul>`
 },
@@ -146,7 +131,7 @@ module.exports = [
 <h2>Jak policzyć realny koszt</h2>
 <p>Jeśli Twoja szansa na zaliczenie jednej próby to 30%, średnio potrzebujesz około <b>1 / 0,3 ≈ 3,3 próby</b>. Przy koncie za 150 USD i aktywacji za 130 USD:</p>
 <p class="calc-ex">3,3 × 150 + 130 ≈ <b>625 USD</b> za jedno konto funded</p>
-<p>Do tego dochodzi szansa, że konto funded przepadnie przed pierwszą wypłatą. Dlatego warto patrzeć na <b>koszt za 1 000 USD drawdownu</b> (pokazujemy go w każdej karcie porównywarki) i policzyć swoją sytuację w <a href="../#matematyka">matematyce challenge'u</a>.</p>
+<p>Do tego dochodzi szansa, że konto funded przepadnie przed pierwszą wypłatą. Dlatego warto patrzeć na <b>koszt za 1 000 USD drawdownu</b> (pokazujemy go w każdej karcie porównywarki) i policzyć swoją sytuację w <a href="../kalkulator/#szanse">matematyce challenge'u</a>.</p>
 <div class="tip"><b>Rabaty:</b> prop firmy regularnie dają 30–90% zniżki. Kupowanie w promocji potrafi obniżyć koszt kilkukrotnie. Zapisz się na <a href="../#alerty">alerty o promocjach</a>.</div>`
 },
 {
@@ -189,7 +174,7 @@ module.exports = [
   html: `
 <p>Większość kont nie przepada przez złą strategię, tylko przez kilka powtarzalnych błędów. Oto najczęstsze i co z nimi zrobić.</p>
 <h2>1. Za duże ryzyko na transakcję</h2>
-<p>Ryzykowanie 1 000 USD na koncie z drawdownem 2 000 USD oznacza, że dwie straty kończą test. Bezpieczny punkt startu to <b>5–10% drawdownu na transakcję</b>. Wielkość pozycji policzysz w <a href="../#kalkulator">kalkulatorze</a>.</p>
+<p>Ryzykowanie 1 000 USD na koncie z drawdownem 2 000 USD oznacza, że dwie straty kończą test. Bezpieczny punkt startu to <b>5–10% drawdownu na transakcję</b>. Wielkość pozycji policzysz w <a href="../kalkulator/">kalkulatorze</a>.</p>
 <h2>2. Pośpiech, żeby zaliczyć szybko</h2>
 <p>Cel zysku nie ma terminu u większości firm. Presja „przejdę w 2 dni” prowadzi do większych pozycji i spalonego konta.</p>
 <h2>3. Overtrading</h2>
