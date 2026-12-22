@@ -605,6 +605,25 @@ button.btn.link{background:transparent;border:0}
 .katinfo a{color:var(--navy);font-weight:600}
 .krank small.obn{color:var(--warn)}
 
+/* Ograniczenia kont w kalkulatorze */
+.kogr-s{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.kogr-s li{padding:2px 9px;border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--muted);font-size:.75rem;font-weight:400}
+#kOgrSkrot .kogr-s{margin-top:18px}
+.krank tbody .kogr-b{display:block;margin-top:4px;padding:6px 0;color:var(--muted);font-size:.8rem;font-weight:500}
+.kogr-b::after{content:" +"} .kogr-b[aria-expanded="true"]::after{content:" −"}
+.krank tr[hidden]{display:none}
+.kogr-d{margin:14px 0 0;padding:0;border:0}
+.kogr{display:grid;grid-template-columns:1fr 1fr;gap:6px 36px;padding:4px 0 8px}
+.kogr.jedna{grid-template-columns:1fr;max-width:640px}
+.kogr h3{margin:8px 0 4px;font-size:.85rem;color:var(--navy)}
+.kogr dl{margin:0}
+.kogr dl div{display:grid;grid-template-columns:minmax(110px,2fr) 3fr;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.kogr dt{font-size:.82rem;color:var(--dim)}
+.kogr dd{margin:0;font-size:.85rem;color:var(--text,inherit)}
+.kogr .uwaga{grid-column:1/-1;margin:8px 0 0}
+@media (max-width:860px){.kogr{grid-template-columns:1fr}}
+@media (max-width:620px){.krank .kogr-w{display:block}.krank .kogr-w[hidden]{display:none}.krank tr:has(+.kogr-w:not([hidden])){border-bottom:0}}
+@media (min-width:621px){.krank tr:has(+.kogr-w:not([hidden]))>*{border-bottom:0}}
 /* Konto użytkownika: przycisk w nagłówku (assets/auth.js) i strona /konto/ */
 .konto-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:8px;color:#fff;text-decoration:none;font-size:.85rem;font-weight:500;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s}
 .konto-btn:hover,.konto-btn[aria-current="page"]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
