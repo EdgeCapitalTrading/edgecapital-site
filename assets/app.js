@@ -16,6 +16,7 @@
   /* ---------- Porównywarka ---------- */
   var firms = window.EC_FIRMS || [];
   var kat = "futures";
+  var otwarte = {}; // karty rozwinięte na telefonie: { nazwaFirmy: true }
   var pick = {}; // wybór w karcie: { nazwaFirmy: { p: indeks planu, r: rozmiar konta } }
   var KAT_INFO = {
     futures: "Kontrakty terminowe z giełd CME (indeksy, surowce, metale, waluty, obligacje) oraz perpy na indeksy. Kwoty celu i drawdownu w USD.",
@@ -179,6 +180,27 @@
     return '<span class="flogo mono" aria-hidden="true">' + esc(ini) + "</span>";
   }
 
+  // krótka informacja o promocji na zwiniętej karcie
+  function promoSkrot(f, p, a) {
+    if (a.promo != null) return "−" + rabatPct(a) + "%" + (p.promoKod ? " z kodem " + p.promoKod : "");
+    if (f.promoInfo) return f.promoInfo + (p.promoKod ? " · " + p.promoKod : "");
+    var q = p.konta.filter(function (x) { return x.promo != null; })[0];
+    if (q) return "Promocja: konto " + kSize(q.r) + " za " + cenaTxt(f, q);
+    if (p.promoKod) return "Rabat z kodem " + p.promoKod;
+    return f.kod ? "Kod " + f.kod + (f.rabat ? ": " + f.rabat : "") : "";
+  }
+
+  // zwinięta karta na telefonie: cena, cel, drawdown i promocja
+  function skrot(f, p, a, v) {
+    var cel = p.celPct && p.celPct.length ? p.celPct.map(function (x) { return usd(a.r * x / 100); }).join(" + ") : v.cel;
+    var promo = promoSkrot(f, p, a);
+    return '<div class="skrot"><p class="small muted">' + esc(p.nazwa) + " · konto " + kSize(a.r) + '</p><dl>' +
+      "<div><dt>Cena</dt><dd>" + (a.cena != null ? cenaTxt(f, a) : "u firmy") + (a.promo != null ? " <s>" + kwota(f, a.cena) + "</s>" : "") + (p.abonament ? "<small>miesięcznie</small>" : "") + "</dd></div>" +
+      "<div><dt>Cel zysku</dt><dd>" + esc(cel) + "</dd></div>" +
+      "<div><dt>Drawdown</dt><dd>" + esc(v.dd) + "<small>" + (p.dd === "statyczny" ? "statyczny" : "trailing") + "</small></dd></div></dl>" +
+      (promo ? '<p class="skrot-promo">' + esc(promo) + "</p>" : "") + "</div>";
+  }
+
   function card(x) {
     var f = x.f, p = x.st.plan, a = x.st.acc, v = values(p, a);
 
@@ -230,8 +252,10 @@
       return '<dl class="kv">' + r.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>";
     };
 
-    return '<article class="card" data-firm="' + esc(f.nazwa) + '">' +
+    var otwarta = !!otwarte[f.nazwa];
+    return '<article class="card' + (otwarta ? " open" : "") + '" data-firm="' + esc(f.nazwa) + '">' +
       '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f) + "</div>" +
+      skrot(f, p, a, v) +
       '<p class="rynki">' + f.rynki.map(esc).join(" · ") + "</p>" +
       plans + sizes +
       (feats.length ? '<ul class="feats" aria-label="Cechy konta">' + feats.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
@@ -245,9 +269,11 @@
       "</details>" +
       '<div class="buybox">' + price + per + code + link + cmpBtn +
         '<a class="addacc" href="konta/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Mam to konto, dodaj do menedżera</a>' +
+        (a.kontr ? '<a class="addacc" href="kalkulator/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Policz pozycję i szanse</a>' : "") +
       "</div>" +
       (f.zweryfikowano ? '<p class="verified">Dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</p>" : "") +
       (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") +
+      '<button type="button" class="wiecej" aria-expanded="' + otwarta + '">' + (otwarta ? "Zwiń" : "Szczegóły i zakup") + "</button>" +
       "</article>";
   }
 
@@ -267,6 +293,16 @@
     $("tab-" + kat).focus();
   });
   $("firms").addEventListener("click", function (e) {
+    var wb = e.target.closest("button.wiecej");
+    if (wb) {
+      var k = wb.closest(".card"), nk = k.getAttribute("data-firm"), on = !otwarte[nk];
+      otwarte[nk] = on;
+      k.classList.toggle("open", on);
+      wb.setAttribute("aria-expanded", String(on));
+      wb.textContent = on ? "Zwiń" : "Szczegóły i zakup";
+      if (!on) k.scrollIntoView({ block: "start" });
+      return;
+    }
     var cb = e.target.closest("button[data-cmp]");
     if (cb) { cmpToggle(cb.getAttribute("data-cmp")); return; }
     var c = e.target.closest("button[data-code]");
@@ -287,6 +323,23 @@
     var again = document.querySelector('.card[data-firm="' + name.replace(/"/g, '\\"') + '"] ' + sel + ' button[aria-pressed="true"]');
     if (again) again.focus();
   });
+  // przejdź do karty wybranego konta; klucz "firma|plan|rozmiar"
+  function pokazKarte(klucz) {
+    var t = klucz.split("|"), fm = null;
+    firms.forEach(function (x) { if (x.nazwa === t[0]) fm = x; });
+    if (!fm) return;
+    var pi = -1; fm.plany.forEach(function (p, i) { if (p.nazwa === t[1]) pi = i; });
+    // wyczyść filtry, które mogłyby ukryć wynik
+    Array.prototype.forEach.call(document.querySelectorAll(".filters input[type=checkbox]"), function (c) { c.checked = false; });
+    kat = fm.kat; pick[fm.nazwa] = { p: pi, r: +t[2] }; otwarte[fm.nazwa] = true;
+    renderMarkets(); renderFirms();
+    var card = document.querySelector('.card[data-firm="' + fm.nazwa.replace(/"/g, '\\"') + '"]');
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    card.classList.add("hl"); setTimeout(function () { card.classList.remove("hl"); }, 2200);
+    var h = card.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+
   /* ---------- Porównanie kont obok siebie ---------- */
   var cmp = []; // klucze "firma|plan|rozmiar", max 3
   function cmpHas(k) { return cmp.indexOf(k) >= 0; }
@@ -457,20 +510,7 @@
       }
       if (qc) { cmpToggle(qc.getAttribute("data-qcmp"), true); result(); return; }
       if (sh) {
-        var t = sh.getAttribute("data-show").split("|"), fm = null;
-        firms.forEach(function (x) { if (x.nazwa === t[0]) fm = x; });
-        if (!fm) return;
-        var pi = -1; fm.plany.forEach(function (p, i) { if (p.nazwa === t[1]) pi = i; });
-        // wyczyść filtry, które mogłyby ukryć wynik
-        Array.prototype.forEach.call(document.querySelectorAll(".filters input[type=checkbox]"), function (c) { c.checked = false; });
-        kat = fm.kat; pick[fm.nazwa] = { p: pi, r: +t[2] };
-        renderMarkets(); renderFirms();
-        var card = document.querySelector('.card[data-firm="' + fm.nazwa.replace(/"/g, '\\"') + '"]');
-        if (card) {
-          card.scrollIntoView({ behavior: "smooth", block: "start" });
-          card.classList.add("hl"); setTimeout(function () { card.classList.remove("hl"); }, 2200);
-          var h = card.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
-        }
+        pokazKarte(sh.getAttribute("data-show"));
       }
     });
     render();
@@ -507,90 +547,9 @@
     });
   })();
 
-  /* ---------- Kalkulator pozycji ---------- */
-  // pv: wartość 1 punktu na 1 kontrakt; cur: waluta instrumentu; step: minimalna wielkość
-  var INSTR = {
-    NQ: [
-      { n: "NQ (E-mini Nasdaq)", pv: 20, cur: "USD", step: 1 },
-      { n: "MNQ (Micro Nasdaq)", pv: 2, cur: "USD", step: 1 },
-      { n: "CFD US100", pv: "cfd", cur: "USD", step: "cfd" }
-    ],
-    ES: [
-      { n: "ES (E-mini S&P)", pv: 50, cur: "USD", step: 1 },
-      { n: "MES (Micro S&P)", pv: 5, cur: "USD", step: 1 },
-      { n: "CFD US500", pv: "cfd", cur: "USD", step: "cfd" }
-    ],
-    DAX: [
-      { n: "FDAX", pv: 25, cur: "EUR", step: 1 },
-      { n: "FDXM (Mini-DAX)", pv: 5, cur: "EUR", step: 1 },
-      { n: "FDXS (Micro-DAX)", pv: 1, cur: "EUR", step: 1 },
-      { n: "CFD DE40", pv: "cfd", cur: "EUR", step: "cfd" }
-    ]
-  };
-  var num = function (id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
-
-  function toAcc(amount, from, acc) {
-    var eurusd = num("fxEurUsd") || 1, usdpln = num("fxUsdPln") || 1;
-    var usd = from === "USD" ? amount : from === "EUR" ? amount * eurusd : amount / usdpln;
-    return acc === "USD" ? usd : acc === "EUR" ? usd / eurusd : usd * usdpln;
-  }
-
-  function calcPos() {
-    var acc = $("pCur").value, cap = num("pCap"), risk = num("pRisk"), stop = num("pStop"), tgt = num("pTarget");
-    var riskAmt = $("pRiskMode").value === "pct" ? cap * risk / 100 : risk;
-    $("rAmount").textContent = fmt(riskAmt, 2) + " " + acc + (cap > 0 ? "  (" + fmt(riskAmt / cap * 100, 2) + "%)" : "");
-    var warn = [];
-    if ($("pRiskMode").value === "pct" && risk > 3) warn.push("Ryzyko powyżej 3% na transakcję szybko zjada drawdown konta prop.");
-    var rows = INSTR[$("pIndex").value].map(function (i) {
-      var pv = i.pv === "cfd" ? num("cfdPt") : i.pv;
-      var step = i.step === "cfd" ? (num("cfdStep") || 0.01) : i.step;
-      var perPtAcc = toAcc(pv, i.cur, acc);
-      var lossPerUnit = perPtAcc * stop;
-      var size = 0;
-      if (lossPerUnit > 0) size = Math.floor((riskAmt / lossPerUnit) / step + 1e-9) * step;
-      var dec = step < 1 ? (String(step).split(".")[1] || "").length : 0;
-      var real = size * lossPerUnit, prof = size * perPtAcc * tgt;
-      var unit = i.step === "cfd" ? " lot" : (size === 1 ? " kontrakt" : " kontr.");
-      return '<tr class="' + (size > 0 ? "" : "zero") + '"><td>' + esc(i.n) + "</td><td>" + fmt(pv, 2) + " " + i.cur +
-        '</td><td class="pos">' + fmt(size, dec) + unit + "</td><td>" + fmt(real, 2) + " " + acc + "</td><td>" +
-        (tgt > 0 ? fmt(prof, 2) + " " + acc : "–") + "</td></tr>";
-    });
-    $("rBody").innerHTML = rows.join("");
-    if (stop <= 0) warn.push("Podaj stop w punktach.");
-    if (tgt > 0 && stop > 0) warn.push("R:R tej transakcji: 1 : " + fmt(tgt / stop, 2));
-    $("rWarn").hidden = !warn.length;
-    $("rWarn").textContent = warn.join(" ");
-  }
-  $("posForm").addEventListener("input", calcPos);
-  $("posForm").addEventListener("change", calcPos);
-  calcPos();
-
-  /* ---------- Monte Carlo challenge'u ---------- */
-  function simulate() {
-    var price = num("mPrice"), target = num("mTarget"), dd = num("mDD"), trailing = $("mDDType").value === "trailing";
-    var wr = Math.min(Math.max(num("mWR"), 0), 100) / 100, rr = num("mRR"), risk = num("mRisk"), maxT = Math.max(1, Math.round(num("mMax")));
-    var N = 10000, pass = 0, tradesSum = 0;
-    for (var s = 0; s < N; s++) {
-      var eq = 0, peak = 0, floor = -dd;
-      for (var t = 1; t <= maxT; t++) {
-        eq += Math.random() < wr ? risk * rr : -risk;
-        if (trailing && eq > peak) { peak = eq; floor = Math.min(peak - dd, 0) ; }
-        if (eq >= target) { pass++; tradesSum += t; break; }
-        if (eq <= floor) break;
-      }
-    }
-    // trailing zwykle zatrzymuje się na saldzie początkowym (floor max 0)
-    var p = pass / N;
-    $("mPass").textContent = fmt(p * 100, 1) + "%";
-    $("mCost").textContent = p > 0 ? "$" + fmt(price / p) : "brak szans";
-    $("mTrades").textContent = pass ? fmt(tradesSum / pass, 0) : "–";
-    var ev = p * (num("mPPay") / 100) * num("mPay") - price;
-    $("mEV").textContent = (ev >= 0 ? "+$" : "−$") + fmt(Math.abs(ev));
-    $("mEV").style.color = ev >= 0 ? "var(--accent)" : "var(--bad)";
-    var edge = wr * rr - (1 - wr);
-    $("mEdge").textContent = "Oczekiwanie systemu: " + (edge >= 0 ? "+" : "") + fmt(edge, 2) + " R na transakcję" +
-      (edge <= 0 ? ". Przy ujemnym oczekiwaniu każdy challenge to w praktyce loteria." : ".");
-  }
-  $("mcForm").addEventListener("submit", function (e) { e.preventDefault(); simulate(); });
-  simulate();
+  // wejście z kalkulatora: ?firma=…&plan=…&r=…
+  var par = new URLSearchParams(location.search);
+  if (par.get("firma")) window.addEventListener("load", function () {
+    pokazKarte([par.get("firma"), par.get("plan"), par.get("r")].join("|"));
+  });
 })();

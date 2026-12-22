@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, biblioteka/*.html, sitemap.xml i robots.txt.
-  Dane bierze z assets/firms.js i tools/biblioteka.js, więc po każdej zmianie w nich uruchom:
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
+  Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich uruchom:
       node tools/generuj-strony.js
   i wgraj zmienione pliki razem z firms.js.
 */
@@ -87,7 +87,7 @@ function faq(f) {
 }
 
 var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
-var NAV = [["Znajdź firmę", "#quiz"], ["Prop firmy", "#propy"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Kalkulator", "#kalkulator"], ["Alerty", "#alerty"]];
+var NAV = [["Jak to działa", "jak-to-dziala/"], ["Znajdź firmę", "#quiz"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
 function head(title, desc, url, depth, extra, sekcja) {
   var r = depth ? "../" : "";
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
@@ -210,9 +210,13 @@ var GRUPY = ["Podstawy", "Reguły", "Wypłaty i koszty", "Masz problem?"];
 var CTA = {
   quiz: ["Nie wiesz, którą firmę wybrać?", "Odpowiedz na 4 pytania i zobacz 3 konta dopasowane do Ciebie.", "../#quiz", "Znajdź firmę"],
   propy: ["Porównaj firmy po tych regułach", "Filtruj po drawdownie, konsystencji, wypłatach i skalowaniu.", "../#propy", "Otwórz porównywarkę"],
-  kalkulator: ["Policz bezpieczną pozycję", "Podaj drawdown, ryzyko i stop, a kalkulator pokaże liczbę kontraktów lub lotów.", "../#kalkulator", "Otwórz kalkulator"],
-  matematyka: ["Policz swój koszt konta funded", "Symulacja pokaże szansę zaliczenia i oczekiwany koszt przy Twoich wynikach.", "../#matematyka", "Policz challenge"]
+  kalkulator: ["Policz bezpieczną pozycję", "Podaj drawdown, ryzyko i stop, a kalkulator pokaże liczbę kontraktów na Twoim koncie futures.", "../kalkulator/", "Otwórz kalkulator"],
+  matematyka: ["Policz swój koszt konta funded", "Symulacja pokaże szansę zaliczenia i oczekiwany koszt przy Twoich wynikach.", "../kalkulator/#szanse", "Policz challenge"]
 };
+function adres(a) { return a.przenies || a.slug + ".html"; }
+function przekierowanie(a) {
+  return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<title>' + esc(a.tytul) + '</title>\n<link rel="canonical" href="' + SITE + "/" + a.przenies.replace("../", "") + '">\n<meta http-equiv="refresh" content="0; url=' + a.przenies + '">\n</head>\n<body><p><a href="' + a.przenies + '">' + esc(a.tytul) + "</a></p></body>\n</html>\n";
+}
 function artykul(a) {
   var url = SITE + "/biblioteka/" + a.slug + ".html";
   var ld = { "@context": "https://schema.org", "@graph": [
@@ -231,7 +235,7 @@ function artykul(a) {
     '<div class="libbody">' + a.html + "</div>" +
     '<aside class="libcta"><div><b>' + esc(c[0]) + "</b><p>" + esc(c[1]) + '</p></div><a class="btn primary" href="' + c[2] + '">' + esc(c[3]) + "</a></aside>" +
     (pow.length ? '<h2 class="librel-h">Czytaj dalej</h2><div class="librel">' + pow.map(function (x) {
-      return '<a href="' + x.slug + '.html"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
+      return '<a href="' + adres(x) + '"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
     }).join("") + "</div>" : "") +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową. Reguły prop firm się zmieniają, więc przed zakupem sprawdź je w help center wybranej firmy.</p>' +
     "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
@@ -246,11 +250,11 @@ function bibIndeks() {
       var items = ARTS.filter(function (a) { return a.grupa === g; });
       if (!items.length) return "";
       return "<h2>" + esc(g) + '</h2><div class="cards liblist">' + items.map(function (a) {
-        return '<a class="card opcard" href="' + a.slug + '.html"><span class="libmeta">' + a.czas + " min</span><h3>" + esc(a.tytul) + '</h3><p class="small muted">' + esc(a.opis) + '</p><span class="opmore">Czytaj →</span></a>';
+        return '<a class="card opcard" href="' + adres(a) + '"><span class="libmeta">' + a.czas + " min</span><h3>" + esc(a.tytul) + '</h3><p class="small muted">' + esc(a.opis) + '</p><span class="opmore">Czytaj →</span></a>';
       }).join("") + "</div>";
     }).join("") +
     '<h2 id="slowniczek">Słowniczek</h2><dl class="kv op-kv libgloss">' + SLOW.map(function (x) {
-      return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + x[2] + '.html">Więcej</a>' : "") + "</dd></div>";
+      return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + adres(ARTS.filter(function (a) { return a.slug === x[2]; })[0]) + '">Więcej</a>' : "") + "</dd></div>";
     }).join("") + "</dl>" +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową.</p>' +
     "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
@@ -258,13 +262,27 @@ function bibIndeks() {
 function biblioteka() {
   fs.mkdirSync(path.join(ROOT, "biblioteka"), { recursive: true });
   var out = [SITE + "/biblioteka/"];
-  ARTS.forEach(function (a) { fs.writeFileSync(path.join(ROOT, "biblioteka", a.slug + ".html"), artykul(a)); out.push(SITE + "/biblioteka/" + a.slug + ".html"); });
+  ARTS.forEach(function (a) {
+    if (a.przenies) { fs.writeFileSync(path.join(ROOT, "biblioteka", a.slug + ".html"), przekierowanie(a)); return; }
+    fs.writeFileSync(path.join(ROOT, "biblioteka", a.slug + ".html"), artykul(a));
+    out.push(SITE + "/biblioteka/" + a.slug + ".html");
+  });
   fs.writeFileSync(path.join(ROOT, "biblioteka", "index.html"), bibIndeks());
   return out;
 }
 
+/* ---------- Kalkulator i „Jak to działa” (treść w tools/strony.js) ---------- */
+var STRONY = require("./strony.js")({ FIRMS: FIRMS, usd: usd, kSize: kSize, esc: esc, kwota: kwota, cenaTeraz: cenaTeraz });
+STRONY.forEach(function (x) {
+  var skrypty = (x.skrypty || []).concat(["snieg.js", "menu.js"]).map(function (n) { return '<script src="../assets/' + n + '"></script>\n'; }).join("");
+  var ld = x.ld ? '<script type="application/ld+json">' + JSON.stringify(x.ld).replace(/</g, "\\u003c") + "</script>\n" : "";
+  fs.mkdirSync(path.join(ROOT, x.katalog), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, x.katalog, "index.html"),
+    head(x.tytul, x.opis, SITE + "/" + x.katalog + "/", 1, ld, x.katalog + "/") + '<main class="block op">\n  <div class="wrap">\n' + x.html + "\n  </div>\n</main>\n" + foot(1) + skrypty + CF + "</body>\n</html>\n");
+});
+
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
-var urls = [SITE + "/", SITE + "/konta/", SITE + "/dziennik/", SITE + "/opinie/"];
+var urls = [SITE + "/", SITE + "/konta/", SITE + "/dziennik/", SITE + "/opinie/"].concat(STRONY.map(function (x) { return SITE + "/" + x.katalog + "/"; }));
 FIRMS.forEach(function (f) {
   fs.writeFileSync(path.join(ROOT, "opinie", slug(f.nazwa) + ".html"), strona(f));
   urls.push(SITE + "/opinie/" + slug(f.nazwa) + ".html");
