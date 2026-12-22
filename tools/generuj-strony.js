@@ -164,7 +164,7 @@ function strona(f) {
     '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
     "</div>" +
     '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(f, p0, a0) + "</b>" + (a0.cena != null ? "<small>katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + "</small>" : "") + "</div>" +
-    promo.map(function (x) { return '<p class="per"><span class="promo">Promocja</span> ' + esc(x.txt) + ". " + esc(x.war) + "</p>"; }).join("") + code + btn +
+    promo.map(function (x) { return '<p class="promobox"><b>Promocja: ' + esc(x.txt) + "</b>" + esc(x.war) + "</p>"; }).join("") + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
