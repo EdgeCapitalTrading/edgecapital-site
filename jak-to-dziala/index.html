@@ -50,8 +50,8 @@
 
 <section class="kblok jprzyklad">
   <div>
-    <h2>Przykład: konto 50K</h2>
-    <p>Tradeify Growth Gauntlet kosztuje $105. Nie handlujesz jednak za 50 000 USD. Liczą się trzy inne kwoty:</p>
+    <h2>Przykład 1: futures, jedna faza</h2>
+    <p>Tradeify Growth Gauntlet 50K kosztuje $105. Nie handlujesz jednak za 50 000 USD. Liczą się trzy inne kwoty:</p>
     <dl class="kwiersze">
       <div><dt>Cel zysku</dt><dd>$3 000<small>tyle musisz zarobić</small></dd></div>
       <div><dt>Max drawdown</dt><dd>$2 000<small>tyle możesz stracić</small></dd></div>
@@ -62,6 +62,24 @@
   <figure class="jwykres">
     <svg viewBox="0 0 560 300" role="img" aria-label="Przykład: saldo konta 50K rośnie przez 9 dni do celu $53 000, a próg straty podnosi się za nim z $48 000 do $50 000"><line x1="0" x2="560" y1="170.4" y2="170.4" class="w-start"/><line x1="0" x2="560" y1="26.4" y2="26.4" class="w-cel"/><path d="M8 266.4H68.4V237.6H128.9V237.6H189.3V213.6H249.8V213.6H310.2V194.4H370.7V170.4H431.1V170.4H491.6V170.4H552.0V170.4V300H8Z" class="w-pole"/><path d="M8 266.4H68.4V237.6H128.9V237.6H189.3V213.6H249.8V213.6H310.2V194.4H370.7V170.4H431.1V170.4H491.6V170.4H552.0V170.4" class="w-prog"/><path d="M8.0 170.4L68.4 141.6L128.9 156L189.3 117.6L249.8 136.8L310.2 98.4L370.7 69.6L431.1 88.8L491.6 55.2L552.0 24" class="w-saldo"/><circle cx="552" cy="24" r="5" class="w-koniec"/><text x="8" y="17.4">Cel $53 000</text><text x="8" y="189.4">Start $50 000</text><text x="8" y="288.4">Próg straty $48 000</text></svg>
     <figcaption><span class="lg saldo">Saldo na koniec dnia</span><span class="lg cel">Cel</span><span class="lg prog">Próg straty</span><p>Przykład z drawdownem trailing EOD. Próg straty idzie w górę za saldem i zatrzymuje się na kwocie startowej. Dojście do progu zamyka konto.</p></figcaption>
+  </figure>
+</section>
+
+<section class="kblok jprzyklad">
+  <div>
+    <h2>Przykład 2: CFD, dwie fazy</h2>
+    <p>FTMO 2-Step 50K kosztuje €345. Zaliczasz dwie fazy, a druga ma niższy cel:</p>
+    <dl class="kwiersze">
+      <div><dt>Cel w fazie 1</dt><dd>$5 000<small>10% konta</small></dd></div>
+      <div><dt>Cel w fazie 2</dt><dd>$2 500<small>5% konta, saldo liczy się od nowa</small></dd></div>
+      <div><dt>Max drawdown</dt><dd>$5 000<small>10% konta, statyczny</small></dd></div>
+      <div><dt>Limit dzienny</dt><dd>$2 500<small>5% konta</small></dd></div>
+    </dl>
+    <p>Masz więcej miejsca na błąd i próg, który się nie przesuwa. W zamian zarabiasz na cel dwa razy, a każda faza trwa co najmniej 4 dni handlu.</p>
+  </div>
+  <figure class="jwykres">
+    <svg viewBox="0 0 560 300" role="img" aria-label="Przykład: w fazie 1 saldo dochodzi do $55 000, w fazie 2 startuje znów od $50 000 i dochodzi do $52 500. Próg straty cały czas wynosi $45 000"><rect x="0" y="270.5" width="268" height="29.5" class="w-pole"/><line x1="0" x2="268" y1="156.8" y2="156.8" class="w-start"/><line x1="0" x2="268" y1="43.2" y2="43.2" class="w-cel"/><line x1="0" x2="268" y1="270.5" y2="270.5" class="w-prog"/><path d="M6.0 156.8L34.4 136.4L62.9 147.7L91.3 118.2L119.8 163.6L148.2 122.7L176.7 90.9L205.1 104.5L233.6 68.2L262.0 41.4" class="w-saldo"/><circle cx="262.0" cy="41.4" r="5" class="w-koniec"/><text x="6" y="34.2">Faza 1: $55 000</text><rect x="292" y="270.5" width="268" height="29.5" class="w-pole"/><line x1="292" x2="560" y1="156.8" y2="156.8" class="w-start"/><line x1="292" x2="560" y1="100" y2="100" class="w-cel"/><line x1="292" x2="560" y1="270.5" y2="270.5" class="w-prog"/><path d="M298.0 156.8L340.7 172.7L383.3 150L426.0 131.8L468.7 143.2L511.3 118.2L554.0 98.2" class="w-saldo"/><circle cx="554.0" cy="98.2" r="5" class="w-koniec"/><text x="298" y="91">Faza 2: $52 500</text><text x="6" y="294.5">Próg straty $45 000</text></svg>
+    <figcaption><span class="lg saldo">Saldo na koniec dnia</span><span class="lg cel">Cel</span><span class="lg prog">Próg straty</span><p>Przykład ze statycznym drawdownem. Próg straty zostaje na $45 000, nawet gdy zarabiasz. Zysk powiększa więc Twój zapas.</p></figcaption>
   </figure>
 </section>
 
