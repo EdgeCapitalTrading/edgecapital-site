@@ -111,7 +111,7 @@
   }
   function per1k(f, p, a) {
     var d = ddKwota(p, a), c = cenaUsd(f, a);
-    return c != null && d ? c / d * 1000 : null;
+    return c != null && d ? (c + window.EC_aktywacja(p, a)) / d * 1000 : null; // opłatę aktywacyjną trzeba zapłacić, więc wchodzi do kosztu
   }
   // cel zysku jako % maksymalnego drawdownu, osobno dla każdej fazy (null = bez ewaluacji lub brak danych)
   function celDd(p, a) {
@@ -242,7 +242,7 @@
       if (q.promo != null) price += '<button type="button" class="promobox" data-promo="' + q.r + '"><b>Promocja: konto ' + kSize(q.r) + " za " + cenaTxt(f, q) + "</b><span><s>" + kwota(f, q.cena) + "</s> −" + rabatPct(q) + "% · zobacz warunki</span></button>";
     });
     var k = per1k(f, p, a);
-    var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
+    var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (window.EC_aktywacja(p, a) ? ", z aktywacją" : "") + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
     var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
     if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
