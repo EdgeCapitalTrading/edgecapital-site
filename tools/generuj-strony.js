@@ -130,16 +130,16 @@ function strona(f) {
   var plany = f.plany.map(function (p) {
     var rows = p.konta.map(function (a) {
       var v = acc(p, a), mies = p.abonament ? " / mies." : "";
-      var per = function (c) { return c != null && v.ddNum ? usd(Math.round(c * (f.waluta === "EUR" ? window.EC_EURUSD : 1) / v.ddNum * 1000)) : "–"; };
+      var per = function (c, katalogowa) { return c != null && v.ddNum ? usd(Math.round((c * (f.waluta === "EUR" ? window.EC_EURUSD : 1) + window.EC_aktywacja(p, a, katalogowa)) / v.ddNum * 1000)) : "–"; };
       var kat = a.cena != null ? kwota(f, a.cena) + mies : "u firmy";
-      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + doKonca(p, a, kwota(f, a.promo) + mies + " <s>" + kwota(f, a.cena) + "</s>", kat) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + doKonca(p, a, per(a.promo), per(a.cena)) + "</td></tr>";
+      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + doKonca(p, a, kwota(f, a.promo) + mies + " <s>" + kwota(f, a.cena) + "</s>", kat) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + doKonca(p, a, per(a.promo), per(a.cena, true)) + "</td></tr>";
     }).join("");
     return '<h3>' + esc(p.nazwa) + "</h3>" +
       '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
       "<div><dt>Min. dni</dt><dd>" + esc(p.minDni) + "</dd></div>" + (p.split ? "<div><dt>Podział zysku</dt><dd>" + esc(p.split) + "</dd></div>" : "") +
       (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") +
       (window.EC_aktywacja(p, p.konta[0], true) ? "<div><dt>Aktywacja</dt><dd>" + p.konta.map(function (a) { return usd(window.EC_aktywacja(p, a, true)); }).filter(function (x, i, l) { return l.indexOf(x) === i; }).join(" / ") + " po zaliczeniu" + (p.aktywacjaPromo ? doKonca(p, p.konta[0], ", teraz " + usd(p.aktywacjaPromo), "") : "") + "</dd></div>" : "") + "</dl>" +
-      '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Konto</th><th scope="col">Cena</th><th scope="col">Cel zysku</th><th scope="col">Max drawdown</th><th scope="col">Limit dzienny</th><th scope="col">Koszt za 1 000 USD DD</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Konto</th><th scope="col">Cena</th><th scope="col">Cel zysku</th><th scope="col">Max drawdown</th><th scope="col">Limit dzienny</th><th scope="col">Koszt za 1 000 USD DD' + (window.EC_aktywacja(p, p.konta[0], true) ? " z aktywacją" : "") + '</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "");
   }).join("");
 
