@@ -16,6 +16,9 @@
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
          (konto może nadpisać ddPct / dzienPct)
 
+  promo: przy koncie = cena promocyjna z oficjalnej strony firmy, dostępna bez kodu; "cena" zostaje katalogowa.
+         Warunek promocji wpisz w planie jako promoWar. Po końcu promocji usuń oba pola.
+
   bezKodu: true przy firmie = nie pokazuj pola „Kod rabatowy wkrótce” (np. gdy kodu długo nie będzie)
 
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
@@ -56,21 +59,21 @@ window.EC_FIRMS = [
     instrumenty: "Futures CME (ES, NQ i inne)", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Obligacje"],
     cechy: ["Bez opłaty aktywacyjnej"],
     wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
-    plusy: "Marka FTMO, brak opłaty aktywacyjnej, brak konsystencji w funded", minusy: "Subskrypcja miesięczna, max 3 konta funded",
+    plusy: "Marka FTMO, brak opłaty aktywacyjnej, 90% zysku dla tradera", minusy: "Subskrypcja miesięczna, max 3 konta funded",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com/en/futures/",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com/en/futures/",
     plany: [
-      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤40% / brak", abonament: true, konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
-        wyplata: "Po 4 dniach z zyskiem (150–450 USD+), wypłacasz 50% zysku, limit 2 500–4 000 USD",
-        uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. W funded limit dzienny jest miękki (1 000–3 000 USD).",
+      { nazwa: "Growth", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / 40%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 3)", szybka: false, split: "90%",
+        wyplata: "Gdy najlepszy dzień to max 40% zysku, wypłacasz 50% zysku, limit 2 500–4 000 USD",
+        uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Reset kosztuje 109 / 159 / 219 USD. W funded limit dzienny jest miękki (1 000–3 000 USD).",
         konta: [
           { r: 50000, cena: 119, cel: 3000, dd: 2000, dzien: null },
           { r: 100000, cena: 169, cel: 6000, dd: 3000, dzien: null },
           { r: 150000, cena: 229, cel: 9000, dd: 4500, dzien: null }
         ] },
-      { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "≤50% / brak", abonament: true, konsFunded: false, minDni: "nie podano", szybka: false, split: "90%",
-        wyplata: "Po 5 dniach z zyskiem (200–500 USD+), wypłacasz 100% zysku, limit 5 000–8 000 USD",
-        uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Limit dzienny twardy.",
+      { nazwa: "Pro", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false, split: "90%",
+        wyplata: "Gdy najlepszy dzień to max 50% zysku, wypłacasz 100% zysku, limit 5 000–8 000 USD",
+        uwaga: "Cena to miesięczna subskrypcja ewaluacji, bez opłaty aktywacyjnej. Reset kosztuje 129 / 189 / 259 USD. Limit dzienny twardy.",
         konta: [
           { r: 50000, cena: 139, cel: 3000, dd: 3000, dzien: 1000 },
           { r: 100000, cena: 199, cel: 6000, dd: 4500, dzien: 1500 },
@@ -324,17 +327,20 @@ window.EC_FIRMS = [
     wyplata: "Pierwsza po 14 dniach od pierwszej transakcji", metoda: "Przelew, Visa Direct / Mastercard Send, Skrill, krypto",
     plusy: "Najdłużej działająca marka, szeroka lista instrumentów", minusy: "14 dni do pierwszej wypłaty",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
     plany: [
-      { nazwa: "2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true,
+      { nazwa: "2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true, split: "80–90%",
+        uwaga: "Opłata wraca przy pierwszej wypłacie. Startujesz od 80% zysku, a 90% jest w Scaling Plan i Premium Programme. Tylko tu wybierzesz konto Swing, bez ograniczeń na newsach i w weekend.",
+        promoWar: "Tylko jeśli nie masz teraz aktywnego Challenge 2-Step 100K. Bez kodu, FTMO nie podaje daty końca.",
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
-        konta: [ { r: 10000, cena: 89 }, { r: 25000, cena: 250 }, { r: 50000, cena: 345 }, { r: 100000, cena: 540 }, { r: 200000, cena: 1080 } ] },
-      { nazwa: "1-Step", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false,
+        konta: [ { r: 10000, cena: 89 }, { r: 25000, cena: 250 }, { r: 50000, cena: 345 }, { r: 100000, cena: 540, promo: 439 }, { r: 200000, cena: 1080 } ] },
+      { nazwa: "1-Step", dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / 50%", konsFunded: true, minDni: "0 (w praktyce 2)", szybka: false, skalowanie: true, split: "90%",
+        uwaga: "Opłata nie podlega zwrotowi.",
+        promoWar: "Tylko jeśli nie masz teraz aktywnego Challenge 1-Step 100K. Bez kodu, FTMO nie podaje daty końca.",
         celPct: [10], ddPct: 10, dzienPct: 3,
-        konta: [ { r: 10000, cena: 79 }, { r: 25000, cena: 199 }, { r: 50000, cena: 319 }, { r: 100000, cena: 499 }, { r: 200000, cena: 999 } ] },
+        konta: [ { r: 10000, cena: 79 }, { r: 25000, cena: 199 }, { r: 50000, cena: 319 }, { r: 100000, cena: 499, promo: 399 }, { r: 200000, cena: 999 } ] },
       { nazwa: "Instant", dd: "trailing", ddOpis: "Trailing od salda, w ciągu dnia", kons: "– / 30%", konsFunded: true, minDni: "–", szybka: false, split: "90%",
-        wyplata: "Brak danych o terminie",
-        uwaga: "Konto od razu funded, bez ewaluacji. Opłata nie podlega zwrotowi.",
+        uwaga: "Konto od razu funded, bez ewaluacji. Opłata nie podlega zwrotowi, konto się nie skaluje, a wypłata nie resetuje limitu straty.",
         celPct: [], ddPct: 10, dzienPct: 3,
         konta: [ { r: 5000, cena: 169 }, { r: 10000, cena: 339 }, { r: 25000, cena: 749 }, { r: 50000, cena: 1499 }, { r: 100000, cena: 2999 } ] }
     ]
