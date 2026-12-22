@@ -106,7 +106,7 @@
     }
     $("kWiersze").innerHTML = rows.join("");
     var u = x.limit ? "Pozycję ograniczył limit konta: " + (st.p.tylkoMikro ? "" : a.kontr + " mini albo ") + a.kontr * 10 + " mikro."
-      : typeof a.dzien === "number" && x.realne >= a.dzien ? "Jedna strata przekracza limit dzienny. Zmniejsz ryzyko."
+      : typeof a.dzien === "number" && x.realne >= a.dzien ? "Jedna strata wyczerpuje cały limit dzienny. Zejdź z ryzykiem poniżej " + usd(a.dzien) + "."
       : wd < 5 ? "To agresywne ryzyko. Bezpieczniejszy start to 5–10% drawdownu na transakcję." : "";
     $("kUwaga").hidden = !u; $("kUwaga").textContent = u;
   }
@@ -128,7 +128,6 @@
     var kons = /^\s*(\d+)%/.exec(p.kons || ""); kons = kons ? kons[1] / 100 : 0;
     var minDni = parseInt(p.minDni, 10) || 0;
     var zal = 0, tr = 0, dni = 0, oplaty = 0, c = cena(a);
-    if (ryzyko >= limit) return { p: 0, zaDuze: true, koszt: null };
     for (var s = 0; s < proby; s++) {
       var saldo = 0, prog = -a.dd, najlepszy = 0, t = 0, d = 0, koniec = false;
       while (!koniec && t < 3000) {
@@ -150,6 +149,14 @@
     return { p: zal / proby, tr: zal ? tr / zal : 0, dni: zal ? dni / zal : 0,
       koszt: c != null && zal ? oplaty / zal + window.EC_aktywacja(p, a) : null };
   }
+  // Gdy jedna strata wyczerpuje limit dzienny, takim ryzykiem nie da się handlować.
+  // Liczymy wtedy dla 90% limitu, a strona pokazuje obniżone ryzyko i powód.
+  function szanse(p, a, ryzyko, wr, rr, naDzien) {
+    var r = typeof a.dzien === "number" && ryzyko >= a.dzien - 0.01 ? Math.floor(a.dzien * 0.9 / 10) * 10 : ryzyko;
+    var w = symuluj(p, a, r, wr, rr, naDzien);
+    w.ryzyko = r; w.obnizone = r < ryzyko;
+    return w;
+  }
   function kosztTxt(w, a) {
     if (a.cena == null) return "cena u firmy";
     return w.koszt == null ? "–" : usd(Math.round(w.koszt));
@@ -163,7 +170,7 @@
     var ok = wr > 0 && rr > 0 && ryzyko > 0;
     $("kSzansaDla").textContent = [st.f.nazwa, p.nazwa, kSize(a.r)].join(" ") + (ryzyko ? ", ryzyko " + usd(ryzyko) + " na transakcję" : "");
     var ew = typeof a.cel === "number";
-    var w = ok && ew ? symuluj(p, a, ryzyko, wr, rr, naDzien) : null;
+    var w = ok && ew ? szanse(p, a, ryzyko, wr, rr, naDzien) : null;
     $("kSzansa").textContent = w ? szansaTxt(w.p) : "–";
     $("kKoszt").textContent = w ? kosztTxt(w, a) : "–";
     $("kProby").textContent = w && w.p ? "średnio " + fmt(1 / w.p, 1) + " " + (Math.round(10 / w.p) === 10 ? "próba" : "próby") + (window.EC_aktywacja(p, a) ? ", w tym aktywacja " + usd(window.EC_aktywacja(p, a)) : "") : "";
@@ -171,7 +178,7 @@
     $("kCzasOpis").textContent = w && w.p ? "około " + Math.max(1, Math.round(w.dni)) + " " + odmiana(Math.max(1, Math.round(w.dni)), "dzień", "dni", "dni") + " handlu" : "";
     $("kEdge").textContent = !ok ? "Podaj win rate, R:R i ryzyko większe od zera."
       : !ew ? "To konto jest od razu funded, więc nie ma ewaluacji do zaliczenia. Porównanie poniżej pokazuje konta z ewaluacją."
-      : w.zaDuze ? "Jedna strata przekracza limit dzienny tego konta. Zmniejsz ryzyko."
+      : w.obnizone ? "Strata " + usd(ryzyko) + " wyczerpałaby cały limit dzienny " + usd(a.dzien) + ". Dlatego wynik liczymy dla ryzyka " + usd(w.ryzyko) + "."
       : edge <= 0 ? "Przy takim win rate i R:R system średnio traci (" + fmt(edge, 2) + " R na transakcję). Zaliczenie to wtedy kwestia szczęścia."
       : "Twój system zarabia średnio " + fmt(edge, 2) + " R na transakcję, czyli około " + usd(Math.round(edge * ryzyko)) + ".";
     $("kRanking").hidden = !ok;
@@ -186,7 +193,7 @@
     wyniki = [];
     (function dalej() { // po kilka kont naraz, żeby strona nie przycinała
       if (moj !== bieg) return;
-      lista.splice(0, 4).forEach(function (k) { k.w = symuluj(k.p, k.a, k.a.dd * pct, wr, rr, naDzien); wyniki.push(k); });
+      lista.splice(0, 4).forEach(function (k) { k.w = szanse(k.p, k.a, k.a.dd * pct, wr, rr, naDzien); wyniki.push(k); });
       if (lista.length) setTimeout(dalej, 0); else ranking();
     })();
   }
@@ -201,7 +208,8 @@
     if (moje && widac.indexOf(moje) < 0) widac = widac.concat([moje]);
     $("kLista").innerHTML = widac.map(function (k) {
       return '<tr class="' + (k === moje ? "moje" : "") + '"><td class="nr">' + (l.indexOf(k) + 1) + '</td><th scope="row"><button type="button" data-k="' + esc([k.f.nazwa, k.p.nazwa, k.a.r].join("|")) + '">' +
-        esc(k.f.nazwa + " " + k.p.nazwa) + (k === moje ? ' <span class="twoje">wybrane</span>' : "") + "</button><small>cel " + usd(k.a.cel) + ", drawdown " + usd(k.a.dd) + " " + (k.p.dd === "statyczny" ? "statyczny" : k.p.ddOpis.replace("Trailing", "trailing")) + "</small></th>" +
+        esc(k.f.nazwa + " " + k.p.nazwa) + (k === moje ? ' <span class="twoje">wybrane</span>' : "") + "</button><small>cel " + usd(k.a.cel) + ", drawdown " + usd(k.a.dd) + " " + (k.p.dd === "statyczny" ? "statyczny" : k.p.ddOpis.replace("Trailing", "trailing")) + "</small>" +
+        (k.w.obnizone ? '<small class="obn">ryzyko obniżone do ' + usd(k.w.ryzyko) + ", bo limit dzienny to " + usd(k.a.dzien) + "</small>" : "") + "</th>" +
         '<td class="sz"><b>' + szansaTxt(k.w.p) + '</b><span class="pasek"><i style="width:' + (k.w.p * 100).toFixed(1) + '%"></i></span></td><td class="ko">' + kosztTxt(k.w, k.a) + (window.EC_aktywacja(k.p, k.a) ? "<small>z aktywacją " + usd(window.EC_aktywacja(k.p, k.a)) + "</small>" : "") + "</td></tr>";
     }).join("");
     $("kWszystkie").hidden = l.length <= 6;

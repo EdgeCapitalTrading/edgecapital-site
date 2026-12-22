@@ -603,3 +603,4 @@ button.btn.link{background:transparent;border:0}
 }
 @media (max-width:620px){.ltable{display:block;overflow-x:auto;font-size:.82rem}.ltable th,.ltable td{padding:9px 5px}}
 .katinfo a{color:var(--navy);font-weight:600}
+.krank small.obn{color:var(--warn)}
