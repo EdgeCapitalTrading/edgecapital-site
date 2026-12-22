@@ -161,7 +161,7 @@
 
   function seg(cls, items, active, label) {
     return '<div class="seg ' + cls + '" role="group" aria-label="' + label + '">' + items.map(function (it) {
-      return '<button type="button" data-v="' + esc(it.v) + '" aria-pressed="' + (it.v === active) + '">' + esc(it.t) + "</button>";
+      return '<button type="button" data-v="' + esc(it.v) + '" aria-pressed="' + (it.v === active) + '">' + esc(it.t) + (it.rabat ? ' <span class="promo">−' + it.rabat + "%</span>" : "") + "</button>";
     }).join("") + "</div>";
   }
 
@@ -177,7 +177,7 @@
     var plans = x.plans.length > 1
       ? seg("plans", x.plans.map(function (q) { return { v: String(f.plany.indexOf(q)), t: q.nazwa }; }), String(f.plany.indexOf(p)), "Rodzaj konta")
       : '<p class="oneplan">' + esc(p.nazwa) + "</p>";
-    var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r) }; }), String(a.r), "Wielkość konta");
+    var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r), rabat: q.promo != null ? rabatPct(q) : 0 }; }), String(a.r), "Wielkość konta");
 
     // wiersze od najważniejszego do najmniej ważnego
     var rows = [
@@ -204,9 +204,9 @@
       (a.cena != null ? cenaTxt(f, a) : "u firmy") + "</b>" +
       (a.promo != null ? "<small><s>" + kwota(f, a.cena) + '</s></small><span class="promo">−' + rabatPct(a) + "%</span>"
         : a.cena != null ? "<small>" + (p.abonament ? "miesięcznie, " : "") + (f.bezKodu ? "katalogowa" : "katalogowa, przed rabatem") + "</small>" : "") + "</div>";
-    if (a.promo != null) price += '<p class="per">Promocja ' + esc(f.nazwa) + ". " + esc(p.promoWar || "") + "</p>";
+    if (a.promo != null) price += '<p class="promobox"><b>Oszczędzasz ' + kwota(f, a.cena - a.promo) + "</b>" + esc(p.promoWar || "") + "</p>";
     else p.konta.forEach(function (q) {
-      if (q.promo != null) price += '<p class="per"><span class="promo">Promocja</span> Konto ' + kSize(q.r) + " za <b>" + cenaTxt(f, q) + "</b> zamiast " + kwota(f, q.cena) + "</p>";
+      if (q.promo != null) price += '<button type="button" class="promobox" data-promo="' + q.r + '"><b>Promocja: konto ' + kSize(q.r) + " za " + cenaTxt(f, q) + "</b><span><s>" + kwota(f, q.cena) + "</s> −" + rabatPct(q) + "% · zobacz warunki</span></button>";
     });
     var k = per1k(f, p, a);
     var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
@@ -266,7 +266,8 @@
       if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
       return;
     }
-    var b = e.target.closest(".seg button");
+    var pb = e.target.closest("button[data-promo]");
+    var b = pb ? pb.closest(".card").querySelector('.sizes button[data-v="' + pb.dataset.promo + '"]') : e.target.closest(".seg button");
     if (!b) return;
     var name = b.closest(".card").getAttribute("data-firm");
     var s = pick[name] || (pick[name] = {});
