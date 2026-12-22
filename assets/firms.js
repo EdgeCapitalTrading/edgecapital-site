@@ -16,8 +16,10 @@
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
          (konto może nadpisać ddPct / dzienPct)
 
-  promo: przy koncie = cena promocyjna z oficjalnej strony firmy, dostępna bez kodu; "cena" zostaje katalogowa.
-         Warunek promocji wpisz w planie jako promoWar. Po końcu promocji usuń oba pola.
+  promo: przy koncie = cena promocyjna z oficjalnej strony firmy; "cena" zostaje katalogowa.
+         Przy planie albo przy firmie (wtedy dla wszystkich planów): promoWar (warunki), promoKod (publiczny kod firmy),
+         promoDo (koniec, data ISO w UTC; po niej promocja sama znika ze strony).
+         promoInfo przy firmie = promocja bez znanych cen, np. sam kod.
 
   bezKodu: true przy firmie = nie pokazuj pola „Kod rabatowy wkrótce” (np. gdy kodu długo nie będzie)
 
@@ -35,6 +37,7 @@ window.EC_FIRMS = [
     plusy: "Do 20 kont, copy trading w tym samym kierunku", minusy: "Reguła 50% w funded, obowiązkowy stop, opłata aktywacyjna konta PA",
     trustpilot: "https://www.trustpilot.com/review/apextraderfunding.com",
     zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://apextraderfunding.com",
+    promoKod: "SAVENOW", promoInfo: "Do −90% na ewaluacje", promoWar: "Tylko nowe konta. Nie obejmuje resetów ani aktywacji konta PA.", promoDo: "2026-12-26T11:00:00Z",
     plany: [
       { nazwa: "EOD", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny katalogowe. Apex niemal zawsze ma duże rabaty, a aktywacja konta PA jest płatna osobno.",
@@ -87,38 +90,39 @@ window.EC_FIRMS = [
     wyplata: "Growth Gauntlet: co 3 dni, limit 1 000–2 500 USD, max 5 wypłat", metoda: "Bank lub Slay Markets",
     plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
     trustpilot: "https://www.trustpilot.com/review/tradeify.co",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://tradeify.co",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://tradeify.co",
+    promoKod: "DEC", promoWar: "Kod firmy na wszystkie plany.", promoDo: "2027-01-01T04:59:00Z",
     plany: [
       { nazwa: "Growth Gauntlet", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Na platformie Tradovate ceny są wyższe: 89 / 136 / 243 / 384 USD. Limit dzienny jest miękki, czyli wstrzymuje handel tylko na ten dzień. Konto zamyka się po 5. wypłacie.",
         konta: [
-          { r: 25000, cena: 69, cel: 1500, dd: 1000, dzien: 600 },
-          { r: 50000, cena: 105, cel: 3000, dd: 2000, dzien: 1250 },
-          { r: 100000, cena: 189, cel: 6000, dd: 3500, dzien: 2500 },
-          { r: 150000, cena: 299, cel: 9000, dd: 5000, dzien: 3750 }
+          { r: 25000, cena: 69, promo: 48, cel: 1500, dd: 1000, dzien: 600 },
+          { r: 50000, cena: 105, promo: 74, cel: 3000, dd: 2000, dzien: 1250 },
+          { r: 100000, cena: 189, promo: 132, cel: 6000, dd: 3500, dzien: 2500 },
+          { r: 150000, cena: 299, promo: 209, cel: 9000, dd: 5000, dzien: 3750 }
         ] },
       { nazwa: "Select", dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
         konta: [
-          { r: 25000, cena: 109, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 165, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 265, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 369, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, cena: 109, promo: 76, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 165, promo: 116, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 265, promo: 186, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 369, promo: 258, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Lightning", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%, 25%, potem 30%", konsFunded: true, minDni: "–", szybka: false,
         uwaga: "Konto od razu funded, bez ewaluacji. Nie da się go zresetować.",
         konta: [
-          { r: 25000, cena: 345, cel: "bez ewaluacji", dd: 1000, dzien: null },
-          { r: 50000, cena: 492, cel: "bez ewaluacji", dd: 2000, dzien: 1250 },
-          { r: 100000, cena: 660, cel: "bez ewaluacji", dd: 3500, dzien: 2250 },
-          { r: 150000, cena: 796, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
+          { r: 25000, cena: 345, promo: 242, cel: "bez ewaluacji", dd: 1000, dzien: null },
+          { r: 50000, cena: 492, promo: 344, cel: "bez ewaluacji", dd: 2000, dzien: 1250 },
+          { r: 100000, cena: 660, promo: 462, cel: "bez ewaluacji", dd: 3500, dzien: 2250 },
+          { r: 150000, cena: 796, promo: 557, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
         ] },
       { nazwa: "Miami", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
         wyplata: "Codziennie, od 200 / 400 / 600 USD",
         uwaga: "Cena dla podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
         konta: [
-          { r: 10000, cena: 191, cel: 600, dd: 500, dzien: null },
-          { r: 25000, cena: 368, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 591, cel: 3500, dd: 1500, dzien: null }
+          { r: 10000, cena: 191, promo: 134, cel: 600, dd: 500, dzien: null },
+          { r: 25000, cena: 368, promo: 258, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 591, promo: 414, cel: 3500, dd: 1500, dzien: null }
         ] }
     ]
   },
@@ -169,6 +173,7 @@ window.EC_FIRMS = [
     plusy: "Tanie ewaluacje, Flex bez konsystencji w funded", minusy: "Zakaz hedgingu także między różnymi firmami",
     trustpilot: "https://www.trustpilot.com/review/lucidtrading.com",
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://lucidtrading.com",
+    promoKod: "VAULT", promoInfo: "Aktualny kod rabatowy firmy", promoWar: "Wysokość rabatu zobaczysz dopiero przy zakupie.",
     plany: [
       { nazwa: "LucidFlex", dd: "trailing", ddOpis: "Trailing", kons: "40% / brak", konsFunded: false, minDni: "0–1", szybka: true,
         konta: [
@@ -193,6 +198,7 @@ window.EC_FIRMS = [
     plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, w planie Qualification aktywacja płatna osobno",
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
     zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://bulenox.com",
+    promoKod: "BULENOX", promoInfo: "Stały kod rabatowy firmy", promoWar: "Działa na wszystkie plany. Wysokość rabatu zobaczysz dopiero przy zakupie.",
     plany: [
       { nazwa: "Qualification", dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
@@ -228,30 +234,31 @@ window.EC_FIRMS = [
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont każdego typu",
     trustpilot: "https://www.trustpilot.com/review/www.phidiaspropfirm.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    promoKod: "SNOWBALL", promoWar: "Dotyczy płatności jednorazowej.", promoDo: "2026-12-23T22:00:00Z",
     plany: [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
         uwaga: "Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 83–169 USD.",
         konta: [
-          { r: 25000, cena: 277, cel: 1500, dd: 500, dzien: null },
-          { r: 50000, cena: 723, cel: 2500, dd: 650, dzien: null },
-          { r: 100000, cena: 900, cel: 3500, dd: 800, dzien: null },
-          { r: 150000, cena: 1125, cel: 4500, dd: 1000, dzien: null }
+          { r: 25000, cena: 277, promo: 69, cel: 1500, dd: 500, dzien: null },
+          { r: 50000, cena: 723, promo: 145, cel: 2500, dd: 650, dzien: null },
+          { r: 100000, cena: 900, promo: 180, cel: 3500, dd: 800, dzien: null },
+          { r: 150000, cena: 1125, promo: 225, cel: 4500, dd: 1000, dzien: null }
         ] },
       { nazwa: "Fundamental", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "3", szybka: false,
         uwaga: "Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 149–169 USD.",
         konta: [
-          { r: 50000, cena: 580, cel: 4000, dd: 2500, dzien: null },
-          { r: 100000, cena: 723, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 863, cel: 9000, dd: 4500, dzien: null }
+          { r: 50000, cena: 580, promo: 116, cel: 4000, dd: 2500, dzien: null },
+          { r: 100000, cena: 723, promo: 145, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 863, promo: 173, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Premium", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 30% dziennie", konsFunded: true, minDni: "1", szybka: false, split: "75–100%",
         wyplata: "Co 5 dni, limit 2 000–2 750 USD na cykl",
         uwaga: "Pozycje można trzymać przez noc i weekend. Cena przy płatności jednorazowej, bez opłaty aktywacyjnej. W abonamencie aktywacja konta CASH kosztuje 149–169 USD.",
         konta: [
-          { r: 50000, cena: 723, cel: 4000, dd: 2500, dzien: null },
-          { r: 100000, cena: 900, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 1123, cel: 9000, dd: 4500, dzien: null }
+          { r: 50000, cena: 723, promo: 145, cel: 4000, dd: 2500, dzien: null },
+          { r: 100000, cena: 900, promo: 180, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 1123, promo: 225, cel: 9000, dd: 4500, dzien: null }
         ] }
     ]
   },
@@ -277,16 +284,17 @@ window.EC_FIRMS = [
     wyplata: "Na żądanie, pierwsza najwcześniej po 3 dniach, max 4 wypłaty", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Bez opłaty aktywacyjnej, ewaluacja możliwa w 1 dzień", minusy: "Konsystencja 35%, max 4 wypłaty z konta",
     trustpilot: "https://www.trustpilot.com/review/e8markets.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://e8futures.com",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://e8futures.com",
+    promoKod: "E8", promoWar: "Firma nie podaje daty końca.",
     plany: [
       { nazwa: "Signature", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 35%", konsFunded: true, minDni: "0", szybka: false, split: "80%",
         wyplata: "Kolejne po 5 dniach z zyskiem, limit 1 000–3 495 USD, max 4 wypłaty",
         uwaga: "W funded dzienna pauza po stracie 500 / 1 000 / 2 000 / 3 000 USD. Przed wypłatą na koncie musi zostać bufor równy drawdownowi.",
         konta: [
-          { r: 25000, cena: 120, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, cena: 170, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, cena: 280, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, cena: 450, cel: 9000, dd: 4000, dzien: null }
+          { r: 25000, cena: 120, promo: 90, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, cena: 170, promo: 128, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, cena: 280, promo: 210, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, cena: 450, promo: 338, cel: 9000, dd: 4000, dzien: null }
         ] }
     ]
   },
@@ -384,10 +392,11 @@ window.EC_FIRMS = [
         celPct: [10], ddPct: 6, dzienPct: 3,
         konta: [ { r: 5000, cena: 52 }, { r: 10000, cena: null }, { r: 20000, cena: null }, { r: 50000, cena: null } ] },
       { nazwa: "Winter Plan (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, split: "80–100%",
+        promoKod: "WINTER20", promoWar: "Tylko konto 50K w Winter Plan.", promoDo: "2026-12-26T00:00:00Z",
         wyplata: "Co 14 dni, limit do 1 500 USD (50K) lub 3 000 USD (100K)",
         uwaga: "Oferta sezonowa. Konto się nie skaluje, a limit wypłaty i podział zysku rosną z liczbą dni z zyskiem.",
         celPct: [10, 5], ddPct: 10, dzienPct: 3,
-        konta: [ { r: 50000, cena: 89 }, { r: 100000, cena: 139 } ] }
+        konta: [ { r: 50000, cena: 89, promo: 71.2 }, { r: 100000, cena: 139 } ] }
     ]
   },
   {
@@ -396,23 +405,27 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu, zwykle ok. 24 h od wniosku", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Konta od 2K do 500K, Pro i Classic z codziennymi wypłatami bez konsystencji", minusy: "Brak wypłat w weekendy, twardy limit dzienny",
     trustpilot: "https://www.trustpilot.com/review/e8markets.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://e8markets.com",
+    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://e8markets.com",
+    promoKod: "SANTA", promoDo: "2026-12-31T22:59:00Z",
     plany: [
       { nazwa: "E8 One (1-Step)", dd: "trailing", ddOpis: "Trailing od zamkniętych zysków", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false, split: "80–100%",
+        promoWar: "Cena wersji CFD. Wersja z perpami jest tańsza, np. 50K za 136 USD.",
         wyplata: "Pierwsza po 3 dniach, potem na żądanie",
         uwaga: "Dane dla ustawienia domyślnego z podziałem 80%. Drawdown i podział zysku wybierasz przy zakupie, co zmienia cenę.",
         celPct: [9], ddPct: 6, dzienPct: 4,
-        konta: [ { r: 5000, cena: 48 }, { r: 10000, cena: 88 }, { r: 25000, cena: 188 }, { r: 50000, cena: 288 }, { r: 100000, cena: 488 }, { r: 200000, cena: 798 }, { r: 400000, cena: 1598 }, { r: 500000, cena: 1998 } ] },
+        konta: [ { r: 5000, cena: 48, promo: 32 }, { r: 10000, cena: 88, promo: 58 }, { r: 25000, cena: 188, promo: 123 }, { r: 50000, cena: 288, promo: 188 }, { r: 100000, cena: 488, promo: 318 }, { r: 200000, cena: 798, promo: 519 }, { r: 400000, cena: 1598, promo: 1039 }, { r: 500000, cena: 1998, promo: 1299 } ] },
       { nazwa: "E8 Pro (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–100%",
+        promoWar: "Cena wersji CFD. Wersja z perpami jest tańsza, np. 50K za 108 USD.",
         wyplata: "Codziennie, przy zysku min. 1%",
         uwaga: "W funded dziennie liczy się zysk do 2% konta, a wypłacić możesz połowę zysku. Podział 80% lub 100% wybierasz przy zakupie.",
         celPct: [8], ddPct: 8, dzienPct: 2.5,
-        konta: [ { r: 5000, cena: 32 }, { r: 10000, cena: 68 }, { r: 25000, cena: 148 }, { r: 50000, cena: 228 }, { r: 100000, cena: 488 }, { r: 200000, cena: 998 }, { r: 400000, cena: 2098 }, { r: 500000, cena: 2598 } ] },
+        konta: [ { r: 5000, cena: 32, promo: 21 }, { r: 10000, cena: 68, promo: 45 }, { r: 25000, cena: 148, promo: 97 }, { r: 50000, cena: 228, promo: 149 }, { r: 100000, cena: 488, promo: 318 }, { r: 200000, cena: 998, promo: 649 }, { r: 400000, cena: 2098, promo: 1364 }, { r: 500000, cena: 2598, promo: 1689 } ] },
       { nazwa: "E8 Classic (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
+        promoWar: "Przy zakupie w promocji dostajesz też drawdown 5% zamiast 4%.",
         wyplata: "Codziennie, od 100 USD zysku",
-        uwaga: "Wersja z limitem dziennym 2%, bez niego jest droższa. Pomoc E8 podaje drawdown 4%, a strona planu 5%. Przyjęliśmy ostrożniejsze 4%.",
+        uwaga: "Wersja z limitem dziennym 2%. Bez niego cena jest wyższa.",
         celPct: [8], ddPct: 4, dzienPct: 2,
-        konta: [ { r: 2000, cena: 29 }, { r: 5000, cena: 59 }, { r: 10000, cena: 119 }, { r: 25000, cena: 229 }, { r: 50000, cena: 449 } ] }
+        konta: [ { r: 2000, cena: 29, promo: 25 }, { r: 5000, cena: 59, promo: 51 }, { r: 10000, cena: 119, promo: 102 }, { r: 25000, cena: 229, promo: 195 }, { r: 50000, cena: 449, promo: 382 } ] }
     ]
   },
   {
@@ -436,3 +449,17 @@ window.EC_FIRMS = [
     ]
   }
 ];
+
+// Promocje: plan dziedziczy pola po firmie, a zakończone znikają
+window.EC_FIRMS.forEach(function (f) {
+  var koniec = function (d) { return !!d && Date.now() >= Date.parse(d); };
+  f.plany.forEach(function (p) {
+    ["promoKod", "promoWar", "promoDo"].forEach(function (k) { if (p[k] == null && f[k]) p[k] = f[k]; });
+    if (koniec(p.promoDo)) p.konta.forEach(function (a) { delete a.promo; });
+  });
+  if (koniec(f.promoDo)) delete f.promoInfo;
+});
+// "31 grudnia, 23:59" czasu polskiego
+window.EC_promoDo = function (d) {
+  return d ? "Do " + new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : "";
+};

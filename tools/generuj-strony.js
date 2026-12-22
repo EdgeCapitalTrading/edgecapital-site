@@ -33,7 +33,9 @@ function acc(p, a) {
 }
 function kwota(f, n) { return f.waluta === "EUR" ? usd(n).replace("$", "€") : usd(n); }
 // cena do zapłaty: promocyjna (konto.promo), a bez promocji katalogowa
-function cenaTeraz(a) { return a.promo != null ? a.promo : a.cena; }
+// promocja z datą końca nie trafia do tabel i pytań, bo strona jest statyczna; pokazuje ją tylko zielone pole
+FIRMS.forEach(function (f) { f.plany.forEach(function (p) { p.konta.forEach(function (a) { a.stala = p.promoDo ? null : a.promo; }); }); });
+function cenaTeraz(a) { return a.stala != null ? a.stala : a.cena; }
 function cena(f, p, a) { return a.cena != null ? kwota(f, cenaTeraz(a)) + (p.abonament ? " / mies." : "") : "u firmy"; }
 // logo albo monogram, tak jak w assets/app.js
 function logo(f, px, lazy) {
@@ -71,13 +73,13 @@ function dlaKogo(f) {
 function faq(f) {
   var p0 = f.plany[0], a0 = near50(p0), v0 = acc(p0, a0), q = [];
   q.push(["Ile kosztuje konto " + kSize(a0.r) + " w " + f.nazwa + "?",
-    a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + cena(f, p0, a0) + " (cena katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + ")." + (p0.abonament ? " To miesięczna subskrypcja." : "")
+    a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + kwota(f, a0.cena) + (p0.abonament ? " / mies." : "") + " (cena katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + ")." + (p0.abonament ? " To miesięczna subskrypcja." : "")
       : f.nazwa + " nie podaje ceny w naszych danych. Sprawdź aktualną cenę na stronie firmy."]);
   q.push(["Jaki drawdown ma " + f.nazwa + "?", f.plany.map(function (p) { var a = near50(p); return p.nazwa + ": " + acc(p, a).dd.replace(/<br>/g, " ") + " na koncie " + kSize(a.r) + ", " + p.ddOpis.toLowerCase(); }).join(". ") + "."]);
   q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + " (ewaluacja / funded)"; }).join(". ") + "."]);
   q.push(["Jak i kiedy " + f.nazwa + " wypłaca pieniądze?", f.plany.map(function (p) { return p.wyplata ? p.nazwa + ": " + p.wyplata : ""; }).filter(Boolean).concat([f.wyplata]).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(". ") + ". Metody wypłaty: " + f.metoda + "."]);
   f.plany.forEach(function (p) { p.konta.forEach(function (a) {
-    if (a.promo != null) q.push(["Czy jest promocja na konto " + kSize(a.r) + " " + p.nazwa + " w " + f.nazwa + "?",
+    if (a.stala != null && !p.promoKod) q.push(["Czy jest promocja na konto " + kSize(a.r) + " " + p.nazwa + " w " + f.nazwa + "?",
       "Tak, kosztuje " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena) + ". " + (p.promoWar || "") + " Stan na " + dataPl(f.zweryfikowano) + "."]);
   }); });
   if (f.kod || !f.bezKodu) q.push(["Czy jest kod rabatowy do " + f.nazwa + "?", f.kod ? "Tak: " + f.kod + (f.rabat ? " (" + f.rabat + ")" : "") + ". Skopiujesz go na tej stronie." : "Kod rabatowy Edge Capital pojawi się wkrótce. Zapisz się na alerty o promocjach, a damy znać."]);
@@ -124,7 +126,7 @@ function strona(f) {
   var plany = f.plany.map(function (p) {
     var rows = p.konta.map(function (a) {
       var v = acc(p, a), per = a.cena != null && v.ddNum ? usd(Math.round(cenaTeraz(a) * (f.waluta === "EUR" ? window.EC_EURUSD : 1) / v.ddNum * 1000)) : "–";
-      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + cena(f, p, a) + (a.promo != null ? " <s>" + kwota(f, a.cena) + "</s>" : "") + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + per + "</td></tr>";
+      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + cena(f, p, a) + (a.stala != null ? " <s>" + kwota(f, a.cena) + "</s>" : "") + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + per + "</td></tr>";
     }).join("");
     return '<h3>' + esc(p.nazwa) + "</h3>" +
       '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
@@ -134,13 +136,28 @@ function strona(f) {
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "");
   }).join("");
 
-  var promo = [];
-  f.plany.forEach(function (p) { p.konta.forEach(function (a) {
-    if (a.promo != null) promo.push({ txt: p.nazwa + " " + kSize(a.r) + " za " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena), war: p.promoWar || "" });
-  }); });
+  // promocje: ta sama treść (kod, warunki, koniec) w jednym polu; pole z datą końca samo znika (skrypt na dole strony)
+  var pola = [];
+  f.plany.forEach(function (p) {
+    var zPromo = p.konta.filter(function (a) { return a.promo != null; });
+    if (!zPromo.length) return;
+    var a = zPromo.length === p.konta.length ? near50(p) : zPromo[0];
+    var klucz = [p.promoKod, p.promoKod ? "" : p.nazwa, p.promoDo].join("|"), g = pola.filter(function (x) { return x.klucz === klucz; })[0];
+    if (!g) pola.push(g = { klucz: klucz, kod: p.promoKod, koniec: p.promoDo, txt: [], war: [] });
+    g.txt.push(p.nazwa + " " + kSize(a.r) + " za " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena));
+    if (p.promoWar && g.war.indexOf(p.promoWar) < 0 && g.war.length < 1) g.war.push(p.promoWar);
+  });
+  if (f.promoInfo) pola.push({ kod: f.promoKod, koniec: f.promoDo, txt: [f.promoInfo], war: [f.promoWar] });
+  var promo = pola.map(function (g) {
+    var opis = g.war.concat(window.EC_promoDo(g.koniec)).filter(Boolean).join(" ");
+    return '<div class="promobox"' + (g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + "><b>" + (g.txt.length > 1 ? "Promocja" : (f.promoInfo ? "" : "Promocja: ") + esc(g.txt[0])) + "</b>" +
+      (g.txt.length > 1 ? g.txt.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") : "") +
+      (g.kod ? '<span class="pk">Kod <code>' + esc(g.kod) + '</code><button type="button" class="copy" data-code="' + esc(g.kod) + '">Kopiuj</button></span>' : "") +
+      (opis ? "<span>" + esc(opis) + "</span>" : "") + "</div>";
+  }).join("");
   var code = f.kod
     ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>'
-    : f.bezKodu ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
+    : f.bezKodu || (pola.length && pola[0].kod) ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
   var btn = f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "";
 
   return head(title, desc, url, 1, extra, "opinie/") +
@@ -163,13 +180,13 @@ function strona(f) {
     q.map(function (x) { return '<details class="opfaq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>"; }).join("") +
     '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
     "</div>" +
-    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(f, p0, a0) + "</b>" + (a0.cena != null ? "<small>katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + "</small>" : "") + "</div>" +
-    promo.map(function (x) { return '<p class="promobox"><b>Promocja: ' + esc(x.txt) + "</b>" + esc(x.war) + "</p>"; }).join("") + code + btn +
+    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(f, p0, a0) + "</b>" + (a0.stala != null ? "<small><s>" + kwota(f, a0.cena) + "</s></small>" : a0.cena != null ? "<small>katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + "</small>" : "") + "</div>" +
+    promo + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});document.querySelectorAll('[data-do]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-do')))x.remove()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 function indeks() {
