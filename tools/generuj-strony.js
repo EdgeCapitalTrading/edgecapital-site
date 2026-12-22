@@ -34,10 +34,13 @@ function acc(p, a) {
 }
 function kwota(f, n) { return f.waluta === "EUR" ? usd(n).replace("$", "€") : usd(n); }
 // cena do zapłaty: promocyjna (konto.promo), a bez promocji katalogowa
-// promocja z datą końca nie trafia do tabel i pytań, bo strona jest statyczna; pokazuje ją tylko zielone pole
+// a.stala: promocja bez daty końca. Promocja z datą nie trafia do pytań i przykładów, a w tabelach skrypt na dole strony zamienia ją po terminie na cenę katalogową
 FIRMS.forEach(function (f) { f.plany.forEach(function (p) { p.konta.forEach(function (a) { a.stala = p.promoDo ? null : a.promo; }); }); });
 function cenaTeraz(a) { return a.stala != null ? a.stala : a.cena; }
-function cena(f, p, a) { return a.cena != null ? kwota(f, cenaTeraz(a)) + (p.abonament ? " / mies." : "") : "u firmy"; }
+// treść z promocją i, jeśli ma ona datę końca, ukryta treść katalogowa na później
+function doKonca(p, a, zPromo, bez) {
+  return a.promo == null || zPromo === bez ? bez : !p.promoDo ? zPromo : '<span data-do="' + esc(p.promoDo) + '">' + zPromo + '</span><span data-od="' + esc(p.promoDo) + '" hidden>' + bez + "</span>";
+}
 // logo albo monogram, tak jak w assets/app.js
 function logo(f, px, lazy) {
   if (f.logo) return '<img class="flogo" src="../' + esc(f.logo) + '" alt="" width="' + px + '" height="' + px + '"' + (lazy ? ' loading="lazy"' : "") + ">";
@@ -126,13 +129,16 @@ function strona(f) {
 
   var plany = f.plany.map(function (p) {
     var rows = p.konta.map(function (a) {
-      var v = acc(p, a), per = a.cena != null && v.ddNum ? usd(Math.round(cenaTeraz(a) * (f.waluta === "EUR" ? window.EC_EURUSD : 1) / v.ddNum * 1000)) : "–";
-      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + cena(f, p, a) + (a.stala != null ? " <s>" + kwota(f, a.cena) + "</s>" : "") + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + per + "</td></tr>";
+      var v = acc(p, a), mies = p.abonament ? " / mies." : "";
+      var per = function (c) { return c != null && v.ddNum ? usd(Math.round(c * (f.waluta === "EUR" ? window.EC_EURUSD : 1) / v.ddNum * 1000)) : "–"; };
+      var kat = a.cena != null ? kwota(f, a.cena) + mies : "u firmy";
+      return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + doKonca(p, a, kwota(f, a.promo) + mies + " <s>" + kwota(f, a.cena) + "</s>", kat) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + doKonca(p, a, per(a.promo), per(a.cena)) + "</td></tr>";
     }).join("");
     return '<h3>' + esc(p.nazwa) + "</h3>" +
       '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
       "<div><dt>Min. dni</dt><dd>" + esc(p.minDni) + "</dd></div>" + (p.split ? "<div><dt>Podział zysku</dt><dd>" + esc(p.split) + "</dd></div>" : "") +
-      (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") + "</dl>" +
+      (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") +
+      (window.EC_aktywacja(p, p.konta[0], true) ? "<div><dt>Aktywacja</dt><dd>" + p.konta.map(function (a) { return usd(window.EC_aktywacja(p, a, true)); }).filter(function (x, i, l) { return l.indexOf(x) === i; }).join(" / ") + " po zaliczeniu" + (p.aktywacjaPromo ? doKonca(p, p.konta[0], ", teraz " + usd(p.aktywacjaPromo), "") : "") + "</dd></div>" : "") + "</dl>" +
       '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Konto</th><th scope="col">Cena</th><th scope="col">Cel zysku</th><th scope="col">Max drawdown</th><th scope="col">Limit dzienny</th><th scope="col">Koszt za 1 000 USD DD</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "");
   }).join("");
@@ -181,13 +187,13 @@ function strona(f) {
     q.map(function (x) { return '<details class="opfaq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>"; }).join("") +
     '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
     "</div>" +
-    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span><b>" + cena(f, p0, a0) + "</b>" + (a0.stala != null ? "<small><s>" + kwota(f, a0.cena) + "</s></small>" : a0.cena != null ? "<small>katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + "</small>" : "") + "</div>" +
+    '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span>" + doKonca(p0, a0, "<b>" + kwota(f, a0.promo) + (p0.abonament ? " / mies." : "") + "</b> <small><s>" + kwota(f, a0.cena) + "</s></small>", "<b>" + (a0.cena != null ? kwota(f, a0.cena) + (p0.abonament ? " / mies." : "") : "u firmy") + "</b>" + (a0.cena != null ? " <small>katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + "</small>" : "")) + "</div>" +
     promo + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});document.querySelectorAll('[data-do]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-do')))x.remove()});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});document.querySelectorAll('[data-do]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-do')))x.remove()});document.querySelectorAll('[data-od]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-od')))x.hidden=false});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 function indeks() {

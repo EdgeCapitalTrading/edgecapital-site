@@ -148,7 +148,7 @@
       oplaty += p.abonament ? c * Math.ceil(d / 21) : c;
     }
     return { p: zal / proby, tr: zal ? tr / zal : 0, dni: zal ? dni / zal : 0,
-      koszt: c != null && zal ? oplaty / zal + (typeof p.aktywacja === "number" ? p.aktywacja : 0) : null };
+      koszt: c != null && zal ? oplaty / zal + window.EC_aktywacja(p, a) : null };
   }
   function kosztTxt(w, a) {
     if (a.cena == null) return "cena u firmy";
@@ -166,7 +166,7 @@
     var w = ok && ew ? symuluj(p, a, ryzyko, wr, rr, naDzien) : null;
     $("kSzansa").textContent = w ? szansaTxt(w.p) : "–";
     $("kKoszt").textContent = w ? kosztTxt(w, a) : "–";
-    $("kProby").textContent = w && w.p ? "średnio " + fmt(1 / w.p, 1) + " " + (Math.round(10 / w.p) === 10 ? "próba" : "próby") + (p.aktywacja === "osobno" ? ", bez opłaty aktywacyjnej" : "") : "";
+    $("kProby").textContent = w && w.p ? "średnio " + fmt(1 / w.p, 1) + " " + (Math.round(10 / w.p) === 10 ? "próba" : "próby") + (window.EC_aktywacja(p, a) ? ", w tym aktywacja " + usd(window.EC_aktywacja(p, a)) : "") : "";
     $("kCzas").textContent = w && w.p ? Math.round(w.tr) + " " + odmiana(Math.round(w.tr), "transakcja", "transakcje", "transakcji") : "–";
     $("kCzasOpis").textContent = w && w.p ? "około " + Math.max(1, Math.round(w.dni)) + " " + odmiana(Math.max(1, Math.round(w.dni)), "dzień", "dni", "dni") + " handlu" : "";
     $("kEdge").textContent = !ok ? "Podaj win rate, R:R i ryzyko większe od zera."
@@ -202,7 +202,7 @@
     $("kLista").innerHTML = widac.map(function (k) {
       return '<tr class="' + (k === moje ? "moje" : "") + '"><td class="nr">' + (l.indexOf(k) + 1) + '</td><th scope="row"><button type="button" data-k="' + esc([k.f.nazwa, k.p.nazwa, k.a.r].join("|")) + '">' +
         esc(k.f.nazwa + " " + k.p.nazwa) + (k === moje ? ' <span class="twoje">wybrane</span>' : "") + "</button><small>cel " + usd(k.a.cel) + ", drawdown " + usd(k.a.dd) + " " + (k.p.dd === "statyczny" ? "statyczny" : k.p.ddOpis.replace("Trailing", "trailing")) + "</small></th>" +
-        '<td class="sz"><b>' + szansaTxt(k.w.p) + '</b><span class="pasek"><i style="width:' + (k.w.p * 100).toFixed(1) + '%"></i></span></td><td class="ko">' + kosztTxt(k.w, k.a) + (k.p.aktywacja === "osobno" ? "<small>bez opłaty aktywacyjnej</small>" : "") + "</td></tr>";
+        '<td class="sz"><b>' + szansaTxt(k.w.p) + '</b><span class="pasek"><i style="width:' + (k.w.p * 100).toFixed(1) + '%"></i></span></td><td class="ko">' + kosztTxt(k.w, k.a) + (window.EC_aktywacja(k.p, k.a) ? "<small>z aktywacją " + usd(window.EC_aktywacja(k.p, k.a)) + "</small>" : "") + "</td></tr>";
     }).join("");
     $("kWszystkie").hidden = l.length <= 6;
     $("kWszystkie").textContent = st.wszystkie ? "Pokaż mniej" : "Pokaż wszystkie (" + l.length + ")";
