@@ -100,6 +100,28 @@ module.exports = function (d) {
       '<text x="8" y="' + (y(a.cel) - 9) + '">Cel ' + usd(50000 + a.cel) + '</text><text x="8" y="' + (y(0) - 9 + 28) + '">Start ' + usd(50000) + '</text><text x="8" y="' + (y(-a.dd) + 22) + '">Próg straty ' + usd(50000 - a.dd) + "</text></svg>";
   }
 
+  // drugi przykład: CFD, dwie fazy i statyczny drawdown
+  var f2 = d.FIRMS.filter(function (x) { return x.nazwa === "FTMO"; })[0], p2 = f2.plany.filter(function (x) { return x.nazwa === "2-Step"; })[0];
+  var a2 = p2.konta.filter(function (x) { return x.r === 50000; })[0], kw = function (pct) { return a2.r * pct / 100; };
+  var cel1 = kw(p2.celPct[0]), cel2 = kw(p2.celPct[1]), dd2 = kw(p2.ddPct), dzien2 = kw(p2.dzienPct);
+  function wykres2() {
+    var fazy = [{ cel: cel1, s: [0, 900, 400, 1700, -300, 1500, 2900, 2300, 3900, cel1 + 80] }, { cel: cel2, s: [0, -700, 300, 1100, 600, 1700, cel2 + 80] }];
+    var W = 560, H = 300, G = 24, sz = (W - G) / 2, min = -dd2 - 1300, max = cel1 + 1900;
+    var y = function (v) { return Math.round((H - (v - min) / (max - min) * H) * 10) / 10; };
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Przykład: w fazie 1 saldo dochodzi do ' + usd(a2.r + cel1) + ", w fazie 2 startuje znów od " + usd(a2.r) + " i dochodzi do " + usd(a2.r + cel2) + ". Próg straty cały czas wynosi " + usd(a2.r - dd2) + '">' +
+      fazy.map(function (z, i) {
+        var x0 = i * (sz + G), x1 = x0 + sz, x = function (k) { return (x0 + 6 + k * (sz - 12) / (z.s.length - 1)).toFixed(1); }, n = z.s.length - 1;
+        return '<rect x="' + x0 + '" y="' + y(-dd2) + '" width="' + sz + '" height="' + (H - y(-dd2)) + '" class="w-pole"/>' +
+          '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y(0) + '" y2="' + y(0) + '" class="w-start"/>' +
+          '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y(z.cel) + '" y2="' + y(z.cel) + '" class="w-cel"/>' +
+          '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y(-dd2) + '" y2="' + y(-dd2) + '" class="w-prog"/>' +
+          '<path d="' + z.s.map(function (v, k) { return (k ? "L" : "M") + x(k) + " " + y(v); }).join("") + '" class="w-saldo"/>' +
+          '<circle cx="' + x(n) + '" cy="' + y(z.s[n]) + '" r="5" class="w-koniec"/>' +
+          '<text x="' + (x0 + 6) + '" y="' + (y(z.cel) - 9) + '">Faza ' + (i + 1) + ": " + usd(a2.r + z.cel) + "</text>";
+      }).join("") +
+      '<text x="6" y="' + (y(-dd2) + 24) + '">Próg straty ' + usd(a2.r - dd2) + "</text></svg>";
+  }
+
   var pytania = [
     ["Czy mogę stracić więcej niż cenę konta?", "Nie. Ryzykujesz to, co zapłacisz firmie: opłatę za konto, ewentualne resety i aktywację. Strat na koncie nie pokrywasz z własnej kieszeni."],
     ["Czy to są prawdziwe pieniądze?", "Ewaluacja to konto symulowane. Konto funded u większości firm też jest symulowane, ale wypłaty z niego są prawdziwe."],
@@ -121,8 +143,8 @@ module.exports = function (d) {
 
 <section class="kblok jprzyklad">
   <div>
-    <h2>Przykład: konto 50K</h2>
-    <p>${esc(f.nazwa)} ${esc(p.nazwa)} kosztuje ${d.kwota(f, cena)}. Nie handlujesz jednak za 50 000 USD. Liczą się trzy inne kwoty:</p>
+    <h2>Przykład 1: futures, jedna faza</h2>
+    <p>${esc(f.nazwa)} ${esc(p.nazwa)} 50K kosztuje ${d.kwota(f, cena)}. Nie handlujesz jednak za 50 000 USD. Liczą się trzy inne kwoty:</p>
     <dl class="kwiersze">
       <div><dt>Cel zysku</dt><dd>${usd(a.cel)}<small>tyle musisz zarobić</small></dd></div>
       <div><dt>Max drawdown</dt><dd>${usd(a.dd)}<small>tyle możesz stracić</small></dd></div>
@@ -133,6 +155,24 @@ module.exports = function (d) {
   <figure class="jwykres">
     ${wykres()}
     <figcaption><span class="lg saldo">Saldo na koniec dnia</span><span class="lg cel">Cel</span><span class="lg prog">Próg straty</span><p>Przykład z drawdownem trailing EOD. Próg straty idzie w górę za saldem i zatrzymuje się na kwocie startowej. Dojście do progu zamyka konto.</p></figcaption>
+  </figure>
+</section>
+
+<section class="kblok jprzyklad">
+  <div>
+    <h2>Przykład 2: CFD, dwie fazy</h2>
+    <p>${esc(f2.nazwa)} ${esc(p2.nazwa)} 50K kosztuje ${d.kwota(f2, d.cenaTeraz(a2))}. Zaliczasz dwie fazy, a druga ma niższy cel:</p>
+    <dl class="kwiersze">
+      <div><dt>Cel w fazie 1</dt><dd>${usd(cel1)}<small>${p2.celPct[0]}% konta</small></dd></div>
+      <div><dt>Cel w fazie 2</dt><dd>${usd(cel2)}<small>${p2.celPct[1]}% konta, saldo liczy się od nowa</small></dd></div>
+      <div><dt>Max drawdown</dt><dd>${usd(dd2)}<small>${p2.ddPct}% konta, statyczny</small></dd></div>
+      <div><dt>Limit dzienny</dt><dd>${usd(dzien2)}<small>${p2.dzienPct}% konta</small></dd></div>
+    </dl>
+    <p>Masz więcej miejsca na błąd i próg, który się nie przesuwa. W zamian zarabiasz na cel dwa razy, a każda faza trwa co najmniej ${parseInt(p2.minDni, 10)} dni handlu.</p>
+  </div>
+  <figure class="jwykres">
+    ${wykres2()}
+    <figcaption><span class="lg saldo">Saldo na koniec dnia</span><span class="lg cel">Cel</span><span class="lg prog">Próg straty</span><p>Przykład ze statycznym drawdownem. Próg straty zostaje na ${usd(a2.r - dd2)}, nawet gdy zarabiasz. Zysk powiększa więc Twój zapas.</p></figcaption>
   </figure>
 </section>
 
