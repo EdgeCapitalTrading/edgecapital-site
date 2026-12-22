@@ -626,3 +626,7 @@ button.btn.link{background:transparent;border:0}
 @media (max-width:860px){.kogr{grid-template-columns:1fr}}
 @media (max-width:620px){.krank .kogr-w{display:block}.krank .kogr-w[hidden]{display:none}.krank tr:has(+.kogr-w:not([hidden])){border-bottom:0}}
 @media (min-width:621px){.krank tr:has(+.kogr-w:not([hidden]))>*{border-bottom:0}}
+/* kody rabatowe */
+.kodcard{display:flex;flex-direction:column;gap:12px}
+.kodcard p{margin:0}
+.kodcard .btn{margin-top:auto}
