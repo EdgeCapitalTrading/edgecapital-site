@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /*
   Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
-  Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich uruchom:
+  Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich
+  albo w dowolnym pliku css/js w assets/ uruchom:
       node tools/generuj-strony.js
   i wgraj zmienione pliki razem z firms.js.
 */
@@ -289,6 +290,21 @@ FIRMS.forEach(function (f) {
 });
 fs.writeFileSync(path.join(ROOT, "opinie", "index.html"), indeks());
 urls = urls.concat(biblioteka());
+
+// Pliki css i js dostają w adresie skrót treści (?v=…), żeby po zmianie przeglądarka nie użyła starej kopii.
+// Dotyczy też stron pisanych ręcznie (index.html, konta/, dziennik/).
+var SKROTY = {};
+function wersja(n) {
+  return SKROTY[n] || (SKROTY[n] = require("crypto").createHash("md5").update(fs.readFileSync(path.join(ROOT, "assets", n))).digest("hex").slice(0, 8));
+}
+["", "konta", "dziennik", "opinie", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
+  fs.readdirSync(path.join(ROOT, kat)).filter(function (n) { return /\.html$/.test(n); }).forEach(function (n) {
+    var plik = path.join(ROOT, kat, n), html = fs.readFileSync(plik, "utf8");
+    var nowy = html.replace(/((?:href|src)="(?:\.\.\/)?assets\/)([\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, function (m, a, b) { return a + b + "?v=" + wersja(b) + '"'; });
+    if (nowy !== html) fs.writeFileSync(plik, nowy);
+  });
+});
+
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(function (u) { return "  <url><loc>" + u + "</loc></url>"; }).join("\n") + "\n</urlset>\n");
 fs.writeFileSync(path.join(ROOT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");

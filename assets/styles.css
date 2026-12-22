@@ -584,3 +584,21 @@ button.btn.link{background:transparent;border:0}
   .jwykres text{font-size:20px}
 }
 .filters .chip{flex-direction:row;align-items:center}
+
+/* Filtry na telefonie: dwa najważniejsze, reszta pod przyciskiem */
+.f-przycisk{display:none}
+@media (max-width:760px){
+  .filters{gap:10px}
+  .filters .flabel{display:none}
+  .f-reguly{order:1;width:100%}
+  .f-rynki{order:2;width:100%}
+  .f-sort{order:3;flex:1}
+  .f-przycisk{order:4;display:block}
+  .filters .chip{min-height:42px;padding:0 13px}
+  .filters:not(.open) .f-rynki,.filters:not(.open) .f-wiecej,.f-dni{display:none}
+  .filters.open .f-rynki .flabel{display:block;width:100%;margin-top:4px}
+  .filters select{width:100%;min-height:42px}
+  .f-przycisk{min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--navy);font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
+  .f-przycisk:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+}
+@media (max-width:620px){.jtab{font-size:.85rem}.jtab th,.jtab td{padding:9px 5px;overflow-wrap:anywhere}}
