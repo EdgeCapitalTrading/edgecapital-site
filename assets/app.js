@@ -37,7 +37,16 @@
   var dataPl = function (d) { var t = String(d).split("-"); return t.length === 3 ? t[2] + "." + t[1] + "." + t[0] : d; };
   var kSize = function (r) { return r >= 1000 ? fmt(r / 1000, r % 1000 ? 1 : 0) + "K" : String(r); };
 
-  function planOk(p) {
+  // kryteria kwotowe: wielkość konta i budżet (0 = bez ograniczenia)
+  function kryt(n) { var i = document.querySelector('input[name="' + n + '"]:checked'); return i ? +i.value : 0; }
+  function kontoOk(f, a) {
+    var r = kryt("wielkosc"), b = kryt("budzet");
+    if (r && (r >= 150000 ? a.r < r : a.r !== r)) return false;
+    return !b || (a.cena != null && cenaUsd(f, a) <= b);
+  }
+
+  function planOk(f, p) {
+    if (!p.konta.some(function (a) { return kontoOk(f, a); })) return false;
     if ($("fStatic").checked && p.dd !== "statyczny") return false;
     if ($("fNoCons").checked && p.konsFunded) return false;
     if ($("fFast").checked && !p.szybka) return false;
@@ -50,9 +59,10 @@
     var p = plans.indexOf(f.plany[s.p]) >= 0 ? f.plany[s.p] : plans[0];
     s.p = f.plany.indexOf(p);
     var acc = null;
-    p.konta.forEach(function (a) { if (a.r === s.r) acc = a; });
+    var ok = p.konta.filter(function (a) { return kontoOk(f, a); });
+    ok.forEach(function (a) { if (a.r === s.r) acc = a; });
     if (!acc) { // domyślnie konto najbliższe 50K
-      acc = p.konta.reduce(function (b, a) { return Math.abs(a.r - 50000) < Math.abs(b.r - 50000) ? a : b; });
+      acc = ok.reduce(function (b, a) { return Math.abs(a.r - 50000) < Math.abs(b.r - 50000) ? a : b; });
       s.r = acc.r;
     }
     return { plan: p, acc: acc };
@@ -138,7 +148,7 @@
     var list = [];
     all.forEach(function (f) {
       if (idx.length && !idx.every(function (i) { return f.rynki.indexOf(i) >= 0; })) return;
-      var plans = f.plany.filter(planOk);
+      var plans = f.plany.filter(function (p) { return planOk(f, p); });
       if (plans.length) list.push({ f: f, plans: plans, st: state(f, plans) });
     });
     var sort = $("sort").value;
@@ -154,11 +164,12 @@
       var x = celDd(a.st.plan, a.st.acc), y = celDd(b.st.plan, b.st.acc);
       return (x ? x.suma : 1e9) - (y ? y.suma : 1e9);
     });
-    if (sort === "name") list.sort(function (a, b) { return a.f.nazwa.localeCompare(b.f.nazwa, "pl"); });
+    if (sort === "default") list.sort(function (a, b) { return a.f.nazwa.localeCompare(b.f.nazwa, "pl"); });
 
-    $("count").textContent = "Pasujące firmy: " + list.length + " z " + all.length;
+    $("count").textContent = "Kryteria spełnia: " + list.length + " z " + all.length + " firm";
     $("firms").innerHTML = list.length ? list.map(card).join("") :
       '<p class="muted">Żadna firma nie spełnia wszystkich filtrów. Odznacz któryś z nich.</p>';
+    if (list.length && !$("firms").querySelector(".on")) $("firms").firstChild.classList.add("on");
   }
 
   function seg(cls, items, active, label) {
@@ -181,25 +192,32 @@
     return '<span class="flogo mono" aria-hidden="true">' + esc(ini) + "</span>";
   }
 
-  // krótka informacja o promocji na zwiniętej karcie
+  // krótka informacja o promocji w wierszu
   function promoSkrot(f, p, a) {
     if (a.promo != null) return "−" + rabatPct(a) + "%" + (p.promoKod ? " z kodem " + p.promoKod : "");
     if (f.promoInfo) return f.promoInfo + (p.promoKod ? " · " + p.promoKod : "");
-    var q = p.konta.filter(function (x) { return x.promo != null; })[0];
-    if (q) return "Promocja: konto " + kSize(q.r) + " za " + cenaTxt(f, q);
     if (p.promoKod) return "Rabat z kodem " + p.promoKod;
     return f.kod ? "Kod " + f.kod + (f.rabat ? ": " + f.rabat : "") : "";
   }
 
-  // zwinięta karta na telefonie: cena, cel, drawdown i promocja
-  function skrot(f, p, a, v) {
-    var cel = p.celPct && p.celPct.length ? p.celPct.map(function (x) { return usd(a.r * x / 100); }).join(" + ") : v.cel;
-    var promo = promoSkrot(f, p, a);
-    return '<div class="skrot"><p class="small muted">' + esc(p.nazwa) + " · konto " + kSize(a.r) + '</p><dl>' +
-      "<div><dt>Cena</dt><dd>" + (a.cena != null ? cenaTxt(f, a) : "u firmy") + (a.promo != null ? " <s>" + kwota(f, a.cena) + "</s>" : "") + (p.abonament ? "<small>miesięcznie</small>" : "") + "</dd></div>" +
-      "<div><dt>Cel zysku</dt><dd>" + esc(cel) + "</dd></div>" +
-      "<div><dt>Drawdown</dt><dd>" + esc(v.dd) + "<small>" + (p.dd === "statyczny" ? "statyczny" : "trailing") + "</small></dd></div></dl>" +
-      (promo ? '<p class="skrot-promo">' + esc(promo) + "</p>" : "") + "</div>";
+  // pasek: jaką część drogi to dopuszczalna strata, a jaką cel zysku
+  function pasek(p, a, v) {
+    var d = ddKwota(p, a), cele = p.celPct ? p.celPct.map(function (x) { return a.r * x / 100; }) : typeof a.cel === "number" ? [a.cel] : [];
+    var c = cele.reduce(function (x, y) { return x + y; }, 0);
+    if (d && c) return '<div class="os" role="img" aria-label="Drawdown ' + usd(d) + ", cel zysku " + cele.map(usd).join(" i ") + '"><i class="d" style="flex-grow:' + d + '">' + usd(d) + "</i>" +
+      '<i class="c" style="flex-grow:' + c + '">' + cele.map(usd).join(" + ") + "</i></div>";
+    return '<div class="os"><i class="d sam">' + (d ? usd(d) : "Drawdown " + esc(v.dd)) + "</i><i class=\"c sam\">" + (typeof a.cel === "string" && !/bez/.test(a.cel) ? "Cel " + esc(a.cel) : "bez celu zysku") + "</i></div>";
+  }
+
+  // wiersz firmy, widoczny zawsze; szczegóły rozwijają się pod nim
+  function wiersz(f, p, a, v, otwarta) {
+    var akt = window.EC_aktywacja(p, a), pr = promoSkrot(f, p, a), key = f.nazwa + "|" + p.nazwa + "|" + a.r, on = cmpHas(key);
+    var opis = [a.promo != null ? "zamiast " + kwota(f, a.cena) : "", p.abonament ? "co miesiąc" : "", akt ? "+ " + usd(akt) + " aktywacji" : ""].filter(Boolean).join(", ");
+    return '<div class="wiersz"><div class="kto">' + logo(f) + "<div><h3>" + esc(f.nazwa) + "</h3><p>" + esc(p.nazwa) + ", " + kSize(a.r) + "</p></div></div>" +
+      pasek(p, a, v) +
+      '<div class="cen"><b>' + (a.cena != null ? cenaTxt(f, a) : "<small>Cena u firmy</small>") + "</b>" + (opis ? "<span>" + esc(opis) + "</span>" : "") + (pr ? '<span class="pr">' + esc(pr) + "</span>" : "") + "</div>" +
+      '<div class="akc">' + window.EC_kup(f, p, a, true) + '<div class="akc2"><button type="button" class="wiecej" aria-expanded="' + otwarta + '">' + (otwarta ? "Zwiń" : "Szczegóły") + "</button>" +
+      '<button type="button" class="wcmp" data-cmp="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "Dodane ✓" : "Porównaj") + "</button></div></div></div>";
   }
 
   function card(x) {
@@ -209,7 +227,7 @@
       ? seg("plans", x.plans.map(function (q) { return { v: String(f.plany.indexOf(q)), t: q.nazwa }; }), String(f.plany.indexOf(p)), "Rodzaj konta")
       : '<p class="oneplan">' + esc(p.nazwa) + "</p>";
     var wszystkie = p.konta.every(function (q) { return q.promo != null; }); // rabat na każdy rozmiar: bez znaczków
-    var sizes = seg("sizes", p.konta.map(function (q) { return { v: String(q.r), t: kSize(q.r), rabat: q.promo != null && !wszystkie ? rabatPct(q) : 0 }; }), String(a.r), "Wielkość konta");
+    var sizes = seg("sizes", p.konta.filter(function (q) { return kontoOk(f, q); }).map(function (q) { return { v: String(q.r), t: kSize(q.r), rabat: q.promo != null && !wszystkie ? rabatPct(q) : 0 }; }), String(a.r), "Wielkość konta");
 
     // wiersze od najważniejszego do najmniej ważnego
     var rows = [
@@ -229,9 +247,7 @@
       ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span>" +
         "<code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '" aria-label="Kopiuj kod ' + esc(f.kod) + '">Kopiuj</button></div>'
       : f.bezKodu || f.promoInfo || (a.promo != null && p.promoKod) ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
-    var link = f.link
-      ? '<a class="btn primary buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>"
-      : "";
+    var link = window.EC_kup(f, p, a);
     var price = '<div class="price"><span class="pl">Cena konta ' + kSize(a.r) + "</span><b>" +
       (a.cena != null ? cenaTxt(f, a) : "u firmy") + "</b>" +
       (a.promo != null ? "<small><s>" + kwota(f, a.cena) + '</s></small><span class="promo">−' + rabatPct(a) + "%</span>"
@@ -246,7 +262,7 @@
     var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
     if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
-    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. Im mniej, tym łatwiej.">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (faza 1 + faza 2, razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
+    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (faza 1 + faza 2, razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
     var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
       (inCmp ? "W porównaniu" : "Porównaj") + "</button>";
@@ -256,35 +272,46 @@
     };
 
     var otwarta = !!otwarte[f.nazwa];
-    return '<article class="card' + (otwarta ? " open" : "") + '" data-firm="' + esc(f.nazwa) + '">' +
-      '<div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f) + "</div>" +
-      skrot(f, p, a, v) +
-      '<p class="rynki">' + f.rynki.map(esc).join(" · ") + "</p>" +
+    return '<article class="card firma' + (otwarta ? " open" : "") + (aktywna === f.nazwa ? " on" : "") + '" data-firm="' + esc(f.nazwa) + '">' +
+      wiersz(f, p, a, v, otwarta) +
+      (otwarta ? '<div class="wnetrze"><div>' +
+      '<p class="rynki">' + esc(f.typ) + ". " + f.rynki.map(esc).join(" · ") + "</p>" +
       plans + sizes +
       (feats.length ? '<ul class="feats" aria-label="Cechy konta">' + feats.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
-      rule +
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "") +
       "<details><summary>Więcej o firmie</summary>" +
         kv([["Metody wypłaty", f.metoda], ["Instrumenty", f.instrumenty]]) +
         '<p class="pm"><span class="p">+</span> ' + esc(f.plusy) + '<br><span class="m">−</span> ' + esc(f.minusy) + "</p>" +
         '<a class="oplink" href="opinie/' + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + '.html">' + esc(f.nazwa) + " opinie: pełne reguły i wypłaty →</a>" +
         (f.trustpilot ? '<a class="oplink tplink" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") +
-      "</details>" +
+      "</details></div>" + rule +
       '<div class="buybox">' + price + per + code + link + cmpBtn +
         '<a class="addacc" href="konta/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Mam to konto, dodaj do menedżera</a>' +
         (a.kontr ? '<a class="addacc" href="kalkulator/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Policz pozycję i szanse</a>' : "") +
-      "</div>" +
       (f.zweryfikowano ? '<p class="verified">Dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</p>" : "") +
-      (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") +
-      '<button type="button" class="wiecej" aria-expanded="' + otwarta + '">' + (otwarta ? "Zwiń" : "Szczegóły i zakup") + "</button>" +
+      (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</div></div>" : "") +
       "</article>";
   }
 
+  function karta(n) { return Array.prototype.filter.call($("firms").children, function (e) { return e.getAttribute("data-firm") === n; })[0]; }
+  // wyróżniony wiersz: pod myszą, z klawiatury, a na ekranie dotykowym ten na środku ekranu
+  var aktywna = "";
+  function aktywuj(k) {
+    if (!k || k.classList.contains("on") || !k.classList.contains("firma")) return;
+    var s = $("firms").querySelector(".on"); if (s) s.classList.remove("on");
+    k.classList.add("on"); aktywna = k.getAttribute("data-firm");
+  }
+  $("firms").addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") aktywuj(e.target.closest(".firma")); });
+  $("firms").addEventListener("focusin", function (e) { aktywuj(e.target.closest(".firma")); });
+  if (window.matchMedia && window.matchMedia("(hover: none)").matches) window.addEventListener("scroll", function () {
+    var y = innerHeight / 2;
+    aktywuj(Array.prototype.filter.call($("firms").children, function (e) { var r = e.getBoundingClientRect(); return r.top <= y && r.bottom > y; })[0]);
+  }, { passive: true });
   document.querySelector(".filters").addEventListener("change", renderFirms);
   // na telefonie część filtrów jest schowana; przycisk mówi, ile schowanych jest włączonych
   function przyciskFiltrow() {
     var otw = document.querySelector(".filters").classList.contains("open");
-    var n = document.querySelectorAll(".f-rynki input:checked, .f-wiecej input:checked").length;
+    var n = document.querySelectorAll(".f-rynki input:checked, .f-wiecej input:checked, .f-budzet input:checked:not([value='0'])").length;
     $("fWiecej").textContent = otw ? "Mniej filtrów" : "Więcej filtrów" + (n ? " (" + n + ")" : "");
     $("fWiecej").setAttribute("aria-expanded", String(otw));
   }
@@ -311,10 +338,9 @@
     if (wb) {
       var k = wb.closest(".card"), nk = k.getAttribute("data-firm"), on = !otwarte[nk];
       otwarte[nk] = on;
-      k.classList.toggle("open", on);
-      wb.setAttribute("aria-expanded", String(on));
-      wb.textContent = on ? "Zwiń" : "Szczegóły i zakup";
-      if (!on) k.scrollIntoView({ block: "start" });
+      renderFirms();
+      var nw = karta(nk); nw.querySelector(".wiecej").focus({ preventScroll: true });
+      if (!on && nw.getBoundingClientRect().top < 0) nw.scrollIntoView({ block: "start" });
       return;
     }
     var cb = e.target.closest("button[data-cmp]");
@@ -344,8 +370,8 @@
     if (!fm) return;
     var pi = -1; fm.plany.forEach(function (p, i) { if (p.nazwa === t[1]) pi = i; });
     // wyczyść filtry, które mogłyby ukryć wynik
-    Array.prototype.forEach.call(document.querySelectorAll(".filters input[type=checkbox]"), function (c) { c.checked = false; });
-    kat = fm.kat; pick[fm.nazwa] = { p: pi, r: +t[2] }; otwarte[fm.nazwa] = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".filters input"), function (c) { c.checked = c.type === "radio" && c.value === "0"; });
+    kat = fm.kat; aktywna = fm.nazwa; pick[fm.nazwa] = { p: pi, r: +t[2] }; otwarte[fm.nazwa] = true;
     renderMarkets(); renderFirms();
     var card = document.querySelector('.card[data-firm="' + fm.nazwa.replace(/"/g, '\\"') + '"]');
     if (!card) return;
@@ -422,114 +448,6 @@
   renderMarkets();
   renderFirms();
   renderCmpBar();
-
-  /* ---------- Quiz „Znajdź firmę” ---------- */
-  (function () {
-    var box = $("quizBox"); if (!box) return;
-    var Q = [
-      { id: "kat", q: "Co chcesz handlować?", opts: [
-        { v: "futures", t: "Futures", d: "ES, NQ i inne kontrakty z CME" },
-        { v: "cfd", t: "CFD i krypto", d: "Forex, indeksy, akcje, surowce, krypto" },
-        { v: "", t: "Bez znaczenia", d: "Pokaż oba rodzaje" } ] },
-      { id: "size", q: "Jakiej wielkości konto Cię interesuje?", opts: [
-        { v: 25000, t: "Do 25K" }, { v: 50000, t: "50K" }, { v: 100000, t: "100K" }, { v: 150000, t: "150K i więcej" } ] },
-      { id: "budget", q: "Ile chcesz wydać na start?", opts: [
-        { v: 150, t: "Do $150" }, { v: 350, t: "Do $350" }, { v: 600, t: "Do $600" }, { v: 1e9, t: "Bez limitu" } ] },
-      { id: "prio", q: "Co jest dla Ciebie najważniejsze?", multi: 2, opts: [
-        { v: "Statyczny drawdown", t: "Statyczny drawdown", d: "Granica straty nie podnosi się za zyskiem" },
-        { v: "Bez konsystencji w funded", t: "Bez konsystencji w funded", d: "Jeden mocny dzień nie blokuje wypłaty" },
-        { v: "Szybka wypłata", t: "Szybka wypłata", d: "Pieniądze w 1–2 dni" },
-        { v: "Skalowanie konta", t: "Skalowanie", d: "Konto rośnie razem z wynikami" },
-        { v: "Bez limitu dziennego", t: "Bez limitu dziennego", d: "Brak dziennej granicy straty" },
-        { v: "cena", t: "Najniższy koszt", d: "Najtańszy drawdown za dolara" } ] }
-    ];
-    var ans = {}, step = 0;
-
-    function render() {
-      if (step >= Q.length) return result();
-      var q = Q[step], sel = ans[q.id];
-      box.innerHTML = '<p class="qstep">Pytanie ' + (step + 1) + " z " + Q.length + "</p>" +
-        '<div class="qbar"><span style="width:' + (step / Q.length * 100) + '%"></span></div>' +
-        "<h3>" + q.q + (q.multi ? ' <small>wybierz maks. ' + q.multi + "</small>" : "") + "</h3>" +
-        '<div class="qopts">' + q.opts.map(function (o) {
-          var on = q.multi ? (sel || []).indexOf(o.v) >= 0 : sel === o.v;
-          return '<button type="button" class="qopt" data-v="' + esc(String(o.v)) + '" aria-pressed="' + on + '"><b>' + esc(o.t) + "</b>" +
-            (o.d ? "<span>" + esc(o.d) + "</span>" : "") + "</button>";
-        }).join("") + "</div>" +
-        '<div class="qnav">' + (step ? '<button type="button" class="btn link" data-nav="back">← Wstecz</button>' : "<span></span>") +
-        (q.multi ? '<button type="button" class="btn primary" data-nav="next">' + ((sel || []).length ? "Pokaż wyniki" : "Pomiń i pokaż wyniki") + "</button>" : "") + "</div>";
-    }
-
-    function score() {
-      var prio = ans.prio || [], rows = [];
-      firms.forEach(function (f) {
-        if (ans.kat && f.kat !== ans.kat) return;
-        var best = null;
-        f.plany.forEach(function (p) {
-          var a = p.konta.reduce(function (b, x) { return Math.abs(Math.log(x.r / ans.size)) < Math.abs(Math.log(b.r / ans.size)) ? x : b; });
-          if (a.cena != null && cenaUsd(f, a) > ans.budget) return;
-          var c = cechy(f, p, a), k = per1k(f, p, a), sc = 0;
-          var hit = prio.filter(function (x) { return x !== "cena" && c.indexOf(x) >= 0; });
-          var miss = prio.filter(function (x) { return x !== "cena" && c.indexOf(x) < 0; });
-          sc += hit.length * 4 - miss.length * 2;
-          sc -= Math.abs(Math.log(a.r / ans.size)) * 3;
-          if (a.cena == null) sc -= 1.5;
-          if (k != null) sc += (prio.indexOf("cena") >= 0 ? 5 : 1.5) * Math.max(0, 1 - k / 200);
-          sc += c.length * 0.3;
-          var r = { f: f, p: p, a: a, k: k, c: c, hit: hit, miss: miss, sc: sc };
-          if (!best || r.sc > best.sc) best = r;
-        });
-        if (best) rows.push(best);
-      });
-      return rows.sort(function (x, y) { return y.sc - x.sc; }).slice(0, 3);
-    }
-
-    function result() {
-      var top = score();
-      box.innerHTML = '<p class="qstep">Twoje dopasowanie</p><div class="qbar"><span style="width:100%"></span></div>' +
-        (top.length ? '<ol class="qres">' + top.map(function (r, i) {
-          var key = r.f.nazwa + "|" + r.p.nazwa + "|" + r.a.r;
-          return "<li><div class=\"qrh\"><span class=\"qn\">" + (i + 1) + "</span><div><h3>" + esc(r.f.nazwa) + "</h3><p>" + esc(r.p.nazwa) + " · " + kSize(r.a.r) +
-            " · " + (r.a.cena != null ? cenaTxt(r.f, r.a) + (r.a.promo != null ? " w promocji" : "") + (r.p.abonament ? " / mies." : "") : "cena u firmy") +
-            (r.k != null ? " · " + usd(Math.round(r.k)) + " za 1 000 USD DD" : "") + "</p></div></div>" +
-            '<ul class="qwhy">' + r.hit.map(function (h) { return '<li class="ok">' + esc(h) + "</li>"; }).join("") +
-            r.miss.map(function (h) { return '<li class="no">' + esc(h) + "</li>"; }).join("") +
-            r.c.filter(function (x) { return r.hit.indexOf(x) < 0; }).slice(0, 3).map(function (h) { return '<li class="ok">' + esc(h) + "</li>"; }).join("") + "</ul>" +
-            '<div class="qact"><button type="button" class="btn primary sm" data-show="' + esc(key) + '">Zobacz w porównywarce</button>' +
-            '<button type="button" class="btn link" data-qcmp="' + esc(key) + '">' + (cmpHas(key) ? "✓ W porównaniu" : "+ Dodaj do porównania") + "</button></div></li>";
-        }).join("") + "</ol>" : '<p class="muted">Żadne konto nie mieści się w tym budżecie. Zwiększ budżet albo wybierz mniejsze konto.</p>') +
-        '<div class="qnav"><button type="button" class="btn link" data-nav="back">← Zmień odpowiedzi</button><button type="button" class="btn link" data-nav="reset">Zacznij od nowa</button></div>' +
-        '<p class="small muted qdisc">Dopasowanie liczymy na podstawie reguł z porównywarki i cen z porównywarki. To nie jest rekomendacja inwestycyjna.</p>';
-    }
-
-    box.addEventListener("click", function (e) {
-      var o = e.target.closest(".qopt"), n = e.target.closest("[data-nav]"), sh = e.target.closest("[data-show]"), qc = e.target.closest("[data-qcmp]");
-      if (o) {
-        var q = Q[step], raw = o.getAttribute("data-v"), v = typeof q.opts[0].v === "number" ? +raw : raw;
-        if (q.multi) {
-          var arr = ans[q.id] || (ans[q.id] = []), i = arr.indexOf(v);
-          if (i >= 0) arr.splice(i, 1); else { if (arr.length >= q.multi) arr.shift(); arr.push(v); }
-          render();
-          var again = box.querySelector('.qopt[data-v="' + raw + '"]'); if (again) again.focus();
-        } else { ans[q.id] = v; step++; render(); var first = box.querySelector(".qopt, .qres button"); if (first) first.focus(); }
-        return;
-      }
-      if (n) {
-        var a = n.getAttribute("data-nav");
-        if (a === "back") step = Math.max(0, Math.min(step, Q.length) - 1);
-        else if (a === "reset") { ans = {}; step = 0; }
-        else step++;
-        render();
-        var f0 = box.querySelector(".qopt, .qres button"); if (f0) f0.focus();
-        return;
-      }
-      if (qc) { cmpToggle(qc.getAttribute("data-qcmp"), true); result(); return; }
-      if (sh) {
-        pokazKarte(sh.getAttribute("data-show"));
-      }
-    });
-    render();
-  })();
 
   /* ---------- Alerty o promocjach (newsletter) ---------- */
   (function () {

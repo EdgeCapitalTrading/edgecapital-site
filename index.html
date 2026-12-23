@@ -6,15 +6,15 @@
 <title>Edge Capital – porównywarka prop firm futures i CFD po polsku</title>
 <meta name="description" content="Porównaj prop firmy futures i CFD w jednym miejscu: drawdown, konsystencja, skalowanie, szybkość i metody wypłat, kody rabatowe. Kalkulator pozycji i szans na zaliczenie challenge'u.">
 <meta property="og:title" content="Edge Capital – porównywarka prop firm futures i CFD">
-<meta property="og:description" content="Porównaj prop firmy futures i CFD i zobacz, które pasują do Twojego stylu handlu.">
+<meta property="og:description" content="Porównaj prop firmy futures i CFD i sprawdź reguły, zanim zapłacisz za challenge.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://edgecapital.pl/">
 <link rel="canonical" href="https://edgecapital.pl/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=b0b552f9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="assets/styles.css?v=9ee1dddd">
 </head>
 <body>
 <header class="top">
@@ -23,7 +23,6 @@
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
     <nav id="mainnav" aria-label="Główna nawigacja">
       <a href="jak-to-dziala/">Jak to działa</a>
-      <a href="#quiz">Znajdź firmę</a>
       <a href="#propy">Prop firmy</a>
       <a href="kalkulator/">Kalkulator</a>
       <a href="konta/">Moje konta</a>
@@ -36,39 +35,53 @@
 </header>
 
 <main>
-<section class="hero">
-  <div class="wrap">
-        <h1>Przewaga zaczyna się od liczb.</h1>
-    <p class="lead">Porównaj prop firmy futures i CFD w jednym miejscu i zobacz, które pasują do Twojego stylu handlu, zanim zapłacisz za challenge.</p>
-    <div class="cta">
-      <a class="btn primary" href="#propy">Porównaj prop firmy</a>
-      <a class="btn link" href="#quiz">Znajdź firmę dla siebie →</a>
-    </div>
+<section class="hero scena">
+  <canvas id="wPlotno" role="img" aria-label="Animowany wykres salda konta między limitem straty a celem zysku"></canvas>
+  <div class="wrap w-tyt">
+    <h1>Przewaga zaczyna się od liczb.</h1>
+    <p class="lead">Zobacz na wykresie, jak limit straty goni saldo konta w prop firmie. Wybierz firmę, ustaw ryzyko i uruchom symulację.</p>
   </div>
-</section>
-
-<section id="quiz" class="block alt">
-  <div class="wrap">
-    <div class="head">
-      <h2>Znajdź firmę dla siebie</h2>
-      <p>Cztery pytania i dostajesz trzy konta, które najlepiej pasują do Twojego stylu i budżetu. Bez zapisu i bez maila.</p>
+  <div class="wrap w-pulpit">
+    <p class="w-stan"><b id="wStan"></b> <span id="wOpis"></span></p>
+    <div class="w-dok">
+      <div id="wFirmy" class="w-firmy" role="group" aria-label="Firma"></div>
+      <div class="w-konto"><b id="wKonto"></b><span id="wLimit"></span></div>
+      <label class="w-ryzyko" for="wRyzyko"><span id="wRyzykoT">Ryzyko na transakcję</span><input id="wRyzyko" type="range" min="50" max="600" step="50" value="250"></label>
+      <button type="button" id="wLosuj" class="w-losuj">Losuj ponownie</button>
+      <div id="wKup" class="w-kup"></div>
     </div>
-    <div id="quizBox" class="quiz panel" aria-live="polite"></div>
+    <p class="w-nota"><b id="wSzanse"></b> Losowa symulacja, a nie prognoza ani wskazówka, jak handlować: 3 transakcje dziennie, 40% trafień, zysk 1,5 raza większy od ryzyka, czyli średnio wynik zerowy. Najwyżej 60 dni, bez limitu dziennego, prowizji i konsystencji.</p>
   </div>
 </section>
 
 <section id="propy" class="block">
   <div class="wrap">
     <div class="head">
-      <h2>Porównywarka prop firm</h2>
-      <p>Wybierz rodzaj firm, potem w karcie plan i wielkość konta. Najważniejsze nie jest to, jak szybko zaliczysz challenge, tylko czy zysk z dobrego dnia da się wypłacić. Dane: <span id="updated"></span>. Propy zmieniają reguły co kilka miesięcy, więc przed zakupem sprawdź help center firmy.</p>
+      <h2>Ile możesz stracić, a ile musisz zarobić</h2>
+      <p>Ustaw kryteria, a zobaczysz wszystkie firmy, które je spełniają, w kolejności alfabetycznej. To porównanie reguł, a nie ranking ani rekomendacja. Dane: <span id="updated"></span>. Propy zmieniają reguły co kilka miesięcy, więc przed zakupem sprawdź help center firmy.</p>
     </div>
+    <div id="quiz" class="kryteria">
     <div class="tabs" role="tablist" aria-label="Rodzaj firm">
       <button type="button" role="tab" id="tab-futures" data-kat="futures" aria-selected="true">Futures <span class="tc" id="tc-futures"></span></button>
       <button type="button" role="tab" id="tab-cfd" data-kat="cfd" aria-selected="false">CFD i krypto <span class="tc" id="tc-cfd"></span></button>
     </div>
     <p id="katInfo" class="katinfo"></p>
-    <div class="filters" role="group" aria-label="Filtry">
+    <div class="filters" role="group" aria-label="Kryteria">
+      <div class="fgroup f-konto" role="radiogroup" aria-label="Wielkość konta">
+        <span class="flabel">Konto</span>
+        <label class="chip"><input type="radio" name="wielkosc" value="0" checked> Każde</label>
+        <label class="chip"><input type="radio" name="wielkosc" value="25000"> 25K</label>
+        <label class="chip"><input type="radio" name="wielkosc" value="50000"> 50K</label>
+        <label class="chip"><input type="radio" name="wielkosc" value="100000"> 100K</label>
+        <label class="chip"><input type="radio" name="wielkosc" value="150000"> 150K i więcej</label>
+      </div>
+      <div class="fgroup f-budzet" role="radiogroup" aria-label="Cena konta">
+        <span class="flabel">Cena</span>
+        <label class="chip"><input type="radio" name="budzet" value="0" checked> Każda</label>
+        <label class="chip"><input type="radio" name="budzet" value="100"> Do $100</label>
+        <label class="chip"><input type="radio" name="budzet" value="200"> Do $200</label>
+        <label class="chip"><input type="radio" name="budzet" value="400"> Do $400</label>
+      </div>
       <div class="fgroup f-rynki">
         <span class="flabel">Rynki</span>
         <span id="fRynki" class="chips"></span>
@@ -83,20 +96,21 @@
       <div class="fgroup f-sort">
         <label class="flabel sr" for="sort">Sortuj</label>
         <select id="sort">
-          <option value="default">Sortuj: domyślnie</option>
+          <option value="default">Alfabetycznie</option>
           <option value="price">Cena rosnąco (wybrane konto)</option>
           <option value="dd">Koszt za 1 000 USD drawdownu</option>
-          <option value="celdd">Cel zysku / drawdown (najłatwiej)</option>
-          <option value="name">Nazwa A–Z</option>
+          <option value="celdd">Cel zysku / drawdown rosnąco</option>
         </select>
       </div>
       <button type="button" id="fWiecej" class="f-przycisk" aria-expanded="false">Więcej filtrów</button>
     </div>
+    </div>
+    <p class="klu"><span class="k-d">Maksymalny drawdown</span><span class="k-c">Cel zysku</span></p>
     <p id="count" class="muted small" aria-live="polite"></p>
     <div id="firms" class="cards"></div>
     <p id="cmpMsg" class="muted small" aria-live="polite"></p>
     <p class="note">Masz już konta w propach? W <a href="konta/">menedżerze kont</a> policzysz koszty, wypłaty i bilans netto.</p>
-    <p class="note"><b>Linki afiliacyjne.</b> Część przycisków to linki partnerskie. Jeśli kupisz przez nie challenge, Edge Capital może dostać prowizję, a Ty zwykle dostajesz rabat. Nie wpływa to na opis reguł.</p>
+    <p class="note"><b>Reklama.</b> Przyciski z dopiskiem „Reklama” to linki partnerskie. Jeśli kupisz przez nie challenge, Edge Capital może dostać prowizję. Nie wpływa to na kolejność firm ani na opis reguł.</p>
   </div>
 </section>
 
@@ -113,8 +127,17 @@
     <button type="button" id="cmpClose" class="btn link" aria-label="Zamknij porównanie">Zamknij</button>
   </div>
   <div class="cmpscroll"><table id="cmpTable" class="cmptable"></table></div>
-  <p class="small muted">Ceny uwzględniają trwające promocje. Koszt za 1 000 USD drawdownu to cena konta razem z opłatą aktywacyjną, podzielona przez jego maksymalny drawdown: im niższy, tym taniej kupujesz „miejsce na błąd”. Cel zysku / drawdown mówi, ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. Przy dwóch fazach pokazujemy obie, np. 100% + 50%. Im mniej, tym łatwiej.</p>
+  <p class="small muted">Ceny uwzględniają trwające promocje. Koszt za 1 000 USD drawdownu to cena konta razem z opłatą aktywacyjną, podzielona przez jego maksymalny drawdown: im niższy, tym taniej kupujesz „miejsce na błąd”. Cel zysku / drawdown mówi, ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. Przy dwóch fazach pokazujemy obie, np. 100% + 50%.</p>
 </dialog>
+
+<section class="narzedzia" aria-label="Narzędzia">
+  <div class="wrap">
+    <a href="kalkulator/"><b>Kalkulator</b><span>Wielkość pozycji i szanse na zaliczenie przy Twoich założeniach</span></a>
+    <a href="dziennik/"><b>Dziennik</b><span>Transakcje, statystyki i reguły challenge'u w jednym miejscu</span></a>
+    <a href="opinie/"><b>Opinie</b><span>Reguły, ceny i wypłaty każdej firmy osobno</span></a>
+    <a href="biblioteka/"><b>Biblioteka</b><span>Drawdown, konsystencja i wypłaty wyjaśnione po polsku</span></a>
+  </div>
+</section>
 
 <section id="alerty" class="block">
   <div class="wrap">
@@ -155,8 +178,9 @@
 </footer>
 
 <script src="assets/config.js?v=6f83eaf9"></script>
-<script src="assets/firms.js?v=79c2c20a"></script>
-<script src="assets/app.js?v=3a067941"></script>
+<script src="assets/firms.js?v=7d34afa4"></script>
+<script src="assets/app.js?v=1ee082a9"></script>
+<script src="assets/wykres.js?v=f83189db"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
