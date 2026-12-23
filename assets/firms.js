@@ -486,7 +486,7 @@ window.EC_promoDo = function (d) {
   return d ? "Do " + new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : "";
 };
 
-// Przycisk zakupu, wspólny dla wykresu i porównywarki. Kod promocyjny kopiuje się przy kliknięciu, a link partnerski ma dopisek „Reklama”.
+// Przycisk zakupu w porównywarce. Kod promocyjny kopiuje się przy kliknięciu, a link partnerski ma dopisek „Reklama”.
 window.EC_kup = function (f, p, a, bezCeny) {
   if (!f.link) return "";
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };

@@ -70,7 +70,6 @@
     $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
     $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa + ", 50K";
     $("wLimit").textContent = (statyczny() ? "Limit stoi w miejscu: " : wDniu() ? "Limit podnosi się w trakcie dnia: " : "Limit podnosi się na koniec dnia: ") + usd(o.a.dd);
-    $("wKup").innerHTML = window.EC_kup(o.f, o.p, o.a);
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;
     if (spokoj) rysuj(1e4); else raf = requestAnimationFrame(klatka);
@@ -91,6 +90,7 @@
   $("wFirmy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; o = konta[Array.prototype.indexOf.call($("wFirmy").children, b)]; start(); });
   $("wRyzyko").addEventListener("input", start);
   $("wLosuj").addEventListener("click", function () { ziarno = Math.random() * 1e9 | 0; start(); });
+  $("wWarunki").addEventListener("click", function () { window.EC_pokaz([o.f.nazwa, o.p.nazwa, o.a.r].join("|")); });
   if ("ResizeObserver" in window) new ResizeObserver(rozmiar).observe(cv); else window.addEventListener("resize", rozmiar);
   rozmiar(); start();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rozmiar);

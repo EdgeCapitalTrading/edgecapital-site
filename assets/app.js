@@ -480,6 +480,7 @@
     });
   })();
 
+  window.EC_pokaz = pokazKarte; // przycisk „Zobacz warunki” przy wykresie
   // wejście z kalkulatora: ?firma=…&plan=…&r=…
   var par = new URLSearchParams(location.search);
   if (par.get("firma")) window.addEventListener("load", function () {
