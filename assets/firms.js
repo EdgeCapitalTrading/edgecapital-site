@@ -247,8 +247,8 @@ window.EC_FIRMS = [
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont każdego typu",
     trustpilot: "https://www.trustpilot.com/review/www.phidiaspropfirm.com",
-    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
-    promoKod: "SNOWBALL", promoWar: "Dotyczy płatności jednorazowej.", promoDo: "2026-12-23T22:00:00Z",
+    zweryfikowano: "2026-12-24", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    promoKod: "SNOWBALL", promoWar: "Dotyczy płatności jednorazowej. Firma podawała koniec promocji na 23 grudnia, ale 24 grudnia nadal pokazywała te ceny. Sprawdź kwotę przed zapłatą.",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
