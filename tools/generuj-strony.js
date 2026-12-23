@@ -92,11 +92,13 @@ function faq(f) {
 
 var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
 var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
+// Obraz pokazywany, gdy ktoś wkleja link (Discord, X, Messenger). Te same znaczniki są w index.html, konta/ i dziennik/.
+var OG = '<meta property="og:image" content="' + SITE + '/assets/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Edge Capital, porównywarka prop firm">\n<meta name="twitter:card" content="summary_large_image">\n';
 function head(title, desc, url, depth, extra, sekcja) {
   var r = depth ? "../" : "";
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     "<title>" + esc(title) + "</title>\n" + '<meta name="description" content="' + esc(desc) + '">\n' +
-    '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' +
+    '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' + OG +
     '<link rel="canonical" href="' + url + '">\n<link rel="icon" href="' + r + 'assets/favicon.svg" type="image/svg+xml">\n' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">\n' +
@@ -211,7 +213,7 @@ function strona(f) {
 function indeks() {
   var url = SITE + "/opinie/";
   var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD i krypto"]];
-  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers, Vest, E8 Markets i Breakout.", url, 1, "", "opinie/") +
+  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, The5ers i innych firmach.", url, 1, "", "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
     "<h1>Opinie o prop firmach " + ROK + "</h1>" +
     '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł. Szukasz rabatu? Zobacz <a href="../kody-rabatowe/">aktualne kody</a>.</p></div>' +
@@ -299,7 +301,7 @@ function artykul(a) {
 }
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
-  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Biblioteka Edge Capital: proste wyjaśnienia pojęć prop tradingu po polsku. Drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety, skalowanie i słowniczek.", url, 1, "", "biblioteka/") +
+  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Pojęcia prop tradingu wyjaśnione po polsku: drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety i skalowanie. Ze słowniczkiem.", url, 1, "", "biblioteka/") +
     '<main class="block op lib">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Biblioteka</nav>' +
     "<h1>Biblioteka prop tradera</h1>" +
     '<p class="lead-s">Pojęcia i zasady prop tradingu wyjaśnione po polsku, na liczbach. Dla tych, którzy zaczynają, i dla tych, którym konta przepadają częściej, niż by chcieli.</p></div>' +
