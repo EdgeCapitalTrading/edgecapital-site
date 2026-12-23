@@ -639,7 +639,7 @@ h3{letter-spacing:-.02em}
 .kryteria select{background-color:#fff;border-color:#fff;color:var(--navy);min-height:42px}
 .f-reguly,.f-rynki{flex-basis:100%}
 .klu{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 6px;font-size:.92rem}
-.klu span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:4px;background:var(--navy);vertical-align:-2px}
+.klu span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:4px;background:var(--stopien);vertical-align:-2px}
 .klu .k-c::before{background:var(--mgla);box-shadow:inset 0 0 0 1px var(--line2)}
 #firms{display:block}
 .firma.card,.firma.card:hover{display:block;padding:0;border:0;border-top:2px solid var(--navy);border-radius:0;box-shadow:none;background:none}
@@ -649,7 +649,7 @@ h3{letter-spacing:-.02em}
 .kto h3{font-size:1.2rem;color:inherit;line-height:1.2}.kto p{margin:2px 0 0;font-size:.92rem}
 .os{display:flex;height:50px}
 .os i{display:flex;align-items:center;flex:1 1 0;min-width:max-content;padding:0 12px;font-style:normal;font-weight:600;font-size:.92rem;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .25s,color .25s}
-.os .d{justify-content:flex-end;background:var(--navy);color:#fff;border-radius:10px 0 0 10px}
+.os .d{justify-content:flex-end;background:var(--stopien);color:#fff;border-radius:10px 0 0 10px}
 .os .c{background:var(--mgla);color:var(--navy);border-radius:0 10px 10px 0}
 .os .sam{flex:0 1 auto}
 .cen{text-align:right;line-height:1.3}
@@ -662,8 +662,6 @@ h3{letter-spacing:-.02em}
 .akc2 [aria-pressed="true"]{text-decoration:none}
 .firma.on .wiersz,.firma.open .wiersz{background:var(--navy);color:#fff;padding:28px;margin-inline:-28px;border-radius:18px}
 .firma.on,.firma.on+.firma,.firma.open,.firma.open+.firma{border-top-color:transparent!important}
-.firma.on .os .d,.firma.open .os .d{background:#fff;color:var(--navy)}
-.firma.on .os .c,.firma.open .os .c{background:var(--stopien);color:#fff}
 .firma.on .akc .buy,.firma.open .akc .buy{background:var(--zakup);box-shadow:none}
 .wnetrze{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;gap:32px;align-items:start;padding:28px 0 44px}
 .wnetrze>div:first-child{display:grid;gap:16px}
