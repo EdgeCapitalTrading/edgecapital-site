@@ -27,6 +27,8 @@
 
   bezKodu: true przy firmie = nie pokazuj pola „Kod rabatowy wkrótce” (np. gdy kodu długo nie będzie)
 
+  partner: true przy firmie = "link" jest partnerski; przy przycisku pokazuje się wtedy dopisek „Reklama”
+
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
 */
 window.EC_UPDATED = "grudzień 2026";
@@ -140,7 +142,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Rise, karta, przelew (od 1 000 USD)",
     plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
-    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com/?fpr=EDGECAP",
+    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 30 dniach bez transakcji",
     plany: [
       { nazwa: "Rapid Daily", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / brak", konsFunded: false, minDni: "1", szybka: true,
@@ -321,7 +323,7 @@ window.EC_FIRMS = [
     wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Tylko indeksy US, wypłaty w krypto, brak licencji, krótka historia",
     trustpilot: "https://www.trustpilot.com/review/vestmarkets.com",
-    zweryfikowano: "2026-12-20", kod: "HJEDGDECAPITAL", rabat: "2,5% zniżki", link: "https://next.vestmarkets.com/r/hjedgdecapital",
+    zweryfikowano: "2026-12-20", kod: "HJEDGDECAPITAL", rabat: "2,5% zniżki", partner: true, link: "https://next.vestmarkets.com/r/hjedgdecapital",
     plany: [
       { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–95%",
         uwaga: "Cel i drawdown wybierasz przy zakupie, co zmienia cenę. Podziały zysku 70–95%.",
@@ -375,7 +377,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Confirmo, Rise",
     plusy: "Duży wybór planów i rozmiarów", minusy: "Limit szybkich transakcji: mniej niż 30% pozycji zamkniętych w 30 s",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
-    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", link: "https://fundednext.com/?fpr=EDGECAP",
+    zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
     plany: [
       { nazwa: "Stellar 2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false, skalowanie: true,
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
@@ -483,3 +485,17 @@ window.EC_aktywacja = function (p, a, katalogowa) {
 window.EC_promoDo = function (d) {
   return d ? "Do " + new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : "";
 };
+
+// Przycisk zakupu w porównywarce. Kod promocyjny kopiuje się przy kliknięciu, a link partnerski ma dopisek „Reklama”.
+window.EC_kup = function (f, p, a, bezCeny) {
+  if (!f.link) return "";
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var bez = /bez ewaluacji/.test(a.cel) || (p.celPct && !p.celPct.length), n = a.promo != null ? a.promo : a.cena;
+  var kwota = n == null ? "" : (f.waluta === "EUR" ? "€" : "$") + Number(n).toFixed(n % 1 ? 2 : 0).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  return '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener"' + (p.promoKod || f.kod ? ' data-schowek="' + esc(p.promoKod || f.kod) + '"' : "") + ">" +
+    (bez ? "Kup konto" : "Kup challenge") + (kwota && !bezCeny ? " za " + kwota : "") + "</a>" + (f.partner ? '<span class="reklama">Reklama</span>' : "");
+};
+if (typeof document !== "undefined") document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-schowek]");
+  if (b && navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-schowek")).catch(function () {});
+});

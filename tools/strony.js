@@ -67,7 +67,7 @@ module.exports = function (d) {
 </section>
 
 <section id="kRanking" class="kblok">
-  <h2>Które konto daje Ci największe szanse?</h2>
+  <h2>Inne konta przy tych samych założeniach</h2>
   <p id="kRankOpis" class="lead-s"></p>
   <div id="kSort" class="seg" role="group" aria-label="Kolejność"></div>
   <table class="krank">
@@ -222,13 +222,13 @@ module.exports = function (d) {
   ${pytania.map(function (x) { return '<details class="opfaq"><summary>' + x[0] + "</summary><p>" + x[1] + "</p></details>"; }).join("\n  ")}
 </section>
 
-<aside class="libcta"><div><b>Nie wiesz, którą firmę wybrać?</b><p>Odpowiedz na 4 pytania i zobacz 3 konta dopasowane do Ciebie.</p></div><a class="btn primary" href="../#quiz">Znajdź firmę</a></aside>
+<aside class="libcta"><div><b>Porównaj reguły prop firm</b><p>Ustaw rynek, wielkość konta i cenę, a zobaczysz firmy, które spełniają te kryteria.</p></div><a class="btn primary" href="../#quiz">Ustaw kryteria</a></aside>
 <p class="small muted op-src">Treść edukacyjna, a nie rekomendacja inwestycyjna. Reguły firm się zmieniają, więc przed zakupem sprawdź je na stronie wybranej firmy.</p>
 `;
 
   return [
     { katalog: "kalkulator", tytul: "Kalkulator konta prop futures: wielkość pozycji i szansa na zaliczenie · Edge Capital",
-      opis: "Wybierz konto prop futures i policz pozycję na NQ, ES, YM, RTY, złocie, ropie i walutach. Zobacz szansę na zaliczenie challenge'u, średni koszt i najlepsze konta dla Twojej strategii.",
+      opis: "Wybierz konto prop futures i policz pozycję na NQ, ES, YM, RTY, złocie, ropie i walutach. Zobacz szansę na zaliczenie challenge'u, średni koszt i porównaj konta przy tych samych założeniach.",
       skrypty: ["firms.js", "kalkulator.js"], html: kalkulator },
     { katalog: "jak-to-dziala", tytul: "Jak działa prop firma i challenge? Krok po kroku · Edge Capital",
       opis: "Czym jest prop firma, jak wygląda ewaluacja, konto funded i wypłata. Przykład na koncie 50K, najczęstsze błędy, prawdziwy koszt i różnica między futures a CFD.",
