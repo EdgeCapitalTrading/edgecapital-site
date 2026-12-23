@@ -30,7 +30,7 @@
 /* wykres */
 .ej-chart svg{width:100%;height:auto;display:block}
 .ej-grid{stroke:var(--line)}
-.ej-tick{font-size:11px;fill:var(--dim);font-family:Inter,system-ui,sans-serif}
+.ej-tick{font-size:11px;fill:var(--dim);font-family:"Instrument Sans",system-ui,sans-serif}
 .ej-line{fill:none;stroke:var(--navy,var(--text));stroke-width:2}
 .ej-area{fill:var(--navy,var(--text));opacity:.06}
 

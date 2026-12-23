@@ -10,8 +10,8 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/styles.css?v=d0b74870">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="../assets/styles.css?v=1ccc3e39">
 </head>
 <body>
 <header class="top">
@@ -20,7 +20,6 @@
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
     <nav id="mainnav" aria-label="Główna nawigacja">
       <a href="../jak-to-dziala/">Jak to działa</a>
-      <a href="../#quiz">Znajdź firmę</a>
       <a href="../#propy">Prop firmy</a>
       <a href="../kalkulator/">Kalkulator</a>
       <a href="../konta/">Moje konta</a>
@@ -33,18 +32,20 @@
 </header>
 
 <main class="block konto">
-  <div class="wrap k-wrap">
-    <div class="k-intro">
-      <p class="ej-kicker">Konto Edge Capital</p>
+  <div class="wrap">
+    <div class="pas">
+      <p class="k-kicker">Konto Edge Capital</p>
       <h1>Twoje dane na każdym urządzeniu</h1>
-      <p class="lead">Jedno darmowe konto na całą stronę. Dziennik i menedżer kont prop zapisują się w chmurze, więc otworzysz je na telefonie i komputerze.</p>
-      <ul class="k-perks">
-        <li>Dziennik i konta prop zsynchronizowane między urządzeniami</li>
-        <li>Dane z tej przeglądarki przeniesiesz na konto przy pierwszym logowaniu</li>
-        <li>Porównywarka i kalkulator działają dalej bez logowania</li>
-      </ul>
+      <p class="lead-s">Jedno darmowe konto na całą stronę. Dziennik i menedżer kont prop zapisują się w chmurze, więc otworzysz je na telefonie i komputerze.</p>
     </div>
-    <div id="konto-app" aria-live="polite"><p class="muted">Wczytuję…</p></div>
+    <div class="k-wrap">
+      <ul class="k-perks">
+        <li><b>Dziennik i konta prop</b> zsynchronizowane między telefonem a komputerem</li>
+        <li><b>To, co już wpisałeś</b> w tej przeglądarce, przeniesiesz na konto przy pierwszym logowaniu</li>
+        <li><b>Porównywarka i kalkulator</b> działają dalej bez logowania</li>
+      </ul>
+      <div id="konto-app" aria-live="polite"><p class="muted">Wczytuję…</p></div>
+    </div>
   </div>
 </main>
 

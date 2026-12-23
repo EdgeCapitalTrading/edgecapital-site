@@ -199,7 +199,7 @@ module.exports = [
 <p>Dla traderów indeksów US, którzy chcą przejrzystego rynku giełdowego, wolumenu i orderflow. Uważaj na trailing drawdown i reguły wypłat w funded.</p>
 <h2>Dla kogo CFD?</h2>
 <p>Dla tych, którzy handlują forex, złotem, DAX-em albo wieloma rynkami naraz, i chcą drobno dobierać wielkość pozycji. Statyczny drawdown w procentach daje więcej spokoju.</p>
-<p>Nie wiesz, co wybrać? <a href="../#quiz">Quiz „Znajdź firmę”</a> zaczyna od tego pytania.</p>`
+<p>W <a href="../#quiz">porównywarce</a> przełączysz się między firmami futures i CFD.</p>`
 },
 {
   slug: "jak-nie-spalic-konta", grupa: "Masz problem?", czas: 6, cta: "kalkulator",

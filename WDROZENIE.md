@@ -4,10 +4,10 @@ Strona jest statyczna (HTML, CSS, JS, bez serwera i bazy danych). Wystarczy wrzu
 
 ## Co jest w folderze
 
-- `index.html` – strona główna (quiz, porównywarka, alerty)
+- `index.html` – strona główna (wykres, kryteria i porównywarka, alerty)
 - `kalkulator/` i `jak-to-dziala/` – podstrony generowane z `tools/strony.js` (`node tools/generuj-strony.js`)
 - `assets/firms.js` – **dane prop firm. Tu wpisujesz ceny, kody rabatowe i linki afiliacyjne** (pola `cena`, `kod`, `rabat`, `link`)
-- `assets/app.js` – logika quizu i porównywarki; `assets/kalkulator.js` – kalkulator konta futures
+- `assets/app.js` – logika kryteriów i porównywarki; `assets/wykres.js` – symulacja na stronie głównej; `assets/kalkulator.js` – kalkulator konta futures
 - `assets/styles.css` – wygląd
 - `assets/favicon.svg` – ikonka w karcie przeglądarki
 
