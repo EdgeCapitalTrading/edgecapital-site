@@ -91,7 +91,7 @@ function faq(f) {
 }
 
 var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
-var NAV = [["Jak to działa", "jak-to-dziala/"], ["Znajdź firmę", "#quiz"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
+var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
 function head(title, desc, url, depth, extra, sekcja) {
   var r = depth ? "../" : "";
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
@@ -99,7 +99,7 @@ function head(title, desc, url, depth, extra, sekcja) {
     '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' +
     '<link rel="canonical" href="' + url + '">\n<link rel="icon" href="' + r + 'assets/favicon.svg" type="image/svg+xml">\n' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">\n' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
     '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n' +
     '    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>\n' +
@@ -177,14 +177,14 @@ function strona(f) {
   var code = f.kod
     ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>'
     : f.bezKodu || (pola.length && pola[0].kod) ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
-  var btn = f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "";
+  var btn = f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" + (f.partner ? '<span class="reklama">Reklama</span>' : "") : "";
 
   return head(title, desc, url, 1, extra, "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n' +
-    '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Opinie o prop firmach</a> › ' + esc(f.nazwa) + "</nav>" +
+    '<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Opinie o prop firmach</a> › ' + esc(f.nazwa) + "</nav>" +
     '<div class="ophead">' + logo(f, 56) +
     "<div><h1>" + esc(f.nazwa) + " opinie " + ROK + "</h1>" +
-    '<p class="lead-s">' + esc(f.typ) + " · " + esc(f.rynki.join(", ")) + ' · <span class="verified-i">dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</span></p></div></div>" +
+    '<p class="lead-s">' + esc(f.typ) + " · " + esc(f.rynki.join(", ")) + ' · <span class="verified-i">dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</span></p></div></div></div>" +
     '<div class="opgrid"><div class="opmain">' +
     "<h2>W skrócie</h2>" +
     '<div class="opsum"><div><h3>Plusy</h3><p>' + esc(f.plusy) + "</p></div><div><h3>Minusy</h3><p>" + esc(f.minusy) + "</p></div></div>" +
@@ -203,7 +203,7 @@ function strona(f) {
     promo + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
-    (f.link || f.kod ? '<p class="disc">Link partnerski: przy zakupie Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
+    (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
     SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
@@ -212,9 +212,9 @@ function indeks() {
   var url = SITE + "/opinie/";
   var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD i krypto"]];
   return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers, Vest, E8 Markets i Breakout.", url, 1, "", "opinie/") +
-    '<main class="block op">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
+    '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
     "<h1>Opinie o prop firmach " + ROK + "</h1>" +
-    '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł. Szukasz rabatu? Zobacz <a href="../kody-rabatowe/">aktualne kody</a>.</p>' +
+    '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł. Szukasz rabatu? Zobacz <a href="../kody-rabatowe/">aktualne kody</a>.</p></div>' +
     grupy.map(function (g) {
       return "<h2>" + g[1] + '</h2><div class="cards oplist">' + FIRMS.filter(function (f) { return f.kat === g[0]; }).map(function (f) {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
@@ -243,16 +243,16 @@ function kody() {
     return '<article class="card kodcard"' + (g && g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + '><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f, 40, true) + "</div>" +
       (g ? promobox(f, g) : '<div class="codebox"><span class="cl">Kod Edge Capital' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>') +
       '<p class="small muted">Sprawdzono ' + esc(dataPl(f.zweryfikowano)) + '. <a href="../opinie/' + slug(f.nazwa) + '.html">Reguły i ceny ' + esc(f.nazwa) + "</a></p>" +
-      (f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="' + (f.kod ? "sponsored " : "") + 'noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "") +
-      (f.kod ? '<p class="disc">Reklama · link partnerski ' + esc(f.nazwa.split(" ")[0]) + ". Przy zakupie Edge Capital może dostać prowizję.</p>" : "") + "</article>";
+      (f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="' + (f.partner ? "sponsored " : "") + 'noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "") +
+      (f.partner ? '<p class="disc">Reklama · link partnerski ' + esc(f.nazwa.split(" ")[0]) + ". Przy zakupie Edge Capital może dostać prowizję.</p>" : "") + "</article>";
   };
   var grupa = function (tytul, opis, l) {
     return l.length ? "<h2>" + tytul + '</h2><p class="muted">' + opis + '</p><div class="cards kodlist">' + l.map(karta).join("") + "</div>" : "";
   };
   return head("Kody rabatowe prop firm: " + okres, "Aktualne kody rabatowe i promocje prop firm futures i CFD: kod, cena po rabacie, warunki i termin. Każdy z datą sprawdzenia.", url, 1, "", "kody-rabatowe/") +
-    '<main class="block op">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Kody rabatowe</nav>' +
+    '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Kody rabatowe</nav>' +
     "<h1>Kody rabatowe prop firm: " + okres + "</h1>" +
-    '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p>' +
+    '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p></div>' +
     grupa("Kody Edge Capital", "Nasze kody partnerskie. Zakup z nimi wspiera ten serwis.", nasze) +
     grupa("Publiczne kody firm", "Kody ogłoszone dla wszystkich. Nie zarabiamy na nich. Najpierw te, które kończą się najwcześniej.", publiczne) +
     grupa("Promocje bez kodu", "Niższa cena naliczy się sama.", bezKodu) +
@@ -265,9 +265,9 @@ function kody() {
 var ARTS = require("./biblioteka.js"), SLOW = ARTS.slowniczek;
 var GRUPY = ["Podstawy", "Reguły", "Wypłaty i koszty", "Masz problem?"];
 var CTA = {
-  quiz: ["Nie wiesz, którą firmę wybrać?", "Odpowiedz na 4 pytania i zobacz 3 konta dopasowane do Ciebie.", "../#quiz", "Znajdź firmę"],
+  quiz: ["Porównaj reguły prop firm", "Ustaw rynek, wielkość konta i cenę, a zobaczysz firmy, które spełniają te kryteria.", "../#quiz", "Ustaw kryteria"],
   propy: ["Porównaj firmy po tych regułach", "Filtruj po drawdownie, konsystencji, wypłatach i skalowaniu.", "../#propy", "Otwórz porównywarkę"],
-  kalkulator: ["Policz bezpieczną pozycję", "Podaj drawdown, ryzyko i stop, a kalkulator pokaże liczbę kontraktów na Twoim koncie futures.", "../kalkulator/", "Otwórz kalkulator"],
+  kalkulator: ["Policz wielkość pozycji", "Podaj drawdown, ryzyko i stop, a kalkulator pokaże liczbę kontraktów na Twoim koncie futures.", "../kalkulator/", "Otwórz kalkulator"],
   matematyka: ["Policz swój koszt konta funded", "Symulacja pokaże szansę zaliczenia i oczekiwany koszt przy Twoich wynikach.", "../kalkulator/#szanse", "Policz challenge"]
 };
 function adres(a) { return a.przenies || a.slug + ".html"; }
@@ -287,9 +287,9 @@ function artykul(a) {
   var pow = (a.powiazane || []).map(function (sl) { return ARTS.filter(function (x) { return x.slug === sl; })[0]; }).filter(Boolean);
   return head(a.tytul + " · Edge Capital", a.opis, url, 1, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>\n", "biblioteka/") +
     '<main class="block op lib">\n  <div class="wrap">\n' +
-    '<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Biblioteka</a> › ' + esc(a.grupa) + "</nav>" +
-    '<article class="libart"><p class="libmeta">' + esc(a.grupa) + " · " + a.czas + " min czytania</p><h1>" + esc(a.tytul) + '</h1><p class="lead-s">' + esc(a.opis) + "</p>" +
-    '<div class="libbody">' + a.html + "</div>" +
+    '<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Biblioteka</a> › ' + esc(a.grupa) + "</nav>" +
+    '<p class="libmeta">' + esc(a.grupa) + " · " + a.czas + " min czytania</p><h1>" + esc(a.tytul) + '</h1><p class="lead-s">' + esc(a.opis) + "</p></div>" +
+    '<article class="libart"><div class="libbody">' + a.html + "</div>" +
     '<aside class="libcta"><div><b>' + esc(c[0]) + "</b><p>" + esc(c[1]) + '</p></div><a class="btn primary" href="' + c[2] + '">' + esc(c[3]) + "</a></aside>" +
     (pow.length ? '<h2 class="librel-h">Czytaj dalej</h2><div class="librel">' + pow.map(function (x) {
       return '<a href="' + adres(x) + '"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
@@ -300,9 +300,9 @@ function artykul(a) {
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
   return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Biblioteka Edge Capital: proste wyjaśnienia pojęć prop tradingu po polsku. Drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety, skalowanie i słowniczek.", url, 1, "", "biblioteka/") +
-    '<main class="block op lib">\n  <div class="wrap">\n<nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Biblioteka</nav>' +
+    '<main class="block op lib">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Biblioteka</nav>' +
     "<h1>Biblioteka prop tradera</h1>" +
-    '<p class="lead-s">Pojęcia i zasady prop tradingu wyjaśnione po polsku, na liczbach. Dla tych, którzy zaczynają, i dla tych, którym konta przepadają częściej, niż by chcieli.</p>' +
+    '<p class="lead-s">Pojęcia i zasady prop tradingu wyjaśnione po polsku, na liczbach. Dla tych, którzy zaczynają, i dla tych, którym konta przepadają częściej, niż by chcieli.</p></div>' +
     GRUPY.map(function (g) {
       var items = ARTS.filter(function (a) { return a.grupa === g; });
       if (!items.length) return "";
@@ -335,7 +335,7 @@ STRONY.forEach(function (x) {
   var ld = x.ld ? '<script type="application/ld+json">' + JSON.stringify(x.ld).replace(/</g, "\\u003c") + "</script>\n" : "";
   fs.mkdirSync(path.join(ROOT, x.katalog), { recursive: true });
   fs.writeFileSync(path.join(ROOT, x.katalog, "index.html"),
-    head(x.tytul, x.opis, SITE + "/" + x.katalog + "/", 1, ld, x.katalog + "/") + '<main class="block op">\n  <div class="wrap">\n' + x.html + "\n  </div>\n</main>\n" + foot(1) + skrypty + CF + "</body>\n</html>\n");
+    head(x.tytul, x.opis, SITE + "/" + x.katalog + "/", 1, ld, x.katalog + "/") + '<main class="block op">\n  <div class="wrap">\n' + x.html.replace(/(<nav class="crumbs[\s\S]*?<p class="lead-s">[\s\S]*?<\/p>)/, '<div class="pas">$1</div>') + "\n  </div>\n</main>\n" + foot(1) + skrypty + CF + "</body>\n</html>\n");
 });
 
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
