@@ -149,7 +149,7 @@ h1,h2,h3{color:var(--navy)}
 .nav nav a{color:#b8c4d6}.nav nav a:hover{color:#fff}
 .logo{color:#fff}.logo b{color:#34d399}
 /* Znak EC przed napisem (ten sam co w assets/favicon.svg). W tle, więc działa na każdej stronie bez zmian w HTML. */
-.logo{display:inline-block;font-size:1.15rem;line-height:28px;padding-left:35px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 7 50 50'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='11' d='M56 12.5H22Q11.5 12.5 11.5 23V41Q11.5 51.5 22 51.5H56'/%3E%3Cpath fill='%2334d399' d='M25 26.5H56V37.5H25Z'/%3E%3C/svg%3E") no-repeat left center/24px 24px}
+.logo{display:inline-block;font-size:1.15rem;line-height:28px;padding-left:35px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7 7 50 50'%3E%3Cg fill='none' stroke-width='10' stroke-linecap='round'%3E%3Cpath stroke='%23fff' d='M52 12H27Q12 12 12 27V37Q12 52 27 52H52'/%3E%3Cpath stroke='%2334d399' d='M30 32H52'/%3E%3C/g%3E%3C/svg%3E") no-repeat left center/24px 24px}
 .hero{background:var(--navy);border-bottom:3px solid var(--gold)}
 .hero h1{color:#fff;font-size:clamp(2.6rem,6.5vw,4.6rem);letter-spacing:-.04em}
 .hero .lead{color:#c3cede}
