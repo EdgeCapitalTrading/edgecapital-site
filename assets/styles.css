@@ -742,3 +742,9 @@ h3{letter-spacing:-.02em}
 .ej .ej-privacy{color:#d3deed;max-width:56ch}
 @media (max-width:820px){.pas::after,.ej-head::after{height:70px}.ej .ej-head{padding-bottom:96px}}
 .cen b small{font-size:1.15rem;letter-spacing:-.02em}
+/* kody rabatowe */
+.kodcard,.kodcard.card{border:0;background:var(--bg2);box-shadow:none;gap:12px}
+.kodcard h3{font-size:1.25rem}
+.kodcard p{margin:0}
+.kodcard .promobox{background:#fff}
+.kodcard .btn{margin-top:auto}
