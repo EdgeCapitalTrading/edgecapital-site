@@ -66,7 +66,7 @@
     var ryzyko = +$("wRyzyko").value, ok = 0;
     bieg = przebieg(ziarno, ryzyko);
     for (var i = 0; i < PROBY; i++) ok += przebieg(i * 7919 + 1, ryzyko).wynik === "cel";
-    $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 losowych prób.";
+    $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 symulacji.";
     $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
     $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa + ", 50K";
     $("wLimit").textContent = (statyczny() ? "Limit stoi w miejscu: " : wDniu() ? "Limit podnosi się w trakcie dnia: " : "Limit podnosi się na koniec dnia: ") + usd(o.a.dd);
