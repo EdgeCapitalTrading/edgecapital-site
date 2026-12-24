@@ -453,19 +453,22 @@
   (function () {
     var form = $("nlForm"); if (!form) return;
     var cfg = (window.EC_CONFIG && window.EC_CONFIG.newsletter) || {};
+    var adm = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
     var msg = $("nlMsg");
-    if (!cfg.action) {
+    // bez danych administratora w polityce prywatności nie zbieramy adresów
+    var gotowe = /^(kit|brevo)$/.test(cfg.provider) && cfg.action && adm.nazwa && adm.adres && adm.nip && adm.email;
+    if (!gotowe) {
       msg.textContent = "Zapisy ruszą wkrótce.";
       form.querySelector("button").disabled = true;
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!cfg.action) return;
+      if (!gotowe) return;
       var email = $("nlEmail").value.trim();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var data = new URLSearchParams();
-      if (cfg.provider === "mailerlite") {
-        data.append("fields[email]", email); data.append("ml-submit", "1"); data.append("anticsrf", "true");
+      if (cfg.provider === "kit") {
+        data.append("email_address", email);
       } else { // Brevo
         data.append("EMAIL", email); data.append("OPT_IN", "1"); data.append("email_address_check", ""); data.append("locale", "pl");
       }
@@ -473,7 +476,7 @@
       btn.disabled = true; msg.textContent = "Zapisuję…";
       fetch(cfg.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
         form.reset();
-        msg.textContent = "Dzięki! Sprawdź skrzynkę i potwierdź zapis w mailu od nas.";
+        msg.textContent = "Dzięki! Kliknij link w mailu od nas, żeby potwierdzić zapis. Jeśli go nie widzisz, sprawdź spam.";
       }, function () {
         msg.textContent = "Nie udało się zapisać. Spróbuj ponownie za chwilę.";
       }).then(function () { btn.disabled = false; });

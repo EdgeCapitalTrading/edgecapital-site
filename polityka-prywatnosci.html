@@ -33,11 +33,11 @@
     <p class="lead-s">Ta strona opisuje, jakie dane zbiera serwis edgecapital.pl i co z nimi robimy.</p></div>
 
     <h2>Administrator danych</h2>
-    <p>Administratorem danych jest <span id="admNazwa">Edge Capital</span>. W sprawach danych osobowych napisz na <span id="admEmail">adres podany w stopce wiadomości, którą od nas dostałeś</span>.</p>
+    <p>Administratorem danych jest <span data-adm="dane">Edge Capital</span>. W sprawach danych osobowych napisz na <span data-adm="email">adres podany w stopce wiadomości, którą od nas dostałeś</span>.</p>
 
     <h2>Co zbieramy</h2>
     <p>Strona nie używa plików cookie. Kalkulatory działają w Twojej przeglądarce i nie wysyłają żadnych danych.</p>
-    <p>Zbieramy dwa rodzaje danych: anonimowe statystyki odwiedzin (opis niżej) oraz adres e-mail, jeśli sam zapiszesz się na alerty o promocjach.</p>
+    <p>Zbieramy dwa rodzaje danych: anonimowe statystyki odwiedzin (opis niżej) oraz adres e-mail, jeśli sam zapiszesz się na alerty.</p>
 
     <h2>Statystyki odwiedzin</h2>
     <p>Żeby wiedzieć, ile osób odwiedza stronę i które podstrony są przydatne, używamy Cloudflare Web Analytics (dostawca: Cloudflare, Inc.).</p>
@@ -57,33 +57,28 @@
     <p>Transakcje, notatki i ustawienia dziennika zapisują się w pamięci Twojej przeglądarki (localStorage). Pliki CSV, które importujesz, czyta sama przeglądarka i nie wysyła ich na nasz serwer. Nie mamy dostępu do tych danych. Usuniesz je przyciskiem „Usuń wszystkie dane” w dzienniku albo czyszcząc dane strony w przeglądarce.</p>
     <p>Do przeliczenia wyniku na złote przeglądarka pobiera kursy USD z api.nbp.pl. Zapytanie zawiera tylko walutę i zakres dat, bez kwot i transakcji.</p>
 
-    <h2>Alerty o promocjach</h2>
+    <h2>Alerty e-mail</h2>
     <ul>
-      <li><b>Cel:</b> wysyłka wiadomości o promocjach prop firm i zmianach ich reguł.</li>
-      <li><b>Podstawa:</b> Twoja zgoda (art. 6 ust. 1 lit. a RODO). Możesz ją wycofać w każdej chwili, klikając link „wypisz się” w każdej wiadomości albo pisząc do nas. Wycofanie zgody nie wpływa na zgodność z prawem wcześniejszej wysyłki.</li>
-      <li><b>Jak długo:</b> do czasu wycofania zgody.</li>
-      <li><b>Kto przetwarza dane w naszym imieniu:</b> dostawca systemu newsletterowego (np. Brevo), z którym mamy umowę powierzenia przetwarzania danych.</li>
+      <li><b>Co zbieramy:</b> Twój adres e-mail oraz datę zapisu i potwierdzenia zgody. Dostawca wysyłki może też zapisać adres IP, z którego się zapisałeś, oraz informację, czy wiadomość została otwarta i czy kliknąłeś w niej link.</li>
+      <li><b>Cel:</b> wysyłka wiadomości o promocjach prop firm, zmianach ich reguł oraz nowościach i ofertach Edge Capital. Część wiadomości to reklama: zawierają linki partnerskie, za które możemy dostać prowizję. Oznaczamy je.</li>
+      <li><b>Podstawa:</b> Twoja zgoda (art. 6 ust. 1 lit. a RODO). Podanie adresu jest dobrowolne, ale bez niego nie wyślemy alertów. Zgodę możesz wycofać w każdej chwili, klikając link do wypisania się w każdej wiadomości albo pisząc do nas. Wycofanie zgody nie wpływa na zgodność z prawem wcześniejszej wysyłki.</li>
       <li><b>Potwierdzenie zapisu:</b> po zapisie dostaniesz maila z linkiem potwierdzającym. Bez kliknięcia nie wyślemy Ci żadnych alertów.</li>
+      <li><b>Jak długo:</b> adres do wysyłki trzymamy do wycofania zgody. Potem zostaje tylko zapis, że zgoda była i kiedy ją wycofano, do czasu przedawnienia ewentualnych roszczeń. Podstawą jest nasz prawnie uzasadniony interes, czyli możliwość wykazania zgody (art. 6 ust. 1 lit. f RODO).</li>
+      <li data-dostawca="brak"><b>Kto przetwarza dane w naszym imieniu:</b> dostawca systemu do wysyłki e-maili. Zapisy jeszcze nie ruszyły. Nazwę dostawcy podamy tu przed ich uruchomieniem.</li>
+      <li data-dostawca="kit" hidden><b>Kto przetwarza dane w naszym imieniu:</b> Kit (kit.com), dostawca systemu do wysyłki e-maili z USA, na podstawie umowy powierzenia przetwarzania danych. Dane trafiają poza EOG, do USA. Kit uczestniczy w programie EU-U.S. Data Privacy Framework i stosuje standardowe klauzule umowne zatwierdzone przez Komisję Europejską.</li>
+      <li data-dostawca="brevo" hidden><b>Kto przetwarza dane w naszym imieniu:</b> Brevo (Paryż, Francja), dostawca systemu do wysyłki e-maili, na podstawie umowy powierzenia przetwarzania danych. Według Brevo dane są przechowywane w UE, ale jego podwykonawcy mogą mieć do nich dostęp spoza EOG, między innymi z USA i Indii, z zastosowaniem odpowiednich zabezpieczeń.</li>
+      <li><b>Decyzje automatyczne:</b> nie podejmujemy ich na podstawie Twoich danych.</li>
     </ul>
 
     <h2>Twoje prawa</h2>
-    <p>Masz prawo do dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także do wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</p>
+    <p>Masz prawo do dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, do sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie, a także do wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</p>
 
-    <p class="small muted">Ostatnia aktualizacja: 21 grudnia 2026.</p>
+    <p class="small muted">Ostatnia aktualizacja: 24 grudnia 2026.</p>
   </div>
 </main>
-<script src="assets/config.js?v=6f83eaf9"></script>
+<script src="assets/config.js?v=0b07a3cd"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
-<script>
-  (function () {
-    var a = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
-    if (a.nazwa) document.getElementById("admNazwa").textContent = a.nazwa;
-    if (a.email) {
-      var l = document.createElement("a"); l.href = "mailto:" + a.email; l.textContent = a.email;
-      var s = document.getElementById("admEmail"); s.textContent = ""; s.appendChild(l);
-    }
-  })();
-</script>
+<script src="assets/administrator.js?v=841d2e0b"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
