@@ -28,7 +28,7 @@
   var firmy = (window.EC_FIRMS || []).filter(function (f) {
     return f.plany.some(function (p) { return p.konta.some(function (a) { return a.kontr; }); });
   });
-  var st = { f: firmy[0], p: firmy[0].plany[0], a: null, sort: "szansa", wszystkie: false, otwarte: {} };
+  var st = { f: firmy[0], p: firmy[0].plany[0], a: null, sort: "nazwa", wszystkie: false, otwarte: {} };
   var ryzykoReczne = false, wyniki = [], bieg = 0, czeka;
 
   function blisko(p, r) { return p.konta.reduce(function (b, a) { return Math.abs(a.r - r) < Math.abs(b.r - r) ? a : b; }); }
@@ -256,6 +256,7 @@
   function ranking() {
     var koszt = function (k) { return k.w.koszt == null ? Infinity : k.w.koszt; };
     var l = wyniki.slice().sort(function (x, y) {
+      if (st.sort === "nazwa") return (x.f.nazwa + " " + x.p.nazwa).localeCompare(y.f.nazwa + " " + y.p.nazwa, "pl");
       var s = y.w.p - x.w.p, c = koszt(x) === koszt(y) ? 0 : koszt(x) - koszt(y);
       return st.sort === "koszt" ? c || s : s || c;
     });
@@ -264,7 +265,7 @@
     if (moje && widac.indexOf(moje) < 0) widac = widac.concat([moje]);
     $("kLista").innerHTML = widac.map(function (k) {
       var id = [k.f.nazwa, k.p.nazwa, k.a.r].join("|"), otw = !!st.otwarte[id];
-      return '<tr class="' + (k === moje ? "moje" : "") + '"><td class="nr">' + (l.indexOf(k) + 1) + '</td><th scope="row"><button type="button" data-k="' + esc(id) + '">' +
+      return '<tr class="' + (k === moje ? "moje" : "") + '"><td class="nr">' + (st.sort === "nazwa" ? "" : l.indexOf(k) + 1) + '</td><th scope="row"><button type="button" data-k="' + esc(id) + '">' +
         esc(k.f.nazwa + " " + k.p.nazwa) + (k === moje ? ' <span class="twoje">wybrane</span>' : "") + "</button><small>cel " + usd(k.a.cel) + ", drawdown " + usd(k.a.dd) + " " + (k.p.dd === "statyczny" ? "statyczny" : k.p.ddOpis.replace("Trailing", "trailing")) + "</small>" +
         (k.w.obnizone ? '<small class="obn">ryzyko obniżone do ' + usd(k.w.ryzyko) + ", bo limit dzienny to " + usd(k.a.dzien) + "</small>" : "") + skrotOgr(k.p, k.a) +
         '<button type="button" class="kogr-b" data-o="' + esc(id) + '" aria-expanded="' + otw + '">Wszystkie ograniczenia</button></th>' +
@@ -273,7 +274,7 @@
     }).join("");
     $("kWszystkie").hidden = l.length <= 6;
     $("kWszystkie").textContent = st.wszystkie ? "Pokaż mniej" : "Pokaż wszystkie (" + l.length + ")";
-    seg("kSort", [["szansa", "Największa szansa"], ["koszt", "Najniższy koszt"]], st.sort);
+    seg("kSort", [["nazwa", "Alfabetycznie"], ["szansa", "Według szansy"], ["koszt", "Według kosztu"]], st.sort);
   }
 
   function licz() {
