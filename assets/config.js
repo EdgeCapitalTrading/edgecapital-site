@@ -20,6 +20,6 @@
   Wszędzie indziej używamy samej marki „Edge Capital”. Dane pojawią się na stronie, gdy wypełnione są wszystkie pola.
 */
 window.EC_CONFIG = {
-  newsletter: { provider: "", action: "" },
+  newsletter: { provider: "kit", action: "" },
   administrator: { nazwa: "", adres: "", nip: "", email: "" }
 };
