@@ -6,7 +6,8 @@
   Do tego czasu formularz pokazuje „Zapisy ruszą wkrótce” i nic nie wysyła.
 
   provider: "kit" (kit.com)
-    1. Grow → Landing Pages & Forms → nowy formularz typu Inline, potwierdzenie zapisu mailem (double opt-in) włączone.
+    1. Audience growth → Landing Pages & Forms → New → Form → Inline. W Settings → Confirmation email włącz mail
+       potwierdzający i zostaw wyłączone automatyczne potwierdzanie nowych osób (auto-confirm). Potem Save & Publish.
     2. action: https://app.kit.com/forms/<numer formularza>/subscriptions (numer jest w adresie edytora formularza).
   provider: "brevo" (brevo.com)
     Uwaga: regulamin Brevo wyklucza treści związane z forexem. Przed startem potrzebna jest ich pisemna zgoda.
