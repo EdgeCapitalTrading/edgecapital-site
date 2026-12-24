@@ -19,7 +19,7 @@ Dopóki w `assets/config.js` nie ma adresu projektu, strona nie pokazuje przycis
 
 Wbudowana poczta Supabase wysyła tylko 2 e-maile na godzinę na cały projekt i nie pozwala w darmowym planie zmienić treści na polską.
 Dlatego potwierdzenia i linki do logowania wysyłamy przez Resend: darmowo do 3000 e-maili miesięcznie i 100 dziennie, 1 domena.
-Brevo odpada, bo jego zasady wykluczają wszystko, co dotyczy forexu („All forex trading related”), także przy e-mailach transakcyjnych.
+Brevo odpada, bo jego zasady wykluczają wszystko, co dotyczy forexu („All forex trading related”) i nie robią wyjątku dla e-maili transakcyjnych.
 
 1. Załóż konto na resend.com. W **Domains → Add Domain** wpisz `edgecapital.pl` i dodaj pokazane rekordy w strefie DNS w OVH (Web Cloud → Nazwy domen → edgecapital.pl → Strefa DNS). Poczekaj, aż Resend pokaże domenę jako zweryfikowaną.
 2. W Resend: **API Keys → Create API Key**, uprawnienie „Sending access”, tylko dla domeny edgecapital.pl. Skopiuj klucz i wklej go od razu w Supabase (krok 3). Nie wysyłaj go nikomu.
