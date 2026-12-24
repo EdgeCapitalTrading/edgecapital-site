@@ -15,17 +15,18 @@ Dopóki w `assets/config.js` nie ma adresu projektu, strona nie pokazuje przycis
 - Site URL: `https://edgecapital.pl`
 - Redirect URLs: dodaj `https://edgecapital.pl/konto/` oraz `https://www.edgecapital.pl/konto/`
 
-## 3. E-maile z edgecapital.pl przez Brevo (wymagane przed startem)
+## 3. E-maile z edgecapital.pl przez Resend (wymagane przed startem)
 
 Wbudowana poczta Supabase wysyła tylko 2 e-maile na godzinę na cały projekt i nie pozwala w darmowym planie zmienić treści na polską.
-Dlatego potwierdzenia i linki wysyłamy przez Brevo:
+Dlatego potwierdzenia i linki do logowania wysyłamy przez Resend: darmowo do 3000 e-maili miesięcznie i 100 dziennie, 1 domena.
+Brevo odpada, bo jego zasady wykluczają wszystko, co dotyczy forexu („All forex trading related”), także przy e-mailach transakcyjnych.
 
-1. W Brevo: **Senders, Domains & Dedicated IPs → Domains** dodaj `edgecapital.pl` i wpisz pokazane rekordy w strefie DNS w OVH (Web Cloud → Nazwy domen → edgecapital.pl → Strefa DNS). Poczekaj, aż Brevo pokaże domenę jako zweryfikowaną.
-2. W Brevo: **Settings → SMTP & API → SMTP** skopiuj login SMTP i kliknij **Generate SMTP key**.
+1. Załóż konto na resend.com. W **Domains → Add Domain** wpisz `edgecapital.pl` i dodaj pokazane rekordy w strefie DNS w OVH (Web Cloud → Nazwy domen → edgecapital.pl → Strefa DNS). Poczekaj, aż Resend pokaże domenę jako zweryfikowaną.
+2. W Resend: **API Keys → Create API Key**, uprawnienie „Sending access”, tylko dla domeny edgecapital.pl. Skopiuj klucz i wklej go od razu w Supabase (krok 3). Nie wysyłaj go nikomu.
 3. W Supabase: **Authentication → Emails → SMTP Settings**, włącz **Enable custom SMTP**:
    - Sender email: `konto@edgecapital.pl`, sender name: `Edge Capital`
-   - Host: `smtp-relay.brevo.com`, port: `587`
-   - Username: login SMTP z Brevo, password: klucz SMTP z Brevo
+   - Host: `smtp.resend.com`, port: `465`
+   - Username: `resend`, password: klucz API z Resend
 4. **Authentication → Rate Limits**: limit e-maili ustaw na 30 na godzinę (wystarczy na start).
 5. **Authentication → Emails → Templates**: wklej polskie treści z sekcji niżej.
 
