@@ -19,6 +19,23 @@
 "use strict";
 module.exports = [
   {
+    firma: "Phidias", data: "2026-12-25", dataTyp: "wykryto", typ: "cena",
+    tytul: "Kod XMAS zamiast SNOWBALL, ceny bez zmian",
+    zmiany: [
+      ["Kod promocyjny", "SNOWBALL", "XMAS"],
+      ["Koniec promocji podany przez firmę", "23 grudnia, 23:00", "31 grudnia, 23:00"]
+    ],
+    uwaga: "Rabat to nadal do 80% przy płatności jednorazowej. Godziny według czasu polskiego.",
+    zrodlo: "https://phidiaspropfirm.com/accounts"
+  },
+  {
+    firma: "Tradeify", data: "2026-12-24", dataTyp: "wykryto", typ: "cena",
+    tytul: "Rabat 35% z kodem FINAL na trzy plany",
+    zmiany: [["Select, Growth Gauntlet i Miami", "30% z kodem DEC", "35% z kodem FINAL"]],
+    uwaga: "Lightning zostaje z kodem DEC i rabatem 30%. Firma podaje koniec na 1 stycznia, 05:59 czasu polskiego.",
+    zrodlo: "https://tradeify.co"
+  },
+  {
     firma: "FTMO Futures", data: "2026-12-22", dataTyp: "obowiazuje", typ: "wyplaty",
     tytul: "Wypłata zależy od konsystencji, a nie od liczby dni z zyskiem",
     zmiany: [
