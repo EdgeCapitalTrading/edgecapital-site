@@ -444,13 +444,8 @@
           ? '<span class="cmpkod">' + (kod ? "Kod <b>" + esc(kod) + "</b> skopiuje się sam" : "&nbsp;") + "</span>" + btn
           : '<span class="cmpkod">&nbsp;</span><span class="muted">Kup na stronie firmy</span>') + "</td>";
       }).join("") + "</tr></tfoot>";
-    // jeden wspólny opis pod przyciskami: wymienia z nazwy firmy z linkiem partnerskim
-    var partnerzy = [];
-    cols.forEach(function (c) { var n = c.f.nazwa; if (c.f.link && c.f.partner && partnerzy.indexOf(n) < 0) partnerzy.push(n); });
-    var lista = partnerzy.length < 2 ? partnerzy.join("") : partnerzy.slice(0, -1).join(", ") + " i " + partnerzy[partnerzy.length - 1];
-    $("cmpDisc").textContent = (partnerzy.length
-      ? "Reklama: " + (partnerzy.length > 1 ? "linki do " + lista + " są partnerskie" : "link do " + lista + " jest partnerski") + ". Za zakup przez " + (partnerzy.length > 1 ? "nie" : "niego") + " Edge Capital może dostać prowizję. "
-      : "") + "Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
+    // jeden wspólny opis pod przyciskami
+    $("cmpDisc").textContent = "Reklama: linki na tej stronie mogą być partnerskie, za zakup Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
   }
   $("cmpShow").addEventListener("click", function () {
     renderCmpTable();

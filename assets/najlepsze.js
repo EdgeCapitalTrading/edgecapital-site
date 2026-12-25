@@ -34,10 +34,8 @@
   var logo = function (f) {
     return f.logo ? '<img class="nlogo" src="' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : '<span class="nlogo mono">' + esc(f.nazwa.charAt(0)) + "</span>";
   };
-  var partnerzy = [];
   box.querySelector(".nlista").innerHTML = top.map(function (x) {
     var f = x.f, p = x.p, a = x.a, kod = p.promoKod || f.kod;
-    if (f.partner && partnerzy.indexOf(f.nazwa) < 0) partnerzy.push(f.nazwa);
     var pct = Math.round((1 - a.promo / a.cena) * 100);
     return '<article class="ncard" data-firm="' + esc(f.nazwa) + '">' +
       '<div class="ntop">' + logo(f) + "<div><h3>" + esc(f.nazwa) + "</h3><p>" + esc(p.nazwa) + ", konto 50K</p></div></div>" +
@@ -48,10 +46,7 @@
       window.EC_kup(f, p, a).replace(/<span class="reklama">[^<]*<\/span>/, "") +
       "</article>";
   }).join("");
-  var lista = partnerzy.length < 2 ? partnerzy.join("") : partnerzy.slice(0, -1).join(", ") + " i " + partnerzy[partnerzy.length - 1];
-  box.querySelector(".ndisc").textContent = (partnerzy.length
-    ? "Reklama: " + (partnerzy.length > 1 ? "linki do " + lista + " są partnerskie" : "link do " + lista + " jest partnerski") + ". Za zakup przez " + (partnerzy.length > 1 ? "nie" : "niego") + " Edge Capital może dostać prowizję, ale nie wpływa to na wybór promocji. "
-    : "") + "Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
+  box.querySelector(".ndisc").textContent = "Reklama: linki na tej stronie mogą być partnerskie, za zakup Edge Capital może dostać prowizję. Nie wpływa to na wybór promocji. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
   box.hidden = false;
   box.addEventListener("click", function (e) {
     var c = e.target.closest("button[data-code]"); if (!c) return;
