@@ -8,19 +8,39 @@
   var x = cv.getContext("2d"), hero = cv.parentNode;
   var spokoj = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DNI = 60, NA_DZIEN = 3, TRAFIENIA = 0.4, ZYSK = 1.5, PROBY = 1000;
-  // konta 50K do wyboru: [firma, plan]
+  // firmy do wyboru: [firma, plan]; do tego dochodzą firmy z działającą promocją na danym rozmiarze konta
   var WYBOR = [["Apex", "EOD"], ["Phidias", "Express to Live"], ["Lucid", "LucidFlex"], ["FTMO Futures", "Growth"], ["Tradeify", "Growth Gauntlet"], ["FundedNext Futures", "Rapid Daily"]];
+  var ROZMIARY = [50000, 100000], MAX_FIRM = 6;
 
   var usd = function (n) { var d = n % 1 ? 2 : 0, p = Number(n).toFixed(d).split("."); return "$" + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + p[1] : ""); };
-  var konta = WYBOR.map(function (w) {
-    var k = null;
-    window.EC_FIRMS.forEach(function (f) {
-      if (f.nazwa === w[0]) f.plany.forEach(function (p) {
-        if (p.nazwa === w[1]) p.konta.forEach(function (a) { if (a.r === 50000 && typeof a.cel === "number" && typeof a.dd === "number" && a.cena != null) k = { f: f, p: p, a: a }; });
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var kSize = function (r) { return r / 1000 + "K"; };
+  var doUsd = function (f, n) { return f.waluta === "EUR" ? n * (window.EC_EURUSD || 1) : n; };
+  // kryterium najlepszej promocji: najniższy koszt za 1 000 USD drawdownu, z ceną po rabacie i opłatą aktywacyjną
+  var wynikPromo = function (k) { return k.a.promo == null ? null : (doUsd(k.f, k.a.promo) + window.EC_aktywacja(k.p, k.a)) / k.a.dd * 1000; };
+  var pasuje = function (p, a, r) { return a.r === r && typeof a.cel === "number" && typeof a.dd === "number" && a.cena != null && !p.abonament; };
+
+  function listaKont(r) {
+    var l = [], naj = null;
+    WYBOR.forEach(function (w) {
+      window.EC_FIRMS.forEach(function (f) {
+        if (f.nazwa === w[0]) f.plany.forEach(function (p) { if (p.nazwa === w[1]) p.konta.forEach(function (a) { if (pasuje(p, a, r)) l.push({ f: f, p: p, a: a }); }); });
       });
     });
-    return k;
-  }).filter(Boolean);
+    // inne firmy z promocją: najkorzystniejszy plan danej firmy
+    window.EC_FIRMS.forEach(function (f) {
+      if (!f.link || !f.logo || l.some(function (k) { return k.f === f; })) return;
+      var b = null;
+      f.plany.forEach(function (p) { p.konta.forEach(function (a) { if (!pasuje(p, a, r)) return; var k = { f: f, p: p, a: a }, w = wynikPromo(k); if (w != null && (!b || w < b.w)) { b = k; b.w = w; } }); });
+      if (b) l.push(b);
+    });
+    l.forEach(function (k) { var w = wynikPromo(k); if (w != null && (!naj || w < wynikPromo(naj))) naj = k; });
+    if (naj) { l.splice(l.indexOf(naj), 1); l.unshift(naj); }
+    l = l.slice(0, MAX_FIRM);
+    return { l: l, naj: naj };
+  }
+
+  var rozm = ROZMIARY[0], lista = listaKont(rozm), konta = lista.l;
   if (!konta.length) return;
 
   var o = konta[0], ziarno = Math.random() * 1e9 | 0, bieg, t0 = 0, raf = 0, W = 0, H = 0, lewa = 0, gora = 0, dol = 0;
@@ -68,9 +88,11 @@
     for (var i = 0; i < PROBY; i++) ok += przebieg(i * 7919 + 1, ryzyko).wynik === "cel";
     $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 symulacji.";
     $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
-    $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa + ", 50K";
+    $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa + ", " + kSize(o.a.r);
+    promo();
     $("wLimit").textContent = (statyczny() ? "Limit stoi w miejscu: " : wDniu() ? "Limit podnosi się w trakcie dnia: " : "Limit podnosi się na koniec dnia: ") + usd(o.a.dd);
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
+    Array.prototype.forEach.call($("wRozm").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.r === rozm)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;
     if (spokoj) rysuj(1e4); else raf = requestAnimationFrame(klatka);
   }
@@ -86,8 +108,37 @@
     if (bieg && !raf) rysuj(1e4);
   }
 
-  $("wFirmy").innerHTML = konta.map(function (k) { return '<button type="button" aria-label="' + k.f.nazwa + '"><img class="flogo" src="' + k.f.logo + '" alt="" width="42" height="42"></button>'; }).join("");
+  // promocja wybranej firmy: cena po rabacie, kod i przycisk „Sprawdź” do firmy
+  function promo() {
+    var f = o.f, p = o.p, a = o.a, kod = p.promoKod || f.kod, el = $("wPromo");
+    $("wDok").setAttribute("data-firm", f.nazwa);
+    el.innerHTML = (o === lista.naj ? '<span class="w-naj">Najlepsza promocja teraz</span>' : "") +
+      (a.promo != null ? "<b>" + usd(a.promo) + "</b> <s>" + usd(a.cena) + "</s>" : "<b>" + usd(a.cena) + "</b>") +
+      (kod ? ' · kod <code>' + esc(kod) + '</code> <button type="button" class="w-kopiuj" data-code="' + esc(kod) + '">Kopiuj</button>' : "") +
+      (a.promo != null && p.promoDo ? ' <span class="w-do">do ' + esc(new Date(p.promoDo).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" })) + "</span>" : "");
+    var b = $("wSprawdz");
+    if (f.link) {
+      b.hidden = false; b.href = f.link; b.rel = (f.partner ? "sponsored " : "") + "noopener";
+      if (kod) b.setAttribute("data-schowek", kod); else b.removeAttribute("data-schowek");
+    } else b.hidden = true;
+  }
+  function przyciski() {
+    $("wFirmy").innerHTML = konta.map(function (k) { return '<button type="button" aria-label="' + esc(k.f.nazwa) + (k === lista.naj ? ", najlepsza promocja teraz" : "") + '"' + (k === lista.naj ? ' class="naj"' : "") + '><img class="flogo" src="' + esc(k.f.logo) + '" alt="" width="42" height="42"></button>'; }).join("");
+  }
+  przyciski();
+  $("wRozm").innerHTML = ROZMIARY.map(function (r) { return '<button type="button" data-r="' + r + '">' + kSize(r) + "</button>"; }).join("");
+  $("wRozm").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || +b.dataset.r === rozm) return;
+    var firma = o.f; rozm = +b.dataset.r; lista = listaKont(rozm); konta = lista.l;
+    o = konta.filter(function (k) { return k.f === firma; })[0] || konta[0];
+    przyciski(); start();
+  });
   $("wFirmy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; o = konta[Array.prototype.indexOf.call($("wFirmy").children, b)]; start(); });
+  $("wPromo").addEventListener("click", function (e) {
+    var c = e.target.closest("button[data-code]"); if (!c) return;
+    var done = function () { c.textContent = "Skopiowano ✓"; setTimeout(function () { c.textContent = "Kopiuj"; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(c.getAttribute("data-code")).then(done, done); else done();
+  });
   $("wRyzyko").addEventListener("input", start);
   $("wLosuj").addEventListener("click", function () { ziarno = Math.random() * 1e9 | 0; start(); });
   $("wWarunki").addEventListener("click", function () { window.EC_pokaz([o.f.nazwa, o.p.nazwa, o.a.r].join("|")); });

@@ -778,32 +778,32 @@ h3{letter-spacing:-.02em}
 .cmpdisc{margin:12px 0 0;padding:10px 14px;font-size:.84rem;line-height:1.5;color:var(--muted);background:var(--bg2);border-left:3px solid var(--navy);border-radius:0 8px 8px 0}
 @media (max-width:600px){.cmpkup .btn.buy{white-space:normal}}
 
-/* Najlepsze promocje teraz (góra strony głównej) */
-.najlepsze{background:var(--bg2);padding:22px 0 18px;border-bottom:1px solid var(--line)}
-.nhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.najlepsze h2{margin:0;font-size:1.35rem;color:var(--navy)}
-.nall{font-size:.9rem;font-weight:600;color:var(--navy)}
-.nkryt{margin:6px 0 14px;font-size:.84rem;color:var(--muted);max-width:820px}
-.nlista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ncard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-.ntop{display:flex;align-items:center;gap:10px}
-.ntop h3{margin:0;font-size:1.02rem;color:var(--navy)}
-.ntop p{margin:0;font-size:.82rem;color:var(--muted)}
-.nlogo{width:40px;height:40px;border-radius:9px;object-fit:contain;flex:none;border:1px solid var(--line)}
-.nlogo.mono{display:grid;place-items:center;background:var(--navy);color:#fff;font-weight:700}
-.ncena{margin:4px 0 0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.ncena b{font-size:1.6rem;color:var(--navy);letter-spacing:-.02em}
-.ncena s{color:var(--dim);font-size:.9rem}
-.ncena span{font-size:.8rem;font-weight:700;color:var(--navy);background:rgba(11,31,58,.07);padding:2px 7px;border-radius:999px}
-.nopis,.ndo{margin:0;font-size:.8rem;color:var(--muted)}
-.nkod{margin:2px 0 0;display:flex;align-items:center;gap:8px;font-size:.84rem}
-.nkod code{font-weight:700;color:var(--navy);letter-spacing:.04em}
-.nkod .copy{margin-left:auto}
-.ncard .btn.buy{margin-top:auto;display:flex;justify-content:center;width:100%}
-.ndisc{margin:12px 0 0;font-size:.78rem;color:var(--dim)}
+/* promocja przy symulacji */
+.w-rozm{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg2)}
+.w-rozm button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--navy);font:600 .88rem "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.w-rozm button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.w-firmy button.naj{position:relative}
+.w-firmy button.naj::after{content:"★";position:absolute;top:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:#34d399;color:var(--navy);font-size:11px;line-height:18px;text-align:center}
+.w-konto .w-promo{font-size:.88rem;color:var(--navy)}
+.w-promo b{font-size:1rem}
+.w-promo s{color:var(--dim)}
+.w-promo code{font-weight:700;letter-spacing:.03em}
+.w-naj{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:#34d399;color:var(--navy);font-size:.72rem;font-weight:700;vertical-align:1px}
+.w-kopiuj{min-height:0;padding:2px 8px;border:0;border-radius:6px;background:var(--navy);color:#fff;font:600 .74rem "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.w-do{color:var(--muted);font-size:.8rem}
+.w-kup{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.w-kup .btn.buy{display:flex;align-items:center;justify-content:center}
+.w-war{border:0;background:none;color:var(--navy);font:600 .84rem "Instrument Sans",system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:2px}
+.w-nota a{color:#fff}
+.w-konto{flex:1 1 250px}
+.w-naj{white-space:nowrap}
+.w-promo .w-kopiuj{white-space:nowrap}
 @media (max-width:820px){
-  .nlista{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -24px;padding-left:24px;padding-right:24px;scroll-padding:0 24px}
-  .ncard{scroll-snap-align:start}
-  .najlepsze h2{font-size:1.15rem}
+  .w-tyt{padding-bottom:150px}
+  .w-stan{min-height:0;margin-bottom:8px}
+  .w-stan b{font-size:1.6rem}
+  .w-dok{gap:10px 12px;padding:10px 12px}
+  .w-rozm{flex-basis:auto!important}
+  .w-firmy{flex:1 1 0!important;min-width:0}
+  .w-losuj,.w-kup .btn{min-height:46px}
 }
-.nkod .copy{min-height:30px;padding:0 12px;border:0;border-radius:6px;background:var(--navy);color:#fff;font:600 .78rem "Instrument Sans",system-ui,sans-serif;cursor:pointer}
