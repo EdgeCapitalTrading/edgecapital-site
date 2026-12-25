@@ -714,7 +714,7 @@ h3{letter-spacing:-.02em}
 .pas .ophead{margin:12px 0 0;gap:20px}.pas .ophead h1{margin:0 0 8px}.pas .ophead .flogo{width:72px;height:72px;border-radius:16px}
 .pas .verified-i::before{color:#fff}
 .ktop.pas{display:flex}.konta .pas .btn.primary{background:#fff;color:var(--navy)}.konta .pas .btn.primary:hover{background:var(--mgla)}
-.legal .pas p{color:#d3deed}
+.legal .pas p{color:#d3deed}.legal .pas a{color:#fff}
 .libart{max-width:760px}
 .ej-head{position:relative;overflow:hidden;border-bottom:0;padding:44px 0 52px}
 .ej-head h1{font-size:clamp(2.3rem,4.8vw,4.2rem);max-width:15ch}
