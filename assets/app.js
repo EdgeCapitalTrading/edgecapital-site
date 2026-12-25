@@ -48,7 +48,7 @@
   function planOk(f, p) {
     if (!p.konta.some(function (a) { return kontoOk(f, a); })) return false;
     if ($("fStatic").checked && p.dd !== "statyczny") return false;
-    if ($("fNoCons").checked && p.konsFunded) return false;
+    if ($("fNoCons").checked && !window.EC_bezKons(p)) return false;
     if ($("fFast").checked && !p.szybka) return false;
     if ($("fScale").checked && !p.skalowanie) return false;
     return true;
@@ -106,7 +106,7 @@
   function cechy(f, p, a) {
     var out = [];
     if (p.dd === "statyczny") out.push("Statyczny drawdown");
-    if (!p.konsFunded && p.kons && !/brak danych/i.test(p.kons)) out.push("Bez konsystencji w funded");
+    if (window.EC_bezKons(p)) out.push("Bez konsystencji w funded");
     if (p.szybka) out.push("Szybka wypłata");
     if (p.skalowanie) out.push("Skalowanie konta");
     if (/^0/.test(p.minDni)) out.push("Bez minimum dni");
@@ -236,7 +236,7 @@
       ["Max drawdown", v.dd, v.ddSub, p.dd === "statyczny" ? "good" : ""],
       ["Limit dzienny", v.dzien, v.dzienSub, ""],
       ["Min. dni", p.minDni, "", ""],
-      ["Konsystencja", p.kons, "ewaluacja / funded", p.konsFunded ? "" : "good"],
+      ["Konsystencja", p.kons, / \/ /.test(p.kons) ? "ewaluacja / funded" : "", window.EC_bezKons(p) ? "good" : ""],
       ["Wypłata", p.wyplata || f.wyplata, "", p.szybka ? "good" : ""]
     ];
     if (p.split) rows.push(["Podział zysku", p.split, "", ""]);
