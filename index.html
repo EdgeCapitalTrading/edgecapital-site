@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edge Capital – porównywarka prop firm futures i CFD po polsku</title>
-<meta name="description" content="Porównaj prop firmy futures i CFD w jednym miejscu: drawdown, konsystencja, skalowanie, szybkość i metody wypłat, kody rabatowe. Kalkulator pozycji i szans na zaliczenie challenge'u.">
+<meta name="description" content="Porównaj prop firmy futures i CFD po polsku: drawdown, konsystencja, ceny, wypłaty i kody rabatowe. Do tego kalkulator szans na zaliczenie challenge'u.">
 <meta property="og:title" content="Edge Capital – porównywarka prop firm futures i CFD">
 <meta property="og:description" content="Porównaj prop firmy futures i CFD i sprawdź reguły, zanim zapłacisz za challenge.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://edgecapital.pl/">
+<meta property="og:image" content="https://edgecapital.pl/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Edge Capital, porównywarka prop firm">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://edgecapital.pl/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=dc0b684e">
+<link rel="stylesheet" href="assets/styles.css?v=c35cfa74">
 </head>
 <body>
 <header class="top">
@@ -38,7 +43,7 @@
 <section class="hero scena">
   <canvas id="wPlotno" role="img" aria-label="Animowany wykres salda konta między limitem straty a celem zysku"></canvas>
   <div class="wrap w-tyt">
-    <h1>Przewaga zaczyna się od liczb.</h1>
+    <h1>Odkrywaj i porównuj<br> Najlepsze<br> Prop Firmy</h1>
     <p class="lead">Zobacz na wykresie, jak limit straty goni saldo konta w prop firmie. Wybierz firmę, ustaw ryzyko i uruchom symulację.</p>
   </div>
   <div class="wrap w-pulpit">
@@ -57,7 +62,7 @@
 <section id="propy" class="block">
   <div class="wrap">
     <div class="head">
-      <h2>Ile możesz stracić, a ile musisz zarobić</h2>
+      <h2>Znajdź firmę, która pasuje do Twojego stylu handlu</h2>
       <p>Ustaw kryteria, a zobaczysz wszystkie firmy, które je spełniają, w kolejności alfabetycznej. To porównanie reguł, a nie ranking ani rekomendacja. Dane: <span id="updated"></span>. Propy zmieniają reguły co kilka miesięcy, więc przed zakupem sprawdź help center firmy.</p>
     </div>
     <div id="quiz" class="kryteria">
@@ -164,24 +169,32 @@
 
 <footer class="foot">
   <div class="wrap">
-    <div class="fcols">
-      <div>
-        <a class="logo" href="#">edge<b>capital</b></a>
-        <p class="muted small">Serwis edukacyjny o tradingu indeksami i prop tradingu.</p>
+    <!-- stopka-menu -->
+    <div class="fgora">
+      <div class="fmarka">
+        <a class="logo" href="./">edge<b>capital</b></a>
+        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>
+        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>
       </div>
-      <div class="small muted">
-        <p><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym i nie zarządza cudzymi pieniędzmi. Treści nie są rekomendacją w rozumieniu przepisów o obrocie instrumentami finansowymi ani poradą inwestycyjną. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Wyniki kalkulatorów to symulacje, a nie prognozy.</p>
-        <p id="privacy"><b>Prywatność:</b> strona nie używa plików cookie. Liczymy tylko anonimowe statystyki odwiedzin (Cloudflare Web Analytics, bez cookies i bez profilowania). Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych. Adres e-mail zbieramy tylko, gdy sam zapiszesz się na alerty. <a href="polityka-prywatnosci.html">Polityka prywatności</a>.</p>
-      </div>
+      <nav class="fmenu" aria-label="Menu w stopce">
+        <div><p class="fnag">Narzędzia</p><ul><li><a href="#propy">Porównywarka</a></li><li><a href="kalkulator/">Kalkulator</a></li><li><a href="konta/">Moje konta</a></li><li><a href="dziennik/">Dziennik</a></li></ul></div>
+        <div><p class="fnag">Prop firmy</p><ul><li><a href="opinie/">Opinie o firmach</a></li><li><a href="kody-rabatowe/">Kody rabatowe</a></li></ul></div>
+        <div><p class="fnag">Nauka</p><ul><li><a href="jak-to-dziala/">Jak to działa</a></li><li><a href="biblioteka/">Biblioteka</a></li><li><a href="biblioteka/#slowniczek">Słowniczek</a></li></ul></div>
+      </nav>
     </div>
-    <p class="small muted">© <span id="year"></span> Edge Capital · edgecapital.pl</p>
+    <!-- /stopka-menu -->
+    <div class="fprawo">
+      <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym i nie zarządza cudzymi pieniędzmi. Treści nie są rekomendacją w rozumieniu przepisów o obrocie instrumentami finansowymi ani poradą inwestycyjną. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Wyniki kalkulatorów to symulacje, a nie prognozy.</p>
+      <p id="privacy" class="small muted"><b>Prywatność:</b> strona nie używa plików cookie. Liczymy tylko anonimowe statystyki odwiedzin (Cloudflare Web Analytics, bez cookies i bez profilowania). Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych. Adres e-mail zbieramy tylko, gdy sam zapiszesz się na alerty. <a href="polityka-prywatnosci.html">Polityka prywatności</a>.</p>
+    </div>
+    <p class="fdol small muted">© <span id="year"></span> Edge Capital · <a href="polityka-prywatnosci.html">Polityka prywatności</a></p>
   </div>
 </footer>
 
-<script src="assets/config.js?v=08025830"></script>
-<script src="assets/firms.js?v=43644e8c"></script>
-<script src="assets/app.js?v=c6518256"></script>
-<script src="assets/wykres.js?v=659159b5"></script>
+<script src="assets/config.js?v=d6f71bbe"></script>
+<script src="assets/firms.js?v=32513029"></script>
+<script src="assets/app.js?v=a37ac3d1"></script>
+<script src="assets/wykres.js?v=1f9bd9bb"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->

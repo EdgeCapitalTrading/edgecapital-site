@@ -453,25 +453,18 @@
   (function () {
     var form = $("nlForm"); if (!form) return;
     var cfg = (window.EC_CONFIG && window.EC_CONFIG.newsletter) || {};
-    var adm = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
     var msg = $("nlMsg");
-    // bez danych administratora w polityce prywatności nie zbieramy adresów
-    var gotowe = /^(kit|brevo)$/.test(cfg.provider) && cfg.action && adm.nazwa && adm.adres && adm.nip && adm.email;
-    if (!gotowe) {
+    if (!cfg.action) {
       msg.textContent = "Zapisy ruszą wkrótce.";
       form.querySelector("button").disabled = true;
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!gotowe) return;
+      if (!cfg.action) return;
       var email = $("nlEmail").value.trim();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var data = new URLSearchParams();
-      if (cfg.provider === "kit") {
-        data.append("email_address", email);
-      } else { // Brevo
-        data.append("EMAIL", email); data.append("OPT_IN", "1"); data.append("email_address_check", ""); data.append("locale", "pl");
-      }
+      data.append("email_address", email);
       var btn = form.querySelector("button");
       btn.disabled = true; msg.textContent = "Zapisuję…";
       fetch(cfg.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
