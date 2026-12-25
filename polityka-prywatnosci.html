@@ -34,7 +34,7 @@
 
     <h2>Co zbieramy</h2>
     <p>Strona nie używa plików cookie. Kalkulatory działają w Twojej przeglądarce i nie wysyłają żadnych danych.</p>
-    <p>Zbieramy dwa rodzaje danych: anonimowe statystyki odwiedzin (opis niżej) oraz adres e-mail, jeśli sam zapiszesz się na alerty.</p>
+    <p>Zbieramy dwa rodzaje danych: anonimowe statystyki odwiedzin i kliknięć (opis niżej) oraz adres e-mail, jeśli sam zapiszesz się na alerty.</p>
 
     <h2>Statystyki odwiedzin</h2>
     <p>Żeby wiedzieć, ile osób odwiedza stronę i które podstrony są przydatne, używamy Cloudflare Web Analytics (dostawca: Cloudflare, Inc.).</p>
@@ -44,6 +44,15 @@
       <li><b>Adres IP:</b> jak przy każdym połączeniu, serwer Cloudflare widzi Twój adres IP. Według Cloudflare nie jest on zapisywany w statystykach.</li>
       <li><b>Podstawa:</b> nasz prawnie uzasadniony interes, czyli mierzenie ruchu i ulepszanie strony (art. 6 ust. 1 lit. f RODO). Możesz zablokować statystyki rozszerzeniem do blokowania skryptów, a strona będzie działać normalnie.</li>
       <li><b>Przekazanie poza EOG:</b> Cloudflare może przetwarzać dane w USA. Firma uczestniczy w programie EU-U.S. Data Privacy Framework.</li>
+    </ul>
+
+    <h2>Licznik kliknięć</h2>
+    <p>Żeby wiedzieć, które firmy interesują odwiedzających, liczymy kliknięcia w przyciski prowadzące do prop firm, skopiowania kodów rabatowych i wysłane zapisy na alerty. Licznik działa w Cloudflare (Cloudflare, Inc.).</p>
+    <ul>
+      <li><b>Co zapisujemy:</b> tylko dzienne sumy, na przykład „26 grudnia, strona z kodami, FundedNext: 3 kliknięcia”. Sumy trzymamy w bazie w Unii Europejskiej.</li>
+      <li><b>Czego nie zapisujemy:</b> adresu IP, przeglądarki, dokładnej godziny ani adresu e-mail. Nie nadajemy Ci identyfikatora i nie używamy plików cookie.</li>
+      <li><b>Adres IP:</b> jak przy każdym połączeniu, serwer Cloudflare widzi go w chwili kliknięcia. Nasz licznik go nie zapisuje.</li>
+      <li><b>Podstawa i przekazanie danych:</b> takie same jak przy statystykach odwiedzin. Licznik też możesz zablokować rozszerzeniem do blokowania skryptów, a przyciski będą działać normalnie.</li>
     </ul>
 
     <h2>Menedżer kont prop</h2>
@@ -71,7 +80,7 @@
     <h2>Twoje prawa</h2>
     <p>Masz prawo do dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, do sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie, a także do wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</p>
 
-    <p class="small muted">Ostatnia aktualizacja: 25 grudnia 2026.</p>
+    <p class="small muted">Ostatnia aktualizacja: 26 grudnia 2026.</p>
   </div>
 </main>
 <footer class="foot">
@@ -106,6 +115,7 @@
     }
   })();
 </script>
+<script src="assets/licznik.js?v=a7254ce7"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

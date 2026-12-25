@@ -457,7 +457,7 @@
       if (e.dailyBreach) notes.push('<span class="ej-warn">Dzień ze stratą ponad limit dzienny: ' + fmtDate(e.dailyBreach) + "</span>");
       if (r.plan.uwaga) notes.push(esc(r.plan.uwaga));
       out += '<ul class="ej-notes small">' + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>";
-      out += '<p class="small ej-links">' + (r.firm.link ? '<a href="' + esc(r.firm.link) + '" target="_blank" rel="sponsored noopener">Panel ' + esc(r.firm.nazwa) + " ↗</a> · " : "") + '<a href="../#propy">Szukasz kolejnego konta? Porównaj firmy →</a></p>';
+      out += '<p class="small ej-links">' + (r.firm.link ? '<a href="' + esc(r.firm.link) + '" data-firm="' + esc(r.firm.nazwa) + '" target="_blank" rel="sponsored noopener">Panel ' + esc(r.firm.nazwa) + " ↗</a> · " : "") + '<a href="../#propy">Szukasz kolejnego konta? Porównaj firmy →</a></p>';
       return '<div class="panel ej-card">' + out + "</div>";
     }).join("") + "</div>" +
       '<p class="small muted">Drawdown trailing liczymy na zamknięciach dni (EOD) albo po każdej transakcji (intraday), bez niezrealizowanego wyniku w trakcie pozycji, i zatrzymujemy go na saldzie startowym. Firmy różnią się szczegółami, więc traktuj to jako ostrzeżenie, a nie werdykt.</p>';
