@@ -98,25 +98,27 @@ window.EC_FIRMS = [
     wyplata: "Growth Gauntlet: co 3 dni, limit 1 000–2 500 USD, max 5 wypłat", metoda: "Bank lub Slay Markets",
     plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
     trustpilot: "https://www.trustpilot.com/review/tradeify.co",
-    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://tradeify.co",
-    promoKod: "DEC", promoWar: "Kod firmy na wszystkie plany.", promoDo: "2027-01-01T04:59:00Z",
+    zweryfikowano: "2026-12-25", kod: "", rabat: "", link: "https://tradeify.co",
+    promoKod: "DEC", promoWar: "Kod firmy na plan Lightning.", promoDo: "2027-01-01T04:59:00Z",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:45", nieakt: "min. 1 transakcja w tygodniu",
     inne: "w funded ponad połowa transakcji i zysku musi pochodzić z pozycji trzymanych dłużej niż 10 sekund",
     plany: [
       { nazwa: "Growth Gauntlet", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Na platformie Tradovate ceny są wyższe: 89 / 136 / 243 / 384 USD. Limit dzienny jest miękki, czyli wstrzymuje handel tylko na ten dzień. Konto zamyka się po 5. wypłacie.",
+        promoKod: "FINAL", promoWar: "Kod firmy na plany Select, Growth Gauntlet i Miami.", promoDo: "2027-01-01T04:59:00Z",
         konta: [
-          { r: 25000, kontr: 1, cena: 69, promo: 48, cel: 1500, dd: 1000, dzien: 600 },
-          { r: 50000, kontr: 4, cena: 105, promo: 74, cel: 3000, dd: 2000, dzien: 1250 },
-          { r: 100000, kontr: 8, cena: 189, promo: 132, cel: 6000, dd: 3500, dzien: 2500 },
-          { r: 150000, kontr: 12, cena: 299, promo: 209, cel: 9000, dd: 5000, dzien: 3750 }
+          { r: 25000, kontr: 1, cena: 69, promo: 45, cel: 1500, dd: 1000, dzien: 600 },
+          { r: 50000, kontr: 4, cena: 105, promo: 68, cel: 3000, dd: 2000, dzien: 1250 },
+          { r: 100000, kontr: 8, cena: 189, promo: 123, cel: 6000, dd: 3500, dzien: 2500 },
+          { r: 150000, kontr: 12, cena: 299, promo: 194, cel: 9000, dd: 5000, dzien: 3750 }
         ] },
       { nazwa: "Select", wyplata: "Flex: po 5 dniach z zyskiem, Daily: codziennie", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
+        promoKod: "FINAL", promoWar: "Kod firmy na plany Select, Growth Gauntlet i Miami.", promoDo: "2027-01-01T04:59:00Z",
         konta: [
-          { r: 25000, kontr: 1, cena: 109, promo: 76, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 4, cena: 165, promo: 116, cel: 3000, dd: 2000, dzien: null },
-          { r: 100000, kontr: 8, cena: 265, promo: 186, cel: 6000, dd: 3000, dzien: null },
-          { r: 150000, kontr: 12, cena: 369, promo: 258, cel: 9000, dd: 4500, dzien: null }
+          { r: 25000, kontr: 1, cena: 109, promo: 71, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 165, promo: 107, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 8, cena: 265, promo: 172, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 12, cena: 369, promo: 240, cel: 9000, dd: 4500, dzien: null }
         ] },
       { nazwa: "Lightning", wyplata: "Bez minimum dni", dd: "trailing", ddOpis: "Trailing EOD", kons: "– / 20%, 25%, potem 30%", konsFunded: true, minDni: "–", szybka: false,
         uwaga: "Konto od razu funded, bez ewaluacji. Nie da się go zresetować.",
@@ -129,10 +131,11 @@ window.EC_FIRMS = [
       { nazwa: "Miami", tylkoMikro: true, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
         wyplata: "Codziennie, od 200 / 400 / 600 USD",
         uwaga: "Cena dla podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
+        promoKod: "FINAL", promoWar: "Kod firmy na plany Select, Growth Gauntlet i Miami.", promoDo: "2027-01-01T04:59:00Z",
         konta: [
-          { r: 10000, kontr: 1, cena: 191, promo: 134, cel: 600, dd: 500, dzien: null },
-          { r: 25000, kontr: 2, cena: 368, promo: 258, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 3, cena: 591, promo: 414, cel: 3500, dd: 1500, dzien: null }
+          { r: 10000, kontr: 1, cena: 191, promo: 124, cel: 600, dd: 500, dzien: null },
+          { r: 25000, kontr: 2, cena: 368, promo: 240, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 3, cena: 591, promo: 384, cel: 3500, dd: 1500, dzien: null }
         ] }
     ]
   },
@@ -211,11 +214,11 @@ window.EC_FIRMS = [
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "ACH, przelew lub PayPal (raz w tygodniu, od 1 000 USD)",
     plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, w planie Qualification aktywacja płatna osobno",
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
-    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://bulenox.com",
+    zweryfikowano: "2026-12-25", kod: "", rabat: "", link: "https://bulenox.com",
     promoKod: "BULENOX", promoWar: "Ceny dla opcji trailing, w opcji EOD rabat bywa mniejszy. Firma nie podaje wysokości rabatu, więc sprawdź cenę w koszyku.",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
-      { nazwa: "Qualification", limitDni: 0, aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Qualification", limitDni: 30, aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
         konta: [
           { r: 25000, kontr: 3, cena: 145, promo: 15.95, cel: 1500, dd: 1500, dzien: null },
@@ -249,8 +252,8 @@ window.EC_FIRMS = [
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont każdego typu",
     trustpilot: "https://www.trustpilot.com/review/www.phidiaspropfirm.com",
-    zweryfikowano: "2026-12-24", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
-    promoKod: "SNOWBALL", promoWar: "Dotyczy płatności jednorazowej. Firma podawała koniec promocji na 23 grudnia, ale 24 grudnia nadal pokazywała te ceny. Sprawdź kwotę przed zapłatą.",
+    zweryfikowano: "2026-12-25", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    promoKod: "XMAS", promoWar: "Dotyczy płatności jednorazowej.", promoDo: "2026-12-31T22:00:00Z",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
@@ -473,7 +476,7 @@ window.EC_FIRMS.forEach(function (f) {
   var koniec = function (d) { return !!d && Date.now() >= Date.parse(d); };
   f.plany.forEach(function (p) {
     ["promoKod", "promoWar", "promoDo"].forEach(function (k) { if (p[k] == null && f[k]) p[k] = f[k]; });
-    if (koniec(p.promoDo)) { p.konta.forEach(function (a) { delete a.promo; }); delete p.aktywacjaPromo; }
+    if (koniec(p.promoDo)) { p.konta.forEach(function (a) { delete a.promo; }); delete p.aktywacjaPromo; delete p.promoKod; delete p.promoWar; }
   });
   if (koniec(f.promoDo)) delete f.promoInfo;
 });
