@@ -12,9 +12,9 @@
 
   Dopóki action jest pusty, formularz pokazuje „Zapisy ruszą wkrótce” i nic nie wysyła.
 
-  ADMINISTRATOR DANYCH (do polityki prywatności): nazwa i adres e-mail do kontaktu w sprawie danych.
+  ADMINISTRATOR DANYCH (do polityki prywatności): nazwa, NIP (pokazywany jako „Edge Capital, NIP …”) i adres e-mail do kontaktu w sprawie danych.
 */
 window.EC_CONFIG = {
   newsletter: { provider: "brevo", action: "" },
-  administrator: { nazwa: "", email: "" }
+  administrator: { nazwa: "", nip: "9452187622", email: "kontakt@edgecapital.pl" }
 };

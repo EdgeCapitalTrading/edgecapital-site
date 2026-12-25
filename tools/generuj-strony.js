@@ -113,7 +113,7 @@ function head(title, desc, url, depth, extra, sekcja) {
 function foot(depth) {
   var r = depth ? "../" : "";
   return '<footer class="foot">\n  <div class="wrap">\n    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="' + r + 'kody-rabatowe/">Kody rabatowe</a> · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a>.</p>\n' +
-    '    <p class="small muted">© ' + ROK + " Edge Capital · edgecapital.pl</p>\n  </div>\n</footer>\n";
+    '    <p class="small muted">© ' + ROK + " Edge Capital · edgecapital.pl · Kontakt: <a href=\"mailto:kontakt@edgecapital.pl\">kontakt@edgecapital.pl</a></p>\n  </div>\n</footer>\n";
 }
 
 // kopiowanie kodów i ukrywanie promocji po terminie (data-do znika, data-od się pokazuje)
