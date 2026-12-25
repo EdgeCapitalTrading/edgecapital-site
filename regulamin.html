@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=1ccc3e39">
+<link rel="stylesheet" href="assets/styles.css?v=9d52d7bb">
 </head>
 <body>
 <header class="top">
@@ -32,7 +32,7 @@
     <p class="lead-s">Zasady korzystania z darmowego konta w serwisie edgecapital.pl. To regulamin świadczenia usług drogą elektroniczną w rozumieniu ustawy z 18 lipca 2002 r.</p></div>
 
     <h2>1. Usługodawca</h2>
-    <p>Serwis prowadzi <span id="admNazwa">Edge Capital</span>. Kontakt: <span id="admEmail">adres podany w stopce wiadomości, którą od nas dostałeś</span>.</p>
+    <p>Serwis prowadzi <span id="admNazwa">Edge Capital</span><span id="admNip">, NIP 9452187622</span>. Kontakt: <span id="admEmail"><a href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a></span>.</p>
 
     <h2>2. Co daje konto</h2>
     <ul>
@@ -76,12 +76,32 @@
     <p class="small muted">Obowiązuje od dnia uruchomienia kont. Wersja z 22 grudnia 2026.</p>
   </div>
 </main>
-<script src="assets/config.js?v=f31623b3"></script>
+<footer class="foot">
+  <div class="wrap">
+    <!-- stopka-menu -->
+    <div class="fgora">
+      <div class="fmarka">
+        <a class="logo" href="./">edge<b>capital</b></a>
+        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>
+        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>
+      </div>
+      <nav class="fmenu" aria-label="Menu w stopce">
+        <div><p class="fnag">Narzędzia</p><ul><li><a href="#propy">Porównywarka</a></li><li><a href="kalkulator/">Kalkulator</a></li><li><a href="konta/">Moje konta</a></li><li><a href="dziennik/">Dziennik</a></li></ul></div>
+        <div><p class="fnag">Prop firmy</p><ul><li><a href="opinie/">Opinie o firmach</a></li><li><a href="kody-rabatowe/">Kody rabatowe</a></li></ul></div>
+        <div><p class="fnag">Nauka</p><ul><li><a href="jak-to-dziala/">Jak to działa</a></li><li><a href="biblioteka/">Biblioteka</a></li><li><a href="biblioteka/#slowniczek">Słowniczek</a></li></ul></div>
+      </nav>
+    </div>
+    <!-- /stopka-menu -->
+    <p class="fdol small muted">© 2026 Edge Capital</p>
+  </div>
+</footer>
+<script src="assets/config.js?v=41509845"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
 <script>
   (function () {
     var a = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
     if (a.nazwa) document.getElementById("admNazwa").textContent = a.nazwa;
+    if (a.nip) { var n = document.getElementById("admNip"); n.textContent = ", NIP " + a.nip; n.hidden = false; }
     if (a.email) {
       var l = document.createElement("a"); l.href = "mailto:" + a.email; l.textContent = a.email;
       var s = document.getElementById("admEmail"); s.textContent = ""; s.appendChild(l);

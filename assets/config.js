@@ -19,10 +19,10 @@
   google: true dopiero po włączeniu logowania Google w Supabase (Authentication → Sign In / Providers).
   Dopóki supabaseUrl jest pusty, na stronie nie ma przycisku logowania, a /konto/ pokazuje „Konta ruszą wkrótce”.
 
-  ADMINISTRATOR DANYCH (do polityki prywatności): nazwa i adres e-mail do kontaktu w sprawie danych.
+  ADMINISTRATOR DANYCH (do polityki prywatności): nazwa, NIP (pokazywany jako „Edge Capital, NIP …”) i adres e-mail do kontaktu w sprawie danych.
 */
 window.EC_CONFIG = {
-  newsletter: { provider: "brevo", action: "" },
   konta: { supabaseUrl: "", supabaseKey: "", google: false },
-  administrator: { nazwa: "", email: "" }
+  newsletter: { provider: "brevo", action: "" },
+  administrator: { nazwa: "", nip: "9452187622", email: "kontakt@edgecapital.pl" }
 };

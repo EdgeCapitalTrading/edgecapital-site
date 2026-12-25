@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
   Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich
   albo w dowolnym pliku css/js w assets/ uruchom:
       node tools/generuj-strony.js
@@ -86,17 +86,19 @@ function faq(f) {
     if (a.stala != null && !p.promoKod) q.push(["Czy jest promocja na konto " + kSize(a.r) + " " + p.nazwa + " w " + f.nazwa + "?",
       "Tak, kosztuje " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena) + ". " + (p.promoWar || "") + " Stan na " + dataPl(f.zweryfikowano) + "."]);
   }); });
-  if (f.kod || !f.bezKodu) q.push(["Czy jest kod rabatowy do " + f.nazwa + "?", f.kod ? "Tak: " + f.kod + (f.rabat ? " (" + f.rabat + ")" : "") + ". Skopiujesz go na tej stronie." : "Kod rabatowy Edge Capital pojawi się wkrótce. Zapisz się na alerty o promocjach, a damy znać."]);
+  if (f.kod || !f.bezKodu) q.push(["Czy jest kod rabatowy do " + f.nazwa + "?", f.kod ? "Tak: " + f.kod + (f.rabat ? " (" + f.rabat + ")" : "") + ". Skopiujesz go na tej stronie." : "Edge Capital nie ma teraz własnego kodu do " + f.nazwa + ". Jeśli firma ma publiczny kod promocyjny, znajdziesz go na tej stronie razem z warunkami. Wszystkie aktualne kody zbieramy na stronie " + SITE.replace("https://", "") + "/kody-rabatowe/."]);
   return q;
 }
 
 var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
 var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
+// Obraz pokazywany, gdy ktoś wkleja link (Discord, X, Messenger). Te same znaczniki są w index.html, konta/ i dziennik/.
+var OG = '<meta property="og:image" content="' + SITE + '/assets/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Edge Capital, porównywarka prop firm">\n<meta name="twitter:card" content="summary_large_image">\n';
 function head(title, desc, url, depth, extra, sekcja) {
   var r = depth ? "../" : "";
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     "<title>" + esc(title) + "</title>\n" + '<meta name="description" content="' + esc(desc) + '">\n' +
-    '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' +
+    '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' + OG +
     '<link rel="canonical" href="' + url + '">\n<link rel="icon" href="' + r + 'assets/favicon.svg" type="image/svg+xml">\n' +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">\n' +
@@ -108,10 +110,49 @@ function head(title, desc, url, depth, extra, sekcja) {
       return '      <a href="' + href + '"' + (x[1] === sekcja ? ' aria-current="page"' : "") + ">" + x[0] + "</a>\n";
     }).join("") + '    </nav>\n  </div>\n</header>\n';
 }
+// Stopka: menu jest wspólne dla wszystkich stron. Na stronach pisanych ręcznie generator podmienia to, co jest między znacznikami <!-- stopka-menu -->.
+var STOPKA = [
+  ["Narzędzia", [["Porównywarka", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"]]],
+  ["Prop firmy", [["Opinie o firmach", "opinie/"], ["Kody rabatowe", "kody-rabatowe/"]]],
+  ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"]]]
+];
+function stopkaMenu(r) {
+  var adr = function (h) { return h.charAt(0) === "#" ? (r ? r + "./" : "") + h : r + h; };
+  return '<!-- stopka-menu -->\n    <div class="fgora">\n      <div class="fmarka">\n        <a class="logo" href="' + (r || "./") + '">edge<b>capital</b></a>\n        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>\n        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>\n      </div>\n      <nav class="fmenu" aria-label="Menu w stopce">\n' +
+    STOPKA.map(function (k) {
+      return '        <div><p class="fnag">' + k[0] + "</p><ul>" + k[1].map(function (x) { return '<li><a href="' + adr(x[1]) + '">' + x[0] + "</a></li>"; }).join("") + "</ul></div>\n";
+    }).join("") + "      </nav>\n    </div>\n    <!-- /stopka-menu -->";
+}
 function foot(depth) {
   var r = depth ? "../" : "";
-  return '<footer class="foot">\n  <div class="wrap">\n    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a>.</p>\n' +
-    '    <p class="small muted">© ' + ROK + " Edge Capital · edgecapital.pl</p>\n  </div>\n</footer>\n";
+  return '<footer class="foot">\n  <div class="wrap">\n    ' + stopkaMenu(r) + '\n    <div class="fprawo">\n      <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie.</p>\n    </div>\n' +
+    '    <p class="fdol small muted">© ' + ROK + ' Edge Capital · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a></p>\n  </div>\n</footer>\n';
+}
+
+// kopiowanie kodów i ukrywanie promocji po terminie (data-do znika, data-od się pokazuje)
+var SKRYPT_KODY = "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});document.querySelectorAll('[data-do]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-do')))x.remove()});document.querySelectorAll('[data-od]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-od')))x.hidden=false});</script>\n";
+
+// promocje firmy: ta sama treść (kod, warunki, koniec) w jednym polu; pole z datą końca samo znika (skrypt na dole strony)
+function promocje(f) {
+  var pola = [];
+  f.plany.forEach(function (p) {
+    var zPromo = p.konta.filter(function (a) { return a.promo != null; });
+    if (!zPromo.length) return;
+    var a = zPromo.length === p.konta.length ? near50(p) : zPromo[0];
+    var klucz = [p.promoKod, p.promoKod ? "" : p.nazwa, p.promoDo].join("|"), g = pola.filter(function (x) { return x.klucz === klucz; })[0];
+    if (!g) pola.push(g = { klucz: klucz, kod: p.promoKod, koniec: p.promoDo, txt: [], war: [] });
+    g.txt.push(p.nazwa + " " + kSize(a.r) + " za " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena));
+    if (p.promoWar && g.war.indexOf(p.promoWar) < 0 && g.war.length < 1) g.war.push(p.promoWar);
+  });
+  if (f.promoInfo) pola.push({ kod: f.promoKod, koniec: f.promoDo, txt: [f.promoInfo], war: [f.promoWar] });
+  return pola;
+}
+function promobox(f, g) {
+  var opis = g.war.concat(window.EC_promoDo(g.koniec)).filter(Boolean).join(" ");
+  return '<div class="promobox"' + (g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + "><b>" + (g.txt.length > 1 ? "Promocja" : (f.promoInfo ? "" : "Promocja: ") + esc(g.txt[0])) + "</b>" +
+    (g.txt.length > 1 ? g.txt.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") : "") +
+    (g.kod ? '<span class="pk">Kod <code>' + esc(g.kod) + '</code><button type="button" class="copy" data-code="' + esc(g.kod) + '">Kopiuj</button></span>' : "") +
+    (opis ? "<span>" + esc(opis) + "</span>" : "") + "</div>";
 }
 
 function strona(f) {
@@ -147,25 +188,7 @@ function strona(f) {
       (p.uwaga ? '<p class="uwaga">' + esc(p.uwaga) + "</p>" : "");
   }).join("");
 
-  // promocje: ta sama treść (kod, warunki, koniec) w jednym polu; pole z datą końca samo znika (skrypt na dole strony)
-  var pola = [];
-  f.plany.forEach(function (p) {
-    var zPromo = p.konta.filter(function (a) { return a.promo != null; });
-    if (!zPromo.length) return;
-    var a = zPromo.length === p.konta.length ? near50(p) : zPromo[0];
-    var klucz = [p.promoKod, p.promoKod ? "" : p.nazwa, p.promoDo].join("|"), g = pola.filter(function (x) { return x.klucz === klucz; })[0];
-    if (!g) pola.push(g = { klucz: klucz, kod: p.promoKod, koniec: p.promoDo, txt: [], war: [] });
-    g.txt.push(p.nazwa + " " + kSize(a.r) + " za " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena));
-    if (p.promoWar && g.war.indexOf(p.promoWar) < 0 && g.war.length < 1) g.war.push(p.promoWar);
-  });
-  if (f.promoInfo) pola.push({ kod: f.promoKod, koniec: f.promoDo, txt: [f.promoInfo], war: [f.promoWar] });
-  var promo = pola.map(function (g) {
-    var opis = g.war.concat(window.EC_promoDo(g.koniec)).filter(Boolean).join(" ");
-    return '<div class="promobox"' + (g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + "><b>" + (g.txt.length > 1 ? "Promocja" : (f.promoInfo ? "" : "Promocja: ") + esc(g.txt[0])) + "</b>" +
-      (g.txt.length > 1 ? g.txt.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") : "") +
-      (g.kod ? '<span class="pk">Kod <code>' + esc(g.kod) + '</code><button type="button" class="copy" data-code="' + esc(g.kod) + '">Kopiuj</button></span>' : "") +
-      (opis ? "<span>" + esc(opis) + "</span>" : "") + "</div>";
-  }).join("");
+  var pola = promocje(f), promo = pola.map(function (g) { return promobox(f, g); }).join("");
   var code = f.kod
     ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>'
     : f.bezKodu || (pola.length && pola[0].kod) ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
@@ -197,22 +220,60 @@ function strona(f) {
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    "<script>document.addEventListener('click',function(e){var c=e.target.closest('button[data-code]');if(!c)return;var k=c.getAttribute('data-code'),d=function(){c.textContent='Skopiowano ✓';setTimeout(function(){c.textContent='Kopiuj'},1600)};navigator.clipboard?navigator.clipboard.writeText(k).then(d,d):d()});document.querySelectorAll('[data-do]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-do')))x.remove()});document.querySelectorAll('[data-od]').forEach(function(x){if(Date.now()>=Date.parse(x.getAttribute('data-od')))x.hidden=false});</script>\n<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 function indeks() {
   var url = SITE + "/opinie/";
   var grupy = [["futures", "Prop firmy futures"], ["cfd", "Prop firmy CFD i krypto"]];
-  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, Lucid, Bulenox, Phidias, The5ers, Vest, E8 Markets i Breakout.", url, 1, "", "opinie/") +
+  return head("Opinie o prop firmach " + ROK + ": Apex, FTMO, Tradeify, The5ers i inne", "Opinie o prop firmach po polsku: reguły, drawdown, konsystencja, ceny i wypłaty w Apex, FTMO, Tradeify, FundedNext, The5ers i innych firmach.", url, 1, "", "opinie/") +
     '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Opinie o prop firmach</nav>' +
     "<h1>Opinie o prop firmach " + ROK + "</h1>" +
-    '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł.</p></div>' +
+    '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł. Szukasz rabatu? Zobacz <a href="../kody-rabatowe/">aktualne kody</a>.</p></div>' +
     grupy.map(function (g) {
       return "<h2>" + g[1] + '</h2><div class="cards oplist">' + FIRMS.filter(function (f) { return f.kat === g[0]; }).map(function (f) {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
           logo(f, 40, true) + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
     }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+}
+
+/* ---------- Kody rabatowe ---------- */
+var MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+function kody() {
+  var url = SITE + "/kody-rabatowe/", nasze = [], publiczne = [], bezKodu = [];
+  FIRMS.forEach(function (f) {
+    if (f.kod) nasze.push({ f: f });
+    promocje(f).forEach(function (g) {
+      if (g.koniec && Date.now() >= Date.parse(g.koniec)) return;
+      if (!g.kod) bezKodu.push({ f: f, g: g });
+      else if (g.kod !== f.kod) publiczne.push({ f: f, g: g });
+    });
+  });
+  // najpierw promocje, które kończą się najwcześniej, a na końcu te bez podanej daty
+  publiczne.sort(function (a, b) { return (a.g.koniec ? Date.parse(a.g.koniec) : Infinity) - (b.g.koniec ? Date.parse(b.g.koniec) : Infinity) || 0; });
+  var stan = FIRMS.map(function (f) { return f.zweryfikowano; }).sort().pop(), d = stan.split("-"), okres = MIES[d[1] - 1] + " " + d[0];
+  var karta = function (x) {
+    var f = x.f, g = x.g;
+    return '<article class="card kodcard"' + (g && g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + '><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f, 40, true) + "</div>" +
+      (g ? promobox(f, g) : '<div class="codebox"><span class="cl">Kod Edge Capital' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>') +
+      '<p class="small muted">Sprawdzono ' + esc(dataPl(f.zweryfikowano)) + '. <a href="../opinie/' + slug(f.nazwa) + '.html">Reguły i ceny ' + esc(f.nazwa) + "</a></p>" +
+      (f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="' + (f.partner ? "sponsored " : "") + 'noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "") +
+      (f.partner ? '<p class="disc">Reklama · link partnerski ' + esc(f.nazwa.split(" ")[0]) + ". Przy zakupie Edge Capital może dostać prowizję.</p>" : "") + "</article>";
+  };
+  var grupa = function (tytul, opis, l) {
+    return l.length ? "<h2>" + tytul + '</h2><p class="muted">' + opis + '</p><div class="cards kodlist">' + l.map(karta).join("") + "</div>" : "";
+  };
+  return head("Kody rabatowe prop firm: " + okres, "Aktualne kody rabatowe i promocje prop firm futures i CFD: kod, cena po rabacie, warunki i termin. Każdy z datą sprawdzenia.", url, 1, "", "kody-rabatowe/") +
+    '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Kody rabatowe</nav>' +
+    "<h1>Kody rabatowe prop firm: " + okres + "</h1>" +
+    '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p></div>' +
+    grupa("Kody Edge Capital", "Nasze kody partnerskie. Zakup z nimi wspiera ten serwis.", nasze) +
+    grupa("Publiczne kody firm", "Kody ogłoszone dla wszystkich. Nie zarabiamy na nich. Najpierw te, które kończą się najwcześniej.", publiczne) +
+    grupa("Promocje bez kodu", "Niższa cena naliczy się sama.", bezKodu) +
+    '<aside class="libcta"><div><b>Niska cena to nie cały koszt</b><p>Niektóre firmy po zaliczeniu pobierają opłatę aktywacyjną. W porównywarce zobaczysz koszt razem z nią.</p></div><a class="btn primary" href="../#propy">Porównaj koszty</a></aside>' +
+    '<p class="small muted op-src">Firmy zmieniają promocje bez uprzedzenia, więc przed zapłatą sprawdź cenę w koszyku. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' +
+    "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Biblioteka ---------- */
@@ -253,7 +314,7 @@ function artykul(a) {
 }
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
-  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Biblioteka Edge Capital: proste wyjaśnienia pojęć prop tradingu po polsku. Drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety, skalowanie i słowniczek.", url, 1, "", "biblioteka/") +
+  return head("Biblioteka prop tradera: drawdown, konsystencja, wypłaty po polsku", "Pojęcia prop tradingu wyjaśnione po polsku: drawdown statyczny i trailing, limit dzienny, konsystencja, wypłaty, resety i skalowanie. Ze słowniczkiem.", url, 1, "", "biblioteka/") +
     '<main class="block op lib">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Biblioteka</nav>' +
     "<h1>Biblioteka prop tradera</h1>" +
     '<p class="lead-s">Pojęcia i zasady prop tradingu wyjaśnione po polsku, na liczbach. Dla tych, którzy zaczynają, i dla tych, którym konta przepadają częściej, niż by chcieli.</p></div>' +
@@ -293,12 +354,14 @@ STRONY.forEach(function (x) {
 });
 
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
-var urls = [SITE + "/", SITE + "/konta/", SITE + "/dziennik/", SITE + "/opinie/"].concat(STRONY.map(function (x) { return SITE + "/" + x.katalog + "/"; }));
+var urls = [SITE + "/", SITE + "/konta/", SITE + "/dziennik/", SITE + "/opinie/", SITE + "/kody-rabatowe/"].concat(STRONY.map(function (x) { return SITE + "/" + x.katalog + "/"; }));
 FIRMS.forEach(function (f) {
   fs.writeFileSync(path.join(ROOT, "opinie", slug(f.nazwa) + ".html"), strona(f));
   urls.push(SITE + "/opinie/" + slug(f.nazwa) + ".html");
 });
 fs.writeFileSync(path.join(ROOT, "opinie", "index.html"), indeks());
+fs.mkdirSync(path.join(ROOT, "kody-rabatowe"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, "kody-rabatowe", "index.html"), kody());
 urls = urls.concat(biblioteka());
 
 // Pliki css i js dostają w adresie skrót treści (?v=…), żeby po zmianie przeglądarka nie użyła starej kopii.
@@ -314,10 +377,11 @@ function dodajKonto(html) {
     return (html.indexOf("assets/config.js") >= 0 ? "" : '<script src="' + r + 'assets/config.js"></script>\n') + '<script src="' + r + 'assets/auth.js"></script>\n' + m;
   });
 }
-["", "konta", "dziennik", "konto", "opinie", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
+["", "konta", "dziennik", "konto", "opinie", "kody-rabatowe", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
   fs.readdirSync(path.join(ROOT, kat)).filter(function (n) { return /\.html$/.test(n); }).forEach(function (n) {
     var plik = path.join(ROOT, kat, n), html = fs.readFileSync(plik, "utf8");
     var nowy = dodajKonto(html).replace(/((?:href|src)="(?:\.\.\/)?assets\/)([\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, function (m, a, b) { return a + b + "?v=" + wersja(b) + '"'; });
+    nowy = nowy.replace(/<!-- stopka-menu -->[\s\S]*?<!-- \/stopka-menu -->/, function () { return stopkaMenu(kat ? "../" : ""); });
     if (nowy !== html) fs.writeFileSync(plik, nowy);
   });
 });

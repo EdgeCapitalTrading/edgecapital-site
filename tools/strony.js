@@ -228,7 +228,7 @@ module.exports = function (d) {
 
   return [
     { katalog: "kalkulator", tytul: "Kalkulator konta prop futures: wielkość pozycji i szansa na zaliczenie · Edge Capital",
-      opis: "Wybierz konto prop futures i policz pozycję na NQ, ES, YM, RTY, złocie, ropie i walutach. Zobacz szansę na zaliczenie challenge'u, średni koszt i porównaj konta przy tych samych założeniach.",
+      opis: "Policz wielkość pozycji na koncie prop futures (NQ, ES, złoto, ropa i inne), szansę na zaliczenie challenge'u i średni koszt. Porównaj konta.",
       skrypty: ["firms.js", "kalkulator.js"], html: kalkulator },
     { katalog: "jak-to-dziala", tytul: "Jak działa prop firma i challenge? Krok po kroku · Edge Capital",
       opis: "Czym jest prop firma, jak wygląda ewaluacja, konto funded i wypłata. Przykład na koncie 50K, najczęstsze błędy, prawdziwy koszt i różnica między futures a CFD.",
