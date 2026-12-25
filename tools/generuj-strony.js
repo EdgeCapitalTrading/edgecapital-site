@@ -23,10 +23,10 @@ var t = function (v) { return v == null ? "brak" : typeof v === "number" ? usd(v
 
 function acc(p, a) {
   if (p.celPct) {
-    var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
+    var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct, etapy = window.EC_ddEtapy(p, a);
     return {
-      cel: p.celPct.map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("<br>") || "bez ewaluacji",
-      dd: usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
+      cel: window.EC_cele(p, a).map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(x); }).join("<br>") || "bez ewaluacji",
+      dd: (etapy ? etapy.map(function (x, i) { return "Faza " + (i + 1) + ": " + usd(x) + "<br>"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
       ddNum: a.r * ddp / 100
     };
   }
@@ -52,7 +52,7 @@ function dlaKogo(f) {
   var tak = [], nie = [];
   var stat = f.plany.filter(function (p) { return p.dd === "statyczny"; }).map(function (p) { return p.nazwa; });
   var trail = f.plany.filter(function (p) { return p.dd !== "statyczny"; }).map(function (p) { return p.nazwa; });
-  var noCons = f.plany.filter(function (p) { return !p.konsFunded && !/brak danych/i.test(p.kons); }).map(function (p) { return p.nazwa; });
+  var noCons = f.plany.filter(function (p) { return window.EC_bezKons(p); }).map(function (p) { return p.nazwa; });
   var cons = f.plany.filter(function (p) { return p.konsFunded; }).map(function (p) { return p.nazwa; });
   var fast = f.plany.filter(function (p) { return p.szybka; }).map(function (p) { return p.nazwa; });
   var scale = f.plany.filter(function (p) { return p.skalowanie; }).map(function (p) { return p.nazwa; });
@@ -80,7 +80,7 @@ function faq(f) {
     a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + kwota(f, a0.cena) + (p0.abonament ? " / mies." : "") + " (cena katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + ")." + (p0.abonament ? " To miesięczna subskrypcja." : "")
       : f.nazwa + " nie podaje ceny w naszych danych. Sprawdź aktualną cenę na stronie firmy."]);
   q.push(["Jaki drawdown ma " + f.nazwa + "?", f.plany.map(function (p) { var a = near50(p); return p.nazwa + ": " + acc(p, a).dd.replace(/<br>/g, " ") + " na koncie " + kSize(a.r) + ", " + p.ddOpis.toLowerCase(); }).join(". ") + "."]);
-  q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + " (ewaluacja / funded)"; }).join(". ") + "."]);
+  q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + (/ \/ /.test(p.kons) ? " (ewaluacja / funded)" : ""); }).join(". ") + "."]);
   q.push(["Jak i kiedy " + f.nazwa + " wypłaca pieniądze?", f.plany.map(function (p) { return p.wyplata ? p.nazwa + ": " + p.wyplata : ""; }).filter(Boolean).concat([f.wyplata]).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(". ") + ". Metody wypłaty: " + f.metoda + "."]);
   f.plany.forEach(function (p) { p.konta.forEach(function (a) {
     if (a.stala != null && !p.promoKod) q.push(["Czy jest promocja na konto " + kSize(a.r) + " " + p.nazwa + " w " + f.nazwa + "?",
@@ -159,7 +159,7 @@ function strona(f) {
   var s = slug(f.nazwa), url = SITE + "/opinie/" + s + ".html";
   var p0 = f.plany[0], a0 = near50(p0), k = dlaKogo(f), q = faq(f);
   var title = f.nazwa + " opinie " + ROK + ": reguły, drawdown, ceny i wypłaty";
-  var desc = f.nazwa + " (" + f.typ + ") w pigułce: " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + ", drawdown, konsystencja, ceny kont, zasady i metody wypłat. Dane zweryfikowane " + dataPl(f.zweryfikowano) + ".";
+  var desc = f.nazwa + " (" + f.typ + ") w pigułce: " + f.plany.length + (f.plany.length === 1 ? " plan" : f.plany.length < 5 ? " plany" : " planów") + ", drawdown, konsystencja, ceny kont, zasady i metody wypłat. Dane zweryfikowane " + dataPl(f.zweryfikowano) + ".";
   var ld = { "@context": "https://schema.org", "@graph": [
     { "@type": "FAQPage", "mainEntity": q.map(function (x) { return { "@type": "Question", "name": x[0], "acceptedAnswer": { "@type": "Answer", "text": x[1] } }; }) },
     { "@type": "BreadcrumbList", "itemListElement": [
@@ -176,7 +176,7 @@ function strona(f) {
       return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + doKonca(p, a, kwota(f, a.promo) + mies + " <s>" + kwota(f, a.cena) + "</s>", kat) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + doKonca(p, a, per(a.promo), per(a.cena, true)) + "</td></tr>";
     }).join("");
     return '<h3>' + esc(p.nazwa) + "</h3>" +
-      '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
+      '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + (/ \/ /.test(p.kons) ? " <small>(ewaluacja / funded)</small>" : "") + "</dd></div>" +
       "<div><dt>Min. dni</dt><dd>" + esc(p.minDni) + "</dd></div>" + (p.split ? "<div><dt>Podział zysku</dt><dd>" + esc(p.split) + "</dd></div>" : "") +
       (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") +
       [["Newsy", "newsy"], ["Trzymanie przez noc", "noc"], ["Brak aktywności", "nieakt"], ["Czas trzymania", "inne"]].map(function (x) {
@@ -232,7 +232,7 @@ function indeks() {
     '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł. Szukasz rabatu? Zobacz <a href="../kody-rabatowe/">aktualne kody</a>.</p></div>' +
     grupy.map(function (g) {
       return "<h2>" + g[1] + '</h2><div class="cards oplist">' + FIRMS.filter(function (f) { return f.kat === g[0]; }).map(function (f) {
-        return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
+        return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : f.plany.length < 5 ? " plany" : " planów") + "</p></div>" +
           logo(f, 40, true) + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
     }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";

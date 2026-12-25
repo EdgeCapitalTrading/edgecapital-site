@@ -48,7 +48,7 @@
   function planOk(f, p) {
     if (!p.konta.some(function (a) { return kontoOk(f, a); })) return false;
     if ($("fStatic").checked && p.dd !== "statyczny") return false;
-    if ($("fNoCons").checked && p.konsFunded) return false;
+    if ($("fNoCons").checked && !window.EC_bezKons(p)) return false;
     if ($("fFast").checked && !p.szybka) return false;
     if ($("fScale").checked && !p.skalowanie) return false;
     return true;
@@ -72,11 +72,12 @@
   function values(p, a) {
     if (p.celPct) {
       var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
-      var two = p.celPct.length > 1;
+      var two = p.celPct.length > 1, etapy = window.EC_ddEtapy(p, a);
       return {
-        cel: p.celPct.map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("\n") || "bez ewaluacji",
-        celSub: !p.celPct.length ? "" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
-        dd: usd(a.r * ddp / 100), ddSub: ddp + "% · " + p.ddOpis,
+        cel: window.EC_cele(p, a).map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(x); }).join("\n") || "bez ewaluacji",
+        celSub: !p.celPct.length ? "" : a.etapy ? p.celPct[0] + "% konta w każdej fazie" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
+        dd: (etapy ? etapy.map(function (x, i) { return "Faza " + (i + 1) + ": " + usd(x) + "\n"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100),
+        ddSub: (etapy ? p.ddEwalPct + "%, w funded " : "") + ddp + "% · " + p.ddOpis,
         dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
       };
     }
@@ -105,7 +106,7 @@
   function cechy(f, p, a) {
     var out = [];
     if (p.dd === "statyczny") out.push("Statyczny drawdown");
-    if (!p.konsFunded && p.kons && !/brak danych/i.test(p.kons)) out.push("Bez konsystencji w funded");
+    if (window.EC_bezKons(p)) out.push("Bez konsystencji w funded");
     if (p.szybka) out.push("Szybka wypłata");
     if (p.skalowanie) out.push("Skalowanie konta");
     if (/^0/.test(p.minDni)) out.push("Bez minimum dni");
@@ -127,7 +128,7 @@
   function celDd(p, a) {
     var d = ddKwota(p, a), fazy;
     if (!d) return null;
-    if (p.celPct) fazy = p.celPct.map(function (x) { return a.r * x / 100 / d * 100; });
+    if (p.celPct) { var e = window.EC_ddEtapy(p, a); fazy = window.EC_cele(p, a).map(function (x, i) { return x / (e ? e[i] : d) * 100; }); }
     else fazy = typeof a.cel === "number" ? [a.cel / d * 100] : [];
     if (!fazy.length) return null;
     var suma = fazy.reduce(function (x, y) { return x + y; }, 0);
@@ -202,7 +203,7 @@
 
   // pasek: jaką część drogi to dopuszczalna strata, a jaką cel zysku
   function pasek(p, a, v) {
-    var d = ddKwota(p, a), cele = p.celPct ? p.celPct.map(function (x) { return a.r * x / 100; }) : typeof a.cel === "number" ? [a.cel] : [];
+    var d = ddKwota(p, a), cele = p.celPct ? window.EC_cele(p, a) : typeof a.cel === "number" ? [a.cel] : [];
     var c = cele.reduce(function (x, y) { return x + y; }, 0);
     if (d && c) return '<div class="os" role="img" aria-label="Drawdown ' + usd(d) + ", cel zysku " + cele.map(usd).join(" i ") + '"><i class="d" style="flex-grow:' + d + '">' + usd(d) + "</i>" +
       '<i class="c" style="flex-grow:' + c + '">' + cele.map(usd).join(" + ") + "</i></div>";
@@ -235,7 +236,7 @@
       ["Max drawdown", v.dd, v.ddSub, p.dd === "statyczny" ? "good" : ""],
       ["Limit dzienny", v.dzien, v.dzienSub, ""],
       ["Min. dni", p.minDni, "", ""],
-      ["Konsystencja", p.kons, "ewaluacja / funded", p.konsFunded ? "" : "good"],
+      ["Konsystencja", p.kons, / \/ /.test(p.kons) ? "ewaluacja / funded" : "", window.EC_bezKons(p) ? "good" : ""],
       ["Wypłata", p.wyplata || f.wyplata, "", p.szybka ? "good" : ""]
     ];
     if (p.split) rows.push(["Podział zysku", p.split, "", ""]);
@@ -262,7 +263,7 @@
     var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
     if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
-    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (faza 1 + faza 2, razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
+    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (" + cd.fazy.map(function (x, i) { return "faza " + (i + 1); }).join(" + ") + ", razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
     var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
       (inCmp ? "W porównaniu" : "Porównaj") + "</button>";
