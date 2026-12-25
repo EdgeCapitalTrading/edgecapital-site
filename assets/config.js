@@ -12,6 +12,6 @@
   ADMINISTRATOR DANYCH (do polityki prywatności): nazwa, NIP (pokazywany jako „Edge Capital, NIP …”) i adres e-mail do kontaktu w sprawie danych.
 */
 window.EC_CONFIG = {
-  newsletter: { action: "" },
+  newsletter: { action: "https://app.kit.com/forms/10383196/subscriptions" },
   administrator: { nazwa: "", nip: "9452187622", email: "kontakt@edgecapital.pl" }
 };
