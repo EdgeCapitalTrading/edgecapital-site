@@ -469,6 +469,7 @@
       btn.disabled = true; msg.textContent = "Zapisuję…";
       fetch(cfg.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
         form.reset();
+        if (window.EC_licz) window.EC_licz("zapis");
         msg.textContent = "Dzięki! Kliknij link w mailu od nas, żeby potwierdzić zapis. Jeśli go nie widzisz, sprawdź spam.";
       }, function () {
         msg.textContent = "Nie udało się zapisać. Spróbuj ponownie za chwilę.";
