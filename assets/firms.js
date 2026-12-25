@@ -27,7 +27,7 @@
 
   bezKodu: true przy firmie = nie pokazuj pola „Kod rabatowy wkrótce” (np. gdy kodu długo nie będzie)
 
-  partner: true przy firmie = "link" jest partnerski; przy przycisku pokazuje się wtedy dopisek „Reklama”
+  partner: true przy firmie = "link" jest partnerski; przy przycisku pokazuje się wtedy dopisek „Reklama · link partnerski”
 
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
 */
@@ -489,14 +489,14 @@ window.EC_promoDo = function (d) {
   return d ? "Do " + new Date(d).toLocaleString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "." : "";
 };
 
-// Przycisk zakupu w porównywarce. Kod promocyjny kopiuje się przy kliknięciu, a link partnerski ma dopisek „Reklama”.
+// Przycisk zakupu w porównywarce. Kod promocyjny kopiuje się przy kliknięciu, a link partnerski ma dopisek „Reklama · link partnerski”.
 window.EC_kup = function (f, p, a, bezCeny) {
   if (!f.link) return "";
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var bez = /bez ewaluacji/.test(a.cel) || (p.celPct && !p.celPct.length), n = a.promo != null ? a.promo : a.cena;
   var kwota = n == null ? "" : (f.waluta === "EUR" ? "€" : "$") + Number(n).toFixed(n % 1 ? 2 : 0).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   return '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener"' + (p.promoKod || f.kod ? ' data-schowek="' + esc(p.promoKod || f.kod) + '"' : "") + ">" +
-    (bez ? "Kup konto" : "Kup challenge") + (kwota && !bezCeny ? " za " + kwota : "") + "</a>" + (f.partner ? '<span class="reklama">Reklama</span>' : "");
+    (bez ? "Kup konto" : "Kup challenge") + (kwota && !bezCeny ? " za " + kwota : "") + "</a>" + (f.partner ? '<span class="reklama">Reklama · link partnerski</span>' : "");
 };
 if (typeof document !== "undefined") document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-schowek]");

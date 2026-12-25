@@ -288,8 +288,7 @@
       '<div class="buybox">' + price + per + code + link + cmpBtn +
         '<a class="addacc" href="konta/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Mam to konto, dodaj do menedżera</a>' +
         (a.kontr ? '<a class="addacc" href="kalkulator/?firma=' + encodeURIComponent(f.nazwa) + "&plan=" + encodeURIComponent(p.nazwa) + "&r=" + a.r + '">Policz pozycję i szanse</a>' : "") +
-      (f.zweryfikowano ? '<p class="verified">Dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</p>" : "") +
-      (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</div></div>" : "") +
+      (f.zweryfikowano ? '<p class="verified">Dane zweryfikowane ' + esc(dataPl(f.zweryfikowano)) + "</p>" : "") + "</div></div>" : "") +
       "</article>";
   }
 

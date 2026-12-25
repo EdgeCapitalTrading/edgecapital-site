@@ -192,7 +192,7 @@ function strona(f) {
   var code = f.kod
     ? '<div class="codebox"><span class="cl">Kod rabatowy' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>'
     : f.bezKodu || (pola.length && pola[0].kod) ? "" : '<div class="codebox empty"><span class="cl">Kod rabatowy</span><span class="soon">wkrótce</span></div>';
-  var btn = f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" + (f.partner ? '<span class="reklama">Reklama</span>' : "") : "";
+  var btn = f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" + (f.partner ? '<span class="reklama">Reklama · link partnerski</span>' : "") : "";
 
   return head(title, desc, url, 1, extra, "opinie/") +
     '<main class="block op" data-firm="' + esc(f.nazwa) + '">\n  <div class="wrap">\n' +
@@ -218,7 +218,7 @@ function strona(f) {
     promo + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
-    (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
+    (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Część linków to reklama: jeśli kupisz przez nie challenge, Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
     SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
@@ -259,7 +259,7 @@ function kody() {
       (g ? promobox(f, g) : '<div class="codebox"><span class="cl">Kod Edge Capital' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>') +
       '<p class="small muted">Sprawdzono ' + esc(dataPl(f.zweryfikowano)) + '. <a href="../opinie/' + slug(f.nazwa) + '.html">Reguły i ceny ' + esc(f.nazwa) + "</a></p>" +
       (f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="' + (f.partner ? "sponsored " : "") + 'noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "") +
-      (f.partner ? '<p class="disc">Reklama · link partnerski ' + esc(f.nazwa.split(" ")[0]) + ". Przy zakupie Edge Capital może dostać prowizję.</p>" : "") + "</article>";
+      (f.link && f.partner ? '<span class="reklama">Reklama · link partnerski</span>' : "") + "</article>";
   };
   var grupa = function (tytul, opis, l) {
     return l.length ? "<h2>" + tytul + '</h2><p class="muted">' + opis + '</p><div class="cards kodlist">' + l.map(karta).join("") + "</div>" : "";
@@ -267,12 +267,12 @@ function kody() {
   return head("Kody rabatowe prop firm: " + okres, "Aktualne kody rabatowe i promocje prop firm futures i CFD: kod, cena po rabacie, warunki i termin. Każdy z datą sprawdzenia.", url, 1, "", "kody-rabatowe/") +
     '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Kody rabatowe</nav>' +
     "<h1>Kody rabatowe prop firm: " + okres + "</h1>" +
-    '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p></div>' +
+    '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p><p class="adnote">Część linków to reklama: jeśli kupisz przez nie challenge, Edge Capital może dostać prowizję. Nie wpływa to na kolejność firm ani na opis reguł. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p></div>' +
     grupa("Kody Edge Capital", "Nasze kody partnerskie. Zakup z nimi wspiera ten serwis.", nasze) +
     grupa("Publiczne kody firm", "Kody ogłoszone dla wszystkich. Nie zarabiamy na nich. Najpierw te, które kończą się najwcześniej.", publiczne) +
     grupa("Promocje bez kodu", "Niższa cena naliczy się sama.", bezKodu) +
     '<aside class="libcta"><div><b>Niska cena to nie cały koszt</b><p>Niektóre firmy po zaliczeniu pobierają opłatę aktywacyjną. W porównywarce zobaczysz koszt razem z nią.</p></div><a class="btn primary" href="../#propy">Porównaj koszty</a></aside>' +
-    '<p class="small muted op-src">Firmy zmieniają promocje bez uprzedzenia, więc przed zapłatą sprawdź cenę w koszyku. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' +
+    '<p class="small muted op-src">Firmy zmieniają promocje bez uprzedzenia, więc przed zapłatą sprawdź cenę w koszyku.</p>' +
     "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
 }
 
