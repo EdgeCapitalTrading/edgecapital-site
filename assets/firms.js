@@ -287,7 +287,7 @@ window.EC_FIRMS = [
     wyplata: "Po 5 dniach z zyskiem 100–150 USD+, max 5 wypłat", metoda: "Brak danych",
     plusy: "Niska cena, zwrot opłaty przy 3. wypłacie, handel na newsach", minusy: "Tylko konta 25K i 50K, konsystencja 40% w funded",
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
-    zweryfikowano: "2026-12-21", kod: "", rabat: "", link: "https://the5ers.com/futures/",
+    zweryfikowano: "2026-12-21", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje 10 minut przed końcem sesji (22:50)", nieakt: "konto zamyka się po 14 dniach bez transakcji",
     plany: [
       { nazwa: "DayTrade", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
@@ -399,7 +399,7 @@ window.EC_FIRMS = [
     wyplata: "Zwykle do 3 dni roboczych od akceptacji", metoda: "Rise, krypto, przelew (prowizja 3,5%)",
     plusy: "Statyczny drawdown we wszystkich programach", minusy: "Małe konta startowe w programach 1-Step",
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
-    zweryfikowano: "2026-12-20", kod: "", rabat: "", link: "https://the5ers.com",
+    zweryfikowano: "2026-12-20", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     plany: [
       { nazwa: "High Stakes (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak danych", konsFunded: false, minDni: "3 na fazę", szybka: false, skalowanie: true,
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
