@@ -464,16 +464,12 @@
       var email = $("nlEmail").value.trim();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var data = new URLSearchParams();
-      if (cfg.provider === "mailerlite") {
-        data.append("fields[email]", email); data.append("ml-submit", "1"); data.append("anticsrf", "true");
-      } else { // Brevo
-        data.append("EMAIL", email); data.append("OPT_IN", "1"); data.append("email_address_check", ""); data.append("locale", "pl");
-      }
+      data.append("email_address", email);
       var btn = form.querySelector("button");
       btn.disabled = true; msg.textContent = "Zapisuję…";
       fetch(cfg.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
         form.reset();
-        msg.textContent = "Dzięki! Sprawdź skrzynkę i potwierdź zapis w mailu od nas.";
+        msg.textContent = "Dzięki! Kliknij link w mailu od nas, żeby potwierdzić zapis. Jeśli go nie widzisz, sprawdź spam.";
       }, function () {
         msg.textContent = "Nie udało się zapisać. Spróbuj ponownie za chwilę.";
       }).then(function () { btn.disabled = false; });
