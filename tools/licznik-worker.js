@@ -1,7 +1,7 @@
 /*
   Cloudflare Worker: licznik kliknięć edgecapital.pl. Kod działa w Cloudflare, ten plik to jego kopia.
   Zapisuje tylko sumy: dzień (czas polski), rodzaj zdarzenia, firma, podstrona, liczba. Nie zapisuje IP, przeglądarki ani godziny.
-  Potrzebuje bazy D1 podpiętej jako DB. Logi Workera (Observability) mają zostać wyłączone.
+  Potrzebuje bazy D1 podpiętej jako DB (Worker „licznik”, baza „edgecapital-licznik” w UE). Logi Workera (Observability) mają zostać wyłączone.
 
   CREATE TABLE IF NOT EXISTS zdarzenia (
     dzien TEXT NOT NULL, typ TEXT NOT NULL, firma TEXT NOT NULL, strona TEXT NOT NULL, ile INTEGER NOT NULL DEFAULT 0,

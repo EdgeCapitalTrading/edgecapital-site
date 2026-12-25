@@ -5,7 +5,7 @@
 */
 (function () {
   "use strict";
-  var ADRES = "";
+  var ADRES = "https://licznik.edgecapital.workers.dev/";
   var ostatnie = {};
   window.EC_licz = function (typ, firma) {
     if (!ADRES || !navigator.sendBeacon || !/(^|\.)edgecapital\.pl$/.test(location.hostname)) return;
