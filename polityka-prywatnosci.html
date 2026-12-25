@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=c35cfa74">
+<link rel="stylesheet" href="assets/styles.css?v=9d52d7bb">
 </head>
 <body>
 <header class="top">
@@ -34,7 +34,7 @@
 
     <h2>Co zbieramy</h2>
     <p>Strona nie używa plików cookie. Kalkulatory działają w Twojej przeglądarce i nie wysyłają żadnych danych.</p>
-    <p>Zbieramy dwa rodzaje danych: anonimowe statystyki odwiedzin (opis niżej) oraz adres e-mail, jeśli sam zapiszesz się na alerty o promocjach.</p>
+    <p>Zbieramy anonimowe statystyki odwiedzin (opis niżej), adres e-mail, jeśli sam zapiszesz się na alerty o promocjach, a jeśli założysz konto, także dane konta i zapisane na nim dane dziennika i menedżera kont.</p>
 
     <h2>Statystyki odwiedzin</h2>
     <p>Żeby wiedzieć, ile osób odwiedza stronę i które podstrony są przydatne, używamy Cloudflare Web Analytics (dostawca: Cloudflare, Inc.).</p>
@@ -47,12 +47,23 @@
     </ul>
 
     <h2>Menedżer kont prop</h2>
-    <p>Konta, koszty, wypłaty i notatki zapisują się w pamięci Twojej przeglądarki (localStorage). Nie trafiają na nasz serwer i nie mamy do nich dostępu. Usuniesz je, kasując konta w menedżerze albo czyszcząc dane strony w przeglądarce.</p>
+    <p>Bez konta Edge Capital konta, koszty, wypłaty i notatki zapisują się tylko w pamięci Twojej przeglądarki (localStorage). Nie trafiają wtedy na nasz serwer i nie mamy do nich dostępu. Jeśli się zalogujesz, ich kopia trafia na Twoje konto (opis w sekcji „Konto Edge Capital”). Usuniesz je, kasując konta w menedżerze albo czyszcząc dane strony w przeglądarce.</p>
     <p>Żeby przeliczyć kwoty na złote, przeglądarka pobiera kursy z serwisu Narodowego Banku Polskiego (api.nbp.pl). Zapytanie zawiera walutę i zakres dat, bez kwot i nazw kont. Jak przy każdym połączeniu, NBP widzi Twój adres IP.</p>
 
     <h2>Dziennik EdgeJournal</h2>
-    <p>Transakcje, notatki i ustawienia dziennika zapisują się w pamięci Twojej przeglądarki (localStorage). Pliki CSV, które importujesz, czyta sama przeglądarka i nie wysyła ich na nasz serwer. Nie mamy dostępu do tych danych. Usuniesz je przyciskiem „Usuń wszystkie dane” w dzienniku albo czyszcząc dane strony w przeglądarce.</p>
+    <p>Bez konta transakcje, notatki i ustawienia dziennika zapisują się tylko w pamięci Twojej przeglądarki (localStorage). Pliki CSV, które importujesz, czyta sama przeglądarka i nie wysyła ich na nasz serwer. Jeśli się zalogujesz, kopia dziennika (bez plików CSV) trafia na Twoje konto. Usuniesz je przyciskiem „Usuń wszystkie dane” w dzienniku albo czyszcząc dane strony w przeglądarce.</p>
     <p>Do przeliczenia wyniku na złote przeglądarka pobiera kursy USD z api.nbp.pl. Zapytanie zawiera tylko walutę i zakres dat, bez kwot i transakcji.</p>
+
+    <h2 id="konto">Konto Edge Capital</h2>
+    <p>Konto jest dobrowolne i darmowe. Porównywarka, kalkulator, dziennik i menedżer kont działają też bez niego.</p>
+    <ul>
+      <li><b>Co przechowujemy:</b> adres e-mail, hasło w postaci zaszyfrowanego skrótu (nie znamy Twojego hasła), datę założenia i ostatniego logowania, datę akceptacji regulaminu oraz dane, które sam zapiszesz w dzienniku i menedżerze kont (transakcje, notatki, konta prop, koszty i wypłaty). Przy logowaniu serwer zapisuje też adres IP i rodzaj przeglądarki, żeby chronić konta przed nadużyciami.</li>
+      <li><b>Cel i podstawa:</b> prowadzenie konta i synchronizacja Twoich danych między urządzeniami, czyli wykonanie umowy, którą zawierasz, akceptując <a href="regulamin.html">regulamin</a> (art. 6 ust. 1 lit. b RODO), oraz bezpieczeństwo serwisu (art. 6 ust. 1 lit. f RODO).</li>
+      <li><b>Kto przetwarza dane w naszym imieniu:</b> Supabase, Inc. (baza danych i logowanie, serwery we Frankfurcie, UE) oraz Resend, Inc. (wysyłka e-maili z linkami do potwierdzenia konta i logowania). Z obiema firmami łączą nas umowy powierzenia przetwarzania danych. Obie firmy pochodzą z USA, więc dane mogą trafiać poza EOG. Odbywa się to na podstawie standardowych klauzul umownych.</li>
+      <li><b>Jak długo:</b> do usunięcia konta. Konto usuniesz sam przyciskiem „Usuń konto” na stronie <a href="konto/">Moje konto</a>; dane na koncie znikają od razu. Kopie zapasowe dostawcy są nadpisywane w ciągu kilku dni.</li>
+      <li><b>Twoje dane w jednym pliku:</b> na stronie Moje konto pobierzesz wszystko, co trzymamy na Twoim koncie, jako plik JSON.</li>
+      <li><b>Pamięć przeglądarki:</b> po zalogowaniu przeglądarka zapisuje w localStorage dane sesji, żeby nie trzeba było logować się przy każdej wizycie. To nie są pliki cookie i nie służą do śledzenia.</li>
+    </ul>
 
     <h2>Alerty o promocjach</h2>
     <ul>
@@ -91,7 +102,7 @@
     <p class="fdol small muted">© 2026 Edge Capital</p>
   </div>
 </footer>
-<script src="assets/config.js?v=3d0a8924"></script>
+<script src="assets/config.js?v=41509845"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
 <script>
   (function () {
@@ -104,6 +115,7 @@
     }
   })();
 </script>
+<script src="assets/auth.js?v=e12de0d4"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
