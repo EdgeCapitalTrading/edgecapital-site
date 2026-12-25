@@ -33,7 +33,7 @@
     <p class="lead-s">Ta strona opisuje, jakie dane zbiera serwis edgecapital.pl i co z nimi robimy.</p></div>
 
     <h2>Administrator danych</h2>
-    <p>Administratorem danych jest <span id="admNazwa">Edge Capital</span>. W sprawach danych osobowych napisz na <span id="admEmail"><a href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a></span>.</p>
+    <p>Administratorem danych jest <span id="admNazwa">Edge Capital</span><span id="admNip" hidden></span>. W sprawach danych osobowych napisz na <span id="admEmail"><a href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a></span>.</p>
 
     <h2>Co zbieramy</h2>
     <p>Strona nie używa plików cookie. Kalkulatory działają w Twojej przeglądarce i nie wysyłają żadnych danych.</p>
@@ -72,12 +72,13 @@
     <p class="small muted">Ostatnia aktualizacja: 25 grudnia 2026.</p>
   </div>
 </main>
-<script src="assets/config.js?v=ecf7ade8"></script>
+<script src="assets/config.js?v=9a2bed88"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
 <script>
   (function () {
     var a = (window.EC_CONFIG && window.EC_CONFIG.administrator) || {};
     if (a.nazwa) document.getElementById("admNazwa").textContent = a.nazwa;
+    if (a.nip) { var n = document.getElementById("admNip"); n.textContent = ", NIP " + a.nip; n.hidden = false; }
     if (a.email) {
       var l = document.createElement("a"); l.href = "mailto:" + a.email; l.textContent = a.email;
       var s = document.getElementById("admEmail"); s.textContent = ""; s.appendChild(l);
