@@ -110,10 +110,23 @@ function head(title, desc, url, depth, extra, sekcja) {
       return '      <a href="' + href + '"' + (x[1] === sekcja ? ' aria-current="page"' : "") + ">" + x[0] + "</a>\n";
     }).join("") + '    </nav>\n  </div>\n</header>\n';
 }
+// Stopka: menu jest wspólne dla wszystkich stron. Na stronach pisanych ręcznie generator podmienia to, co jest między znacznikami <!-- stopka-menu -->.
+var STOPKA = [
+  ["Narzędzia", [["Porównywarka", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"]]],
+  ["Prop firmy", [["Opinie o firmach", "opinie/"], ["Kody rabatowe", "kody-rabatowe/"]]],
+  ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"]]]
+];
+function stopkaMenu(r) {
+  var adr = function (h) { return h.charAt(0) === "#" ? (r ? r + "./" : "") + h : r + h; };
+  return '<!-- stopka-menu -->\n    <div class="fgora">\n      <div class="fmarka">\n        <a class="logo" href="' + (r || "./") + '">edge<b>capital</b></a>\n        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>\n        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>\n      </div>\n      <nav class="fmenu" aria-label="Menu w stopce">\n' +
+    STOPKA.map(function (k) {
+      return '        <div><p class="fnag">' + k[0] + "</p><ul>" + k[1].map(function (x) { return '<li><a href="' + adr(x[1]) + '">' + x[0] + "</a></li>"; }).join("") + "</ul></div>\n";
+    }).join("") + "      </nav>\n    </div>\n    <!-- /stopka-menu -->";
+}
 function foot(depth) {
   var r = depth ? "../" : "";
-  return '<footer class="foot">\n  <div class="wrap">\n    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="' + r + 'kody-rabatowe/">Kody rabatowe</a> · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a>.</p>\n' +
-    '    <p class="small muted">© ' + ROK + " Edge Capital · edgecapital.pl · Kontakt: <a href=\"mailto:kontakt@edgecapital.pl\">kontakt@edgecapital.pl</a></p>\n  </div>\n</footer>\n";
+  return '<footer class="foot">\n  <div class="wrap">\n    ' + stopkaMenu(r) + '\n    <div class="fprawo">\n      <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie.</p>\n    </div>\n' +
+    '    <p class="fdol small muted">© ' + ROK + ' Edge Capital · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a></p>\n  </div>\n</footer>\n';
 }
 
 // kopiowanie kodów i ukrywanie promocji po terminie (data-do znika, data-od się pokazuje)
@@ -361,6 +374,7 @@ function wersja(n) {
   fs.readdirSync(path.join(ROOT, kat)).filter(function (n) { return /\.html$/.test(n); }).forEach(function (n) {
     var plik = path.join(ROOT, kat, n), html = fs.readFileSync(plik, "utf8");
     var nowy = html.replace(/((?:href|src)="(?:\.\.\/)?assets\/)([\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, function (m, a, b) { return a + b + "?v=" + wersja(b) + '"'; });
+    nowy = nowy.replace(/<!-- stopka-menu -->[\s\S]*?<!-- \/stopka-menu -->/, function () { return stopkaMenu(kat ? "../" : ""); });
     if (nowy !== html) fs.writeFileSync(plik, nowy);
   });
 });
