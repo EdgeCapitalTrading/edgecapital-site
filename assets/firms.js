@@ -98,7 +98,7 @@ window.EC_FIRMS = [
     wyplata: "Growth Gauntlet: co 3 dni, limit 1 000–2 500 USD, max 5 wypłat", metoda: "Bank lub Slay Markets",
     plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
     trustpilot: "https://www.trustpilot.com/review/tradeify.co",
-    zweryfikowano: "2026-12-24", kod: "", rabat: "", link: "https://tradeify.co",
+    zweryfikowano: "2026-12-25", kod: "", rabat: "", link: "https://tradeify.co",
     promoKod: "DEC", promoWar: "Kod firmy na plan Lightning.", promoDo: "2027-01-01T04:59:00Z",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:45", nieakt: "min. 1 transakcja w tygodniu",
     inne: "w funded ponad połowa transakcji i zysku musi pochodzić z pozycji trzymanych dłużej niż 10 sekund",
@@ -214,11 +214,11 @@ window.EC_FIRMS = [
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "ACH, przelew lub PayPal (raz w tygodniu, od 1 000 USD)",
     plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, w planie Qualification aktywacja płatna osobno",
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
-    zweryfikowano: "2026-12-22", kod: "", rabat: "", link: "https://bulenox.com",
+    zweryfikowano: "2026-12-25", kod: "", rabat: "", link: "https://bulenox.com",
     promoKod: "BULENOX", promoWar: "Ceny dla opcji trailing, w opcji EOD rabat bywa mniejszy. Firma nie podaje wysokości rabatu, więc sprawdź cenę w koszyku.",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
-      { nazwa: "Qualification", limitDni: 0, aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
+      { nazwa: "Qualification", limitDni: 30, aktywacja: 148, dd: "trailing", ddOpis: "Trailing RT lub EOD", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false,
         uwaga: "Ceny bez opłaty aktywacyjnej (ok. 148 USD po zaliczeniu).",
         konta: [
           { r: 25000, kontr: 3, cena: 145, promo: 15.95, cel: 1500, dd: 1500, dzien: null },
@@ -252,8 +252,8 @@ window.EC_FIRMS = [
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont każdego typu",
     trustpilot: "https://www.trustpilot.com/review/www.phidiaspropfirm.com",
-    zweryfikowano: "2026-12-24", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
-    promoKod: "SNOWBALL", promoWar: "Dotyczy płatności jednorazowej. Firma podawała koniec promocji na 23 grudnia, ale 24 grudnia nadal pokazywała te ceny. Sprawdź kwotę przed zapłatą.",
+    zweryfikowano: "2026-12-25", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    promoKod: "XMAS", promoWar: "Dotyczy płatności jednorazowej.", promoDo: "2026-12-31T22:00:00Z",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
       { nazwa: "Express to Live", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true,
@@ -476,7 +476,7 @@ window.EC_FIRMS.forEach(function (f) {
   var koniec = function (d) { return !!d && Date.now() >= Date.parse(d); };
   f.plany.forEach(function (p) {
     ["promoKod", "promoWar", "promoDo"].forEach(function (k) { if (p[k] == null && f[k]) p[k] = f[k]; });
-    if (koniec(p.promoDo)) { p.konta.forEach(function (a) { delete a.promo; }); delete p.aktywacjaPromo; }
+    if (koniec(p.promoDo)) { p.konta.forEach(function (a) { delete a.promo; }); delete p.aktywacjaPromo; delete p.promoKod; delete p.promoWar; }
   });
   if (koniec(f.promoDo)) delete f.promoInfo;
 });
