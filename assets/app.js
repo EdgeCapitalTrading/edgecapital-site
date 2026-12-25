@@ -435,7 +435,15 @@
         var hi = r[2] && best != null && cols.length > 1 && per1k(c.f, c.p, c.a) === best;
         return "<td" + (hi ? ' class="best"' : "") + ">" + esc(r[1](c)) + "</td>";
       }).join("") + "</tr>";
-    }).join("") + "</tbody>";
+    }).join("") + "</tbody>" +
+      // na dole przycisk zakupu każdego konta, tak jak na karcie (kod kopiuje się przy kliknięciu, link partnerski ma oznaczenie reklamy)
+      '<tfoot><tr><th scope="row">Kup konto</th>' + cols.map(function (c) {
+        var kod = c.p.promoKod || c.f.kod, btn = window.EC_kup(c.f, c.p, c.a);
+        return '<td class="cmpkup" data-firm="' + esc(c.f.nazwa) + '">' + (btn
+          ? (kod ? '<span class="cmpkod">Kod <b>' + esc(kod) + "</b> skopiuje się sam</span>" : "") + btn +
+            '<p class="disc">' + (c.f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + "Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>"
+          : '<span class="muted">Kup na stronie firmy</span>') + "</td>";
+      }).join("") + "</tr></tfoot>";
   }
   $("cmpShow").addEventListener("click", function () {
     renderCmpTable();
