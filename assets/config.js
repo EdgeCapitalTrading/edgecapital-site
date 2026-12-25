@@ -16,5 +16,5 @@
 */
 window.EC_CONFIG = {
   newsletter: { provider: "brevo", action: "" },
-  administrator: { nazwa: "", email: "" }
+  administrator: { nazwa: "", email: "kontakt@edgecapital.pl" }
 };
