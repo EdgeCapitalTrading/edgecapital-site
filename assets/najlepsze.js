@@ -1,5 +1,5 @@
 /*
-  „Najlepsze promocje teraz” na górze strony głównej: 3 działające promocje z ceną po rabacie.
+  „Najlepsza promocja teraz” na górze strony głównej: jedna działająca promocja z ceną po rabacie.
   Kryterium (to samo dla wszystkich, bez względu na to, czy mamy umowę partnerską):
   najniższy koszt za każde 1 000 USD drawdownu na koncie 50K z ewaluacją, liczony z ceny po rabacie i opłaty aktywacyjnej.
   Jedna pozycja na firmę. Zakończone promocje usuwa już assets/firms.js (promoDo), więc panel zmienia się sam.
@@ -28,25 +28,19 @@
       });
     });
   });
-  var top = Object.keys(naj).map(function (n) { return naj[n]; }).sort(function (x, y) { return x.k - y.k; }).slice(0, 3);
-  if (!top.length) { box.hidden = true; return; }
-
-  var logo = function (f) {
-    return f.logo ? '<img class="nlogo" src="' + esc(f.logo) + '" alt="" width="40" height="40" loading="lazy">' : '<span class="nlogo mono">' + esc(f.nazwa.charAt(0)) + "</span>";
-  };
-  box.querySelector(".nlista").innerHTML = top.map(function (x) {
-    var f = x.f, p = x.p, a = x.a, kod = p.promoKod || f.kod;
-    var pct = Math.round((1 - a.promo / a.cena) * 100);
-    return '<article class="ncard" data-firm="' + esc(f.nazwa) + '">' +
-      '<div class="ntop">' + logo(f) + "<div><h3>" + esc(f.nazwa) + "</h3><p>" + esc(p.nazwa) + ", konto 50K</p></div></div>" +
-      '<p class="ncena"><b>' + kw(f, a.promo) + "</b> <s>" + kw(f, a.cena) + "</s> <span>−" + pct + "%</span></p>" +
-      '<p class="nopis">' + (x.akt ? "+ $" + x.akt + " aktywacji po zaliczeniu. " : "Bez opłaty aktywacyjnej. ") + "$" + Math.round(x.k) + " za każde 1\u00a0000 USD drawdownu.</p>" +
-      (kod ? '<p class="nkod">Kod <code>' + esc(kod) + '</code><button type="button" class="copy" data-code="' + esc(kod) + '" aria-label="Kopiuj kod ' + esc(kod) + '">Kopiuj</button></p>' : "") +
-      '<p class="ndo">' + esc(p.promoDo ? window.EC_promoDo(p.promoDo) : "Firma nie podaje daty końca.") + "</p>" +
-      window.EC_kup(f, p, a).replace(/<span class="reklama">[^<]*<\/span>/, "") +
-      "</article>";
-  }).join("");
-  box.querySelector(".ndisc").textContent = "Reklama: linki na tej stronie mogą być partnerskie, za zakup Edge Capital może dostać prowizję. Nie wpływa to na wybór promocji. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
+  var x = Object.keys(naj).map(function (n) { return naj[n]; }).sort(function (q, w) { return q.k - w.k; })[0];
+  if (!x) { box.hidden = true; return; }
+  var f = x.f, p = x.p, a = x.a, kod = p.promoKod || f.kod, pct = Math.round((1 - a.promo / a.cena) * 100);
+  var logo = f.logo ? '<img class="nlogo" src="' + esc(f.logo) + '" alt="" width="36" height="36">' : '<span class="nlogo mono">' + esc(f.nazwa.charAt(0)) + "</span>";
+  var kon = p.promoDo ? new Date(p.promoDo).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" }) : "";
+  box.querySelector(".npasek").innerHTML = '<div class="ncard" data-firm="' + esc(f.nazwa) + '">' +
+    '<span class="ntag">Najlepsza promocja teraz</span>' +
+    '<div class="nfirma">' + logo + "<div><b>" + esc(f.nazwa) + "</b><span>" + esc(p.nazwa) + ", 50K</span></div></div>" +
+    '<p class="ncena"><b>' + kw(f, a.promo) + "</b> <s>" + kw(f, a.cena) + "</s> <span>−" + pct + "%</span></p>" +
+    (kod ? '<p class="nkod">Kod <code>' + esc(kod) + '</code><button type="button" class="copy" data-code="' + esc(kod) + '" aria-label="Kopiuj kod ' + esc(kod) + '">Kopiuj</button>' + (kon ? '<span class="ndo">do ' + esc(kon) + "</span>" : "") + "</p>" : "") +
+    '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="' + (f.partner ? "sponsored " : "") + 'noopener"' + (kod ? ' data-schowek="' + esc(kod) + '"' : "") + ">Sprawdź</a>" +
+    "</div>";
+  box.querySelector(".nrekl").textContent = "Reklama: link może być partnerski, za zakup Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
   box.hidden = false;
   box.addEventListener("click", function (e) {
     var c = e.target.closest("button[data-code]"); if (!c) return;
