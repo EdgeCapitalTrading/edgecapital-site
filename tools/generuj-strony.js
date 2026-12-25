@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
-  Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, zmiany/, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
+  Dane bierze z assets/firms.js, tools/biblioteka.js, tools/strony.js i tools/zmiany.js, więc po każdej zmianie w nich
   albo w dowolnym pliku css/js w assets/ uruchom:
       node tools/generuj-strony.js
   i wgraj zmienione pliki razem z firms.js.
@@ -110,7 +110,7 @@ function head(title, desc, url, depth, extra, sekcja) {
 }
 function foot(depth) {
   var r = depth ? "../" : "";
-  return '<footer class="foot">\n  <div class="wrap">\n    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="' + r + 'kody-rabatowe/">Kody rabatowe</a> · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a>.</p>\n' +
+  return '<footer class="foot">\n  <div class="wrap">\n    <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie. <a href="' + r + 'kody-rabatowe/">Kody rabatowe</a> · <a href="' + r + 'zmiany/">Zmiany w prop firmach</a> · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a>.</p>\n' +
     '    <p class="small muted">© ' + ROK + " Edge Capital · edgecapital.pl</p>\n  </div>\n</footer>\n";
 }
 
@@ -195,6 +195,7 @@ function strona(f) {
     "<h2>Plany i konta</h2>" + plany +
     "<h2>Wypłaty</h2>" +
     '<dl class="kv op-kv"><div><dt>Zasady</dt><dd>' + esc(f.wyplata) + "</dd></div><div><dt>Metody wypłaty</dt><dd>" + esc(f.metoda) + "</dd></div><div><dt>Instrumenty</dt><dd>" + esc(f.instrumenty) + "</dd></div></dl>" +
+    zmianyFirmy(f) +
     "<h2>Najczęstsze pytania</h2>" +
     q.map(function (x) { return '<details class="opfaq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>"; }).join("") +
     '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
@@ -221,6 +222,55 @@ function indeks() {
           logo(f, 40, true) + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
     }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+}
+
+/* ---------- Dziennik zmian (dane w tools/zmiany.js) ---------- */
+var ZMIANY = require("./zmiany.js").slice().sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
+var ZTYPY = { cena: "Ceny i promocje", reguly: "Reguły", wyplaty: "Wypłaty", oferta: "Oferta kont" };
+var ZDATY = { obowiazuje: "Obowiązuje od", ogloszono: "Ogłoszono", wykryto: "Wykryto" };
+// literówka w danych ma zatrzymać generator, a nie trafić na stronę
+ZMIANY.forEach(function (z) {
+  var ok = FIRMS.some(function (f) { return f.nazwa === z.firma; }) && /^\d{4}-\d\d-\d\d$/.test(z.data) && ZDATY[z.dataTyp] && ZTYPY[z.typ] && z.tytul && /^https:/.test(z.zrodlo) &&
+    z.zmiany.length && z.zmiany.every(function (w) { return w.length === 3 && w.every(Boolean); });
+  if (!ok) throw new Error("tools/zmiany.js: błędny wpis " + z.firma + " " + z.data);
+  z.id = slug(z.firma) + "-" + z.data;
+});
+ZMIANY.forEach(function (z, i) { if (ZMIANY.some(function (x, j) { return j < i && x.id === z.id; })) throw new Error("tools/zmiany.js: dwa wpisy " + z.id + ", połącz je w jeden"); });
+function zmianaTabela(z) {
+  return '<table class="zm-tab"><thead><tr><th scope="col">Co</th><th scope="col">Było</th><th scope="col">Jest</th></tr></thead><tbody>' + z.zmiany.map(function (w) {
+    return '<tr><th scope="row">' + esc(w[0]) + '</th><td class="bylo"><span class="zm-l">Było</span>' + esc(w[1]) + '</td><td class="jest"><span class="zm-l">Jest</span>' + esc(w[2]) + "</td></tr>";
+  }).join("") + "</tbody></table>";
+}
+function zmianyFirmy(f) {
+  var l = ZMIANY.filter(function (z) { return z.firma === f.nazwa; }).slice(0, 3);
+  return l.length ? '<h2>Ostatnie zmiany</h2><ul class="zm-lista">' + l.map(function (z) {
+    return '<li><a href="../zmiany/#' + z.id + '">' + esc(z.tytul) + "</a><span>" + ZDATY[z.dataTyp] + " " + dataPl(z.data) + "</span></li>";
+  }).join("") + "</ul>" : "";
+}
+function zmiany() {
+  var url = SITE + "/zmiany/", rok = "";
+  var typy = Object.keys(ZTYPY).filter(function (t) { return ZMIANY.some(function (z) { return z.typ === t; }); });
+  var lista = ZMIANY.map(function (z) {
+    var f = FIRMS.filter(function (x) { return x.nazwa === z.firma; })[0], d = z.data.split("-"), naglowek = MIES[d[1] - 1] + " " + d[0];
+    var h = naglowek !== rok ? '<h2 class="zm-mies">' + naglowek.charAt(0).toUpperCase() + naglowek.slice(1) + "</h2>" : "";
+    rok = naglowek;
+    return h + '<article class="zm" id="' + z.id + '" data-typ="' + z.typ + '"><div class="zm-kto">' + logo(f, 52, true) + '<div><p class="zm-firma">' + esc(f.nazwa) + '</p><p class="zm-data">' + ZDATY[z.dataTyp] + ' <time datetime="' + z.data + '">' + dataPl(z.data) + "</time></p><p class=\"zm-typ\">" + ZTYPY[z.typ] + "</p></div></div>" +
+      '<div class="zm-tresc"><h3>' + esc(z.tytul) + "</h3>" + zmianaTabela(z) +
+      (z.kogo ? "<p><b>Kogo dotyczy:</b> " + esc(z.kogo) + "</p>" : "") + (z.uwaga ? "<p>" + esc(z.uwaga) + "</p>" : "") +
+      '<p class="zm-linki"><a href="' + esc(z.zrodlo) + '" target="_blank" rel="noopener nofollow">' + (z.nieoficjalne ? "Źródło zewnętrzne" : "Źródło: strona firmy") + ' ↗</a><a href="../opinie/' + slug(f.nazwa) + '.html">Aktualne reguły ' + esc(f.nazwa) + "</a></p></div></article>";
+  }).join("");
+  return head("Zmiany w prop firmach: reguły, ceny i wypłaty, było i jest", "Co zmieniły prop firmy w regułach, cenach i wypłatach. Każda zmiana po polsku: jak było, jak jest, od kiedy i kogo dotyczy, z linkiem do źródła.", url, 1, "", "zmiany/") +
+    '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Zmiany w prop firmach</nav>' +
+    "<h1>Zmiany w prop firmach</h1>" +
+    '<p class="lead-s">Firmy co jakiś czas zmieniają reguły i ceny. Tu widzisz, jak było i jak jest, z datą i linkiem do źródła.</p></div>' +
+    '<div class="zm-filtr" role="group" aria-label="Rodzaj zmiany" hidden><button type="button" data-f="" aria-pressed="true">Wszystkie</button>' + typy.map(function (t) { return '<button type="button" data-f="' + t + '" aria-pressed="false">' + ZTYPY[t] + "</button>"; }).join("") + "</div>" +
+    '<div class="zm-wpisy">' + lista + "</div>" +
+    '<aside class="libcta"><div><b>Promocje mają osobną stronę</b><p>Tam są aktualne kody, warunki i terminy.</p></div><a class="btn primary" href="../kody-rabatowe/">Zobacz kody</a></aside>' +
+    '<p class="small muted op-src">Strony firm sprawdzamy raz w tygodniu i wpisujemy tylko zmiany, które potwierdziliśmy, więc lista nie jest pełna. „Wykryto” to dzień naszego sprawdzenia, gdy firma nie podała daty. Przed zakupem sprawdź regulamin na stronie firmy. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' +
+    "\n  </div>\n</main>\n" + foot(1) +
+    // filtr: chowa wpisy innego rodzaju i nagłówki miesięcy, w których nic nie zostało
+    "<script>(function(){var b=document.querySelector('.zm-filtr'),w=[].slice.call(document.querySelector('.zm-wpisy').children);b.hidden=false;b.addEventListener('click',function(e){var k=e.target.closest('button');if(!k)return;var t=k.getAttribute('data-f'),h=null;b.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===k))});w.forEach(function(x){if(x.tagName==='H2'){h=x;h.hidden=true;return}x.hidden=!!t&&x.getAttribute('data-typ')!==t;if(!x.hidden)h.hidden=false})})})();</script>\n" +
+    '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Kody rabatowe ---------- */
@@ -339,7 +389,7 @@ STRONY.forEach(function (x) {
 });
 
 fs.mkdirSync(path.join(ROOT, "opinie"), { recursive: true });
-var urls = [SITE + "/", SITE + "/konta/", SITE + "/dziennik/", SITE + "/opinie/", SITE + "/kody-rabatowe/"].concat(STRONY.map(function (x) { return SITE + "/" + x.katalog + "/"; }));
+var urls = [SITE + "/", SITE + "/konta/", SITE + "/dziennik/", SITE + "/opinie/", SITE + "/kody-rabatowe/", SITE + "/zmiany/"].concat(STRONY.map(function (x) { return SITE + "/" + x.katalog + "/"; }));
 FIRMS.forEach(function (f) {
   fs.writeFileSync(path.join(ROOT, "opinie", slug(f.nazwa) + ".html"), strona(f));
   urls.push(SITE + "/opinie/" + slug(f.nazwa) + ".html");
@@ -347,6 +397,8 @@ FIRMS.forEach(function (f) {
 fs.writeFileSync(path.join(ROOT, "opinie", "index.html"), indeks());
 fs.mkdirSync(path.join(ROOT, "kody-rabatowe"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "kody-rabatowe", "index.html"), kody());
+fs.mkdirSync(path.join(ROOT, "zmiany"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, "zmiany", "index.html"), zmiany());
 urls = urls.concat(biblioteka());
 
 // Pliki css i js dostają w adresie skrót treści (?v=…), żeby po zmianie przeglądarka nie użyła starej kopii.
@@ -355,7 +407,7 @@ var SKROTY = {};
 function wersja(n) {
   return SKROTY[n] || (SKROTY[n] = require("crypto").createHash("md5").update(fs.readFileSync(path.join(ROOT, "assets", n))).digest("hex").slice(0, 8));
 }
-["", "konta", "dziennik", "opinie", "kody-rabatowe", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
+["", "konta", "dziennik", "opinie", "kody-rabatowe", "zmiany", "biblioteka"].concat(STRONY.map(function (x) { return x.katalog; })).forEach(function (kat) {
   fs.readdirSync(path.join(ROOT, kat)).filter(function (n) { return /\.html$/.test(n); }).forEach(function (n) {
     var plik = path.join(ROOT, kat, n), html = fs.readFileSync(plik, "utf8");
     var nowy = html.replace(/((?:href|src)="(?:\.\.\/)?assets\/)([\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, function (m, a, b) { return a + b + "?v=" + wersja(b) + '"'; });
