@@ -52,7 +52,7 @@
     x.lineTo(W, Y(A.l)); x.lineTo(W, H); x.fillStyle = "#24497d"; x.fill();
     x.beginPath(); for (j = 0; j <= f; j++) x.lineTo(X(j), Y(P[j].s)); x.lineTo(xx, Y(s));
     x.strokeStyle = "#fff"; x.lineWidth = tel ? 4 : 6; x.lineJoin = x.lineCap = "round"; x.stroke();
-    x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = bieg.wynik === "strata" && i >= n ? "#ff7a6b" : "#0b1f3a"; x.fill(); x.lineWidth = 4; x.stroke();
+    x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = i < n || !bieg.wynik ? "#0b1f3a" : bieg.wynik === "cel" ? "#34d399" : "#ff7a6b"; x.fill(); x.lineWidth = 4; x.stroke();
     x.font = '600 15px "Instrument Sans",sans-serif'; x.fillStyle = "#fff"; x.textAlign = "right";
     x.fillText("Cel zysku " + usd(o.a.cel), W - 18, Y(o.a.cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
     var koniec = i >= n, d = Math.max(1, Math.ceil(i / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = usd(o.a.promo != null ? o.a.promo : o.a.cena);
