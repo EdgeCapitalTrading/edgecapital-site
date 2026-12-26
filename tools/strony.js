@@ -252,11 +252,12 @@ module.exports = function (d) {
 </section>
 
 <section class="kblok">
-  <h2>Nasze zasady</h2>
+  <h2>Czym się różnimy</h2>
+  <p class="jtekst">W wielu porównywarkach trudno sprawdzić, czy o kolejności firm decyduje prowizja. Stawiamy na przejrzystość: zasady są jawne, a każdą firmę oceniamy tak samo, według opublikowanych reguł. Prowizja nie wpływa na kolejność w porównywarce ani na ocenę.</p>
   <ol class="jkroki ozasady">
     <li><h3>Prowizja nie ustala kolejności</h3><p>Porównywarka domyślnie układa firmy alfabetycznie. O najlepszej promocji decyduje koszt konta, a nie umowa z firmą.</p></li>
     <li><h3>Każda firma ma minusy</h3><p>Wypisujemy je przy wszystkich, także tam, gdzie możemy zarobić.</p></li>
-    <li><h3>Pokazujemy też cudze kody</h3><p>Na stronie z kodami są publiczne promocje, z których nic nie mamy.</p></li>
+    <li><h3>Pokazujemy też cudze kody</h3><p>Na stronie z kodami nasze są na górze i mają podpis. Niżej są publiczne promocje, z których nic nie mamy.</p></li>
     <li><h3>Dane mają datę</h3><p>Przy każdej firmie widzisz, kiedy ją sprawdziliśmy. Gdy czegoś nie wiemy, piszemy „brak danych”.</p></li>
   </ol>
 </section>
