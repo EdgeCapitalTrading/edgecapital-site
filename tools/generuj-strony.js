@@ -103,7 +103,7 @@ function head(title, desc, url, depth, extra, sekcja) {
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
-    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n' +
+    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">Edge<b>Capital</b></a>\n' +
     '    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>\n' +
     '    <nav id="mainnav" aria-label="Główna nawigacja">\n' + NAV.map(function (x) {
       var href = x[1].charAt(0) === "#" ? r + "./" + x[1] : r + x[1];
@@ -118,7 +118,7 @@ var STOPKA = [
 ];
 function stopkaMenu(r) {
   var adr = function (h) { return h.charAt(0) === "#" ? (r ? r + "./" : "") + h : r + h; };
-  return '<!-- stopka-menu -->\n    <div class="fgora">\n      <div class="fmarka">\n        <a class="logo" href="' + (r || "./") + '">edge<b>capital</b></a>\n        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>\n        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>\n      </div>\n      <nav class="fmenu" aria-label="Menu w stopce">\n' +
+  return '<!-- stopka-menu -->\n    <div class="fgora">\n      <div class="fmarka">\n        <a class="logo" href="' + (r || "./") + '">Edge<b>Capital</b></a>\n        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>\n        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>\n      </div>\n      <nav class="fmenu" aria-label="Menu w stopce">\n' +
     STOPKA.map(function (k) {
       return '        <div><p class="fnag">' + k[0] + "</p><ul>" + k[1].map(function (x) { return '<li><a href="' + adr(x[1]) + '">' + x[0] + "</a></li>"; }).join("") + "</ul></div>\n";
     }).join("") + "      </nav>\n    </div>\n    <!-- /stopka-menu -->";
