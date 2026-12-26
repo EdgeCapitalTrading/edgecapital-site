@@ -43,7 +43,7 @@
   var rozm = ROZMIARY[0], lista = listaKont(rozm), konta = lista.l;
   if (!konta.length) return;
 
-  var o = konta[0], ziarno = Math.random() * 1e9 | 0, bieg, t0 = 0, raf = 0, W = 0, H = 0, lewa = 0, gora = 0, dol = 0;
+  var o = konta[0], ziarno = Math.random() * 1e9 | 0, bieg, t0 = 0, raf = 0, W = 0, H = 0, lewa = 0, gora = 0, dol = 0, tekst = 0;
   var statyczny = function () { return o.p.dd === "statyczny"; };
   var wDniu = function () { return /intraday/i.test(o.p.ddOpis); };
   // generator liczb losowych z ziarnem (mulberry32)
@@ -67,7 +67,7 @@
     var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j;
     x.clearRect(0, 0, W, H);
     x.fillStyle = "#fff"; x.fillRect(x0, Y(o.a.cel) - 3, W - x0, 3);
-    x.beginPath(); x.moveTo(0, H); x.lineTo(0, Y(P[0].l));
+    x.beginPath(); x.moveTo(0, H); var y0 = tel ? Y(P[0].l) : Math.max(Y(P[0].l), tekst); x.lineTo(0, y0); if (!tel) { x.lineTo(x0, y0); x.lineTo(x0, Y(P[0].l)); }
     for (j = 1; j <= f; j++) { x.lineTo(X(j), Y(P[j - 1].l)); x.lineTo(X(j), Y(P[j].l)); }
     x.lineTo(W, Y(A.l)); x.lineTo(W, H); x.fillStyle = "#24497d"; x.fill();
     x.beginPath(); for (j = 0; j <= f; j++) x.lineTo(X(j), Y(P[j].s)); x.lineTo(xx, Y(s));
@@ -90,7 +90,6 @@
     $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
     $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa + ", " + kSize(o.a.r);
     promo();
-    $("wLimit").textContent = (statyczny() ? "Limit stoi w miejscu: " : wDniu() ? "Limit podnosi się w trakcie dnia: " : "Limit podnosi się na koniec dnia: ") + usd(o.a.dd);
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;
     if (spokoj) rysuj(1e4); else raf = requestAnimationFrame(klatka);
@@ -102,38 +101,27 @@
     W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
     z.selectNodeContents(hero.querySelector("h1"));
     lewa = Math.min(W * 0.62, Math.max(z.getBoundingClientRect().right, lead.right) - r.left + Math.max(40, W * 0.045));
-    gora = lead.bottom - r.top + 52;
+    gora = lead.bottom - r.top + 52; tekst = lead.bottom - r.top + 20;
     dol = hero.querySelector(".w-stan").getBoundingClientRect().top - r.top - (W < 820 ? 34 : 14);
     if (bieg && !raf) rysuj(1e4);
   }
 
-  // promocja wybranej firmy: cena po rabacie, kod i przycisk „Sprawdź” do firmy
+  // promocja wybranej firmy: cena po rabacie i „Sprawdź” do naszej strony firmy (tam kod, warunki i zakup)
   function promo() {
-    var f = o.f, p = o.p, a = o.a, kod = p.promoKod || f.kod, el = $("wPromo");
+    var f = o.f, a = o.a;
     $("wDok").setAttribute("data-firm", f.nazwa);
-    el.innerHTML = (o === lista.naj ? '<span class="w-naj">Najlepsza promocja teraz</span>' : "") +
-      (a.promo != null ? "<b>" + usd(a.promo) + "</b> <s>" + usd(a.cena) + "</s>" : "<b>" + usd(a.cena) + "</b>") +
-      (kod ? ' · kod <code>' + esc(kod) + '</code> <button type="button" class="w-kopiuj" data-code="' + esc(kod) + '">Kopiuj</button>' : "") +
-      (a.promo != null && p.promoDo ? ' <span class="w-do">do ' + esc(new Date(p.promoDo).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" })) + "</span>" : "");
-    var b = $("wSprawdz");
-    if (f.link) {
-      b.hidden = false; b.href = f.link; b.rel = (f.partner ? "sponsored " : "") + "noopener";
-      if (kod) b.setAttribute("data-schowek", kod); else b.removeAttribute("data-schowek");
-    } else b.hidden = true;
+    $("wPromo").innerHTML = (o === lista.naj ? '<span class="w-naj">Najlepsza promocja teraz</span> ' : "") +
+      (a.promo != null ? "<b>" + usd(a.promo) + "</b> <s>" + usd(a.cena) + "</s>" : "<b>" + usd(a.cena) + "</b>");
+    $("wSprawdz").href = "opinie/" + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
   }
   function przyciski() {
     $("wFirmy").innerHTML = konta.map(function (k) { return '<button type="button" aria-label="' + esc(k.f.nazwa) + (k === lista.naj ? ", najlepsza promocja teraz" : "") + '"' + (k === lista.naj ? ' class="naj"' : "") + '><img class="flogo" src="' + esc(k.f.logo) + '" alt="" width="42" height="42"></button>'; }).join("");
   }
   przyciski();
   $("wFirmy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; o = konta[Array.prototype.indexOf.call($("wFirmy").children, b)]; start(); });
-  $("wPromo").addEventListener("click", function (e) {
-    var c = e.target.closest("button[data-code]"); if (!c) return;
-    var done = function () { c.textContent = "Skopiowano ✓"; setTimeout(function () { c.textContent = "Kopiuj"; }, 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(c.getAttribute("data-code")).then(done, done); else done();
-  });
+
   $("wRyzyko").addEventListener("input", start);
   $("wLosuj").addEventListener("click", function () { ziarno = Math.random() * 1e9 | 0; start(); });
-  $("wWarunki").addEventListener("click", function () { window.EC_pokaz([o.f.nazwa, o.p.nazwa, o.a.r].join("|")); });
   if ("ResizeObserver" in window) new ResizeObserver(rozmiar).observe(cv); else window.addEventListener("resize", rozmiar);
   rozmiar(); start();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rozmiar);
