@@ -829,3 +829,4 @@ h3{letter-spacing:-.02em}
 .ozasady h3{margin:4px 0 6px;font-size:1.12rem}
 .jtekst a,.olist a{color:var(--navy);font-weight:600}
 @media (max-width:860px){.olist{grid-template-columns:1fr}}
+.w-konto #wKons{min-height:1.3em}
