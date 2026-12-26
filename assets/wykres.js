@@ -8,9 +8,9 @@
   var x = cv.getContext("2d"), hero = cv.parentNode;
   var spokoj = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DNI = 60, NA_DZIEN = 3, TRAFIENIA = 0.4, ZYSK = 1.5, PROBY = 1000;
-  // firmy do wyboru: [firma, plan]; do tego dochodzą firmy z działającą promocją na danym rozmiarze konta
+  // firmy do wyboru: [firma, plan]; do tego dochodzą firmy z działającą promocją na koncie 50K
   var WYBOR = [["Apex", "EOD"], ["Phidias", "Express to Live"], ["Lucid", "LucidFlex"], ["FTMO Futures", "Growth"], ["Tradeify", "Growth Gauntlet"], ["FundedNext Futures", "Rapid Daily"]];
-  var ROZMIARY = [50000, 100000], MAX_FIRM = 6;
+  var ROZMIARY = [50000], MAX_FIRM = 7;
 
   var usd = function (n) { var d = n % 1 ? 2 : 0, p = Number(n).toFixed(d).split("."); return "$" + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + p[1] : ""); };
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -92,7 +92,6 @@
     promo();
     $("wLimit").textContent = (statyczny() ? "Limit stoi w miejscu: " : wDniu() ? "Limit podnosi się w trakcie dnia: " : "Limit podnosi się na koniec dnia: ") + usd(o.a.dd);
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
-    Array.prototype.forEach.call($("wRozm").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.r === rozm)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;
     if (spokoj) rysuj(1e4); else raf = requestAnimationFrame(klatka);
   }
@@ -126,13 +125,6 @@
     $("wFirmy").innerHTML = konta.map(function (k) { return '<button type="button" aria-label="' + esc(k.f.nazwa) + (k === lista.naj ? ", najlepsza promocja teraz" : "") + '"' + (k === lista.naj ? ' class="naj"' : "") + '><img class="flogo" src="' + esc(k.f.logo) + '" alt="" width="42" height="42"></button>'; }).join("");
   }
   przyciski();
-  $("wRozm").innerHTML = ROZMIARY.map(function (r) { return '<button type="button" data-r="' + r + '">' + kSize(r) + "</button>"; }).join("");
-  $("wRozm").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || +b.dataset.r === rozm) return;
-    var firma = o.f; rozm = +b.dataset.r; lista = listaKont(rozm); konta = lista.l;
-    o = konta.filter(function (k) { return k.f === firma; })[0] || konta[0];
-    przyciski(); start();
-  });
   $("wFirmy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; o = konta[Array.prototype.indexOf.call($("wFirmy").children, b)]; start(); });
   $("wPromo").addEventListener("click", function (e) {
     var c = e.target.closest("button[data-code]"); if (!c) return;

@@ -803,7 +803,5 @@ h3{letter-spacing:-.02em}
   .w-stan{min-height:0;margin-bottom:8px}
   .w-stan b{font-size:1.6rem}
   .w-dok{gap:10px 12px;padding:10px 12px}
-  .w-rozm{flex-basis:auto!important}
-  .w-firmy{flex:1 1 0!important;min-width:0}
   .w-losuj,.w-kup .btn{min-height:46px}
 }
