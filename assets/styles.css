@@ -820,3 +820,4 @@ h3{letter-spacing:-.02em}
 #wRyzykoT{white-space:nowrap}.w-ryzyko{min-width:190px}
 @media (min-width:821px){.w-konto{flex:0 0 310px}.w-firmy{flex:1 1 auto;min-width:0}}
 .w-losuj{flex:none}
+.w-konto #wKons{min-height:1.3em}
