@@ -14,9 +14,22 @@
 
   var usd = function (n) { var d = n % 1 ? 2 : 0, p = Number(n).toFixed(d).split("."); return "$" + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + p[1] : ""); };
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  // cena w walucie firmy (FTMO podaje ceny w euro)
+  var kwota = function (f, n) { return f.waluta === "EUR" ? usd(n).replace("$", "€") : usd(n); };
+  // reguła konsystencji z pola „ewaluacja / funded”; gdy firma jej nie podaje, piszemy to wprost
+  function konsTxt(k) {
+    if (!k) return "Konsystencja: brak danych";
+    var m = k.split(" / "), lo = function (t) { return t.replace(/^Brak/, "brak"); };
+    if (m.length < 2) return "Konsystencja: " + lo(k).replace(/^Firma/, "firma").replace(/^Brak danych/, "brak danych");
+    var e = lo(m[0]), fu = lo(m[1]);
+    if (e === fu) return "Konsystencja: " + e;
+    return "Konsystencja: " + (e !== "–" ? e + " w ewaluacji, " : "") + fu + " w funded";
+  }
   var kSize = function (r) { return r / 1000 + "K"; };
   var doUsd = function (f, n) { return f.waluta === "EUR" ? n * (window.EC_EURUSD || 1) : n; };
   // rynki: futures (CME), forex i CFD, perps (kontrakty bezterminowe)
+  // plan pokazywany przy firmie zamiast najtańszego: FTMO 2-Step ma statyczny drawdown i zwrot opłaty
+  var PLAN_FIRMY = { "FTMO": "2-Step" };
   var RYNKI = [["futures", "Futures"], ["cfd", "Forex i CFD"], ["perps", "Perps"]];
   var rynekPlanu = function (f, p) { return p.rynek || rynekFirmy(f); };
   var rynekFirmy = function (f) { return /Futures/.test(f.typ) ? "futures" : /CFD/.test(f.typ) ? "cfd" : /bezterminow/i.test(f.typ) ? "perps" : ""; };
@@ -45,21 +58,26 @@
     window.EC_FIRMS.forEach(function (f) {
       if (!f.plany.some(function (p) { return rynekPlanu(f, p) === rynek; }) || !f.link || !f.logo || l.some(function (k) { return k.f === f; })) return;
       var b = null, bw = 0;
-      f.plany.forEach(function (p) { if (rynekPlanu(f, p) === rynek) p.konta.forEach(function (a) {
+      f.plany.forEach(function (p) { if (rynekPlanu(f, p) === rynek && (!PLAN_FIRMY[f.nazwa] || PLAN_FIRMY[f.nazwa] === p.nazwa)) p.konta.forEach(function (a) {
         var ka = a.r === r && konto(p, a); if (!ka) return;
-        var k = { f: f, p: p, a: ka }, w = rynek === "futures" ? wynikPromo(k) : koszt(k) - (ka.promo != null ? 1e6 : 0);
+        var k = { f: f, p: p, a: ka }, w = rynek === "futures" ? wynikPromo(k) : koszt(k);
         if (w != null && (!b || w < bw)) { b = k; bw = w; }
       }); });
       if (b) l.push(b);
     });
-    l.forEach(function (k) { var w = wynikPromo(k); if (w != null && (!naj || w < wynikPromo(naj))) naj = k; });
-    var tani = null; if (!naj) l.forEach(function (k) { if (!tani || koszt(k) < koszt(tani)) tani = k; });
+    // futures: najlepsza promocja; CFD i perps: najniższy koszt za 1 000 USD drawdownu, z promocją albo bez
+    var tani = null;
+    if (rynek === "futures") l.forEach(function (k) { var w = wynikPromo(k); if (w != null && (!naj || w < wynikPromo(naj))) naj = k; });
+    if (!naj) l.forEach(function (k) { if (!tani || koszt(k) < koszt(tani)) tani = k; });
+    if (tani && tani.a.promo != null) { naj = tani; tani = null; }
     var pierwszy = naj || tani;
     if (pierwszy) { l.splice(l.indexOf(pierwszy), 1); l.unshift(pierwszy); }
     return { l: l.slice(0, MAX_FIRM), naj: naj, tani: tani };
   }
 
-  var rynek = "futures", rozm = ROZMIARY[0], lista = listaKont(rozm, rynek), konta = lista.l;
+  // rozmiar konta na rynku: futures 50K, CFD 100K (tam drawdown wychodzi najtaniej), perps 50K
+  var ROZMIAR = { futures: 50000, cfd: 100000, perps: 50000 };
+  var rynek = "futures", rozm = ROZMIAR[rynek], lista = listaKont(rozm, rynek), konta = lista.l;
   if (!konta.length) return;
 
   var o = konta[0], ziarno = Math.random() * 1e9 | 0, bieg, t0 = 0, raf = 0, W = 0, H = 0, lewa = 0, gora = 0, dol = 0, tekst = 0;
@@ -98,7 +116,7 @@
     x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = i < n ? "#0b1f3a" : zal || bieg.wynik === "cel" ? "#34d399" : bieg.wynik ? "#ff7a6b" : "#0b1f3a"; x.fill(); x.lineWidth = 4; x.stroke();
     x.font = '600 15px "Instrument Sans",sans-serif'; x.fillStyle = "#fff"; x.textAlign = "right";
     x.fillText((fazy > 1 ? "Faza " + (fz + 1) + ": cel " : "Cel zysku ") + usd(cel), W - 18, Y(cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
-    var koniec = i0 >= n0, d = Math.max(1, Math.ceil((i0 - fz) / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = usd(o.a.promo != null ? o.a.promo : o.a.cena);
+    var koniec = i0 >= n0, d = Math.max(1, Math.ceil((i0 - fz) / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = kwota(o.f, o.a.promo != null ? o.a.promo : o.a.cena);
     $("wStan").textContent = koniec && bieg.wynik === "cel" ? "Zaliczone w " + d + ". dniu" : koniec && bieg.wynik === "strata" ? "Konto stracone w " + d + ". dniu" : (Math.round(s) < 0 ? "−" : "+") + usd(Math.abs(Math.round(s)));
     $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : (fazy > 1 ? "Faza " + (fz + 1) + ", dzień " : "Dzień ") + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
     if (zal) { $("wStan").textContent = "Faza " + (fz + 1) + " zaliczona"; $("wOpis").textContent = "w " + d + ". dniu, teraz faza " + (fz + 2); }
@@ -124,6 +142,7 @@
     $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.cele.length > 1 ? ", " + o.a.cele.length + " fazy" : "");
     $("wKonto").title = $("wKonto").textContent;
     promo();
+    $("wKons").textContent = konsTxt(o.p.kons);
     $("wLimit").textContent = "Drawdown " + usd(o.a.dd) + ", " + (statyczny() ? "statyczny" : wDniu() ? "trailing w trakcie dnia" : "trailing na koniec dnia");
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;
@@ -146,7 +165,7 @@
     var f = o.f, a = o.a;
     $("wDok").setAttribute("data-firm", f.nazwa);
     $("wPromo").innerHTML = (o === lista.naj ? '<span class="w-naj">Najlepsza promocja teraz</span> ' : o === lista.tani ? '<span class="w-naj">Najniższy koszt teraz</span> ' : "") +
-      (a.promo != null ? "<b>" + usd(a.promo) + "</b> <s>" + usd(a.cena) + "</s>" : "<b>" + usd(a.cena) + "</b>");
+      (a.promo != null ? "<b>" + kwota(f, a.promo) + "</b> <s>" + kwota(f, a.cena) + "</s>" : "<b>" + kwota(f, a.cena) + "</b>");
     $("wSprawdz").href = "opinie/" + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
   }
   function przyciski() {
@@ -154,11 +173,11 @@
   }
   przyciski();
   $("wRynki").innerHTML = RYNKI.map(function (m) { return '<button type="button" data-r="' + m[0] + '"' + (m[0] === "perps" ? ' title="Perps, czyli kontrakty bezterminowe (perpetual futures)"' : "") + ">" + m[1] + "</button>"; }).join("");
-  var rynkiPrzyciski = function () { Array.prototype.forEach.call($("wRynki").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.r === rynek)); b.hidden = !listaKont(rozm, b.dataset.r).l.length; }); };
+  var rynkiPrzyciski = function () { Array.prototype.forEach.call($("wRynki").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.r === rynek)); b.hidden = !listaKont(ROZMIAR[b.dataset.r], b.dataset.r).l.length; }); };
   rynkiPrzyciski();
   $("wRynki").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.r === rynek) return;
-    rynek = b.dataset.r; lista = listaKont(rozm, rynek); konta = lista.l; o = konta[0];
+    rynek = b.dataset.r; rozm = ROZMIAR[rynek]; lista = listaKont(rozm, rynek); konta = lista.l; o = konta[0];
     rynkiPrzyciski(); przyciski(); start();
   });
   $("wFirmy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; o = konta[Array.prototype.indexOf.call($("wFirmy").children, b)]; start(); });
