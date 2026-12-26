@@ -1,5 +1,5 @@
 /*
-  Treść podstron „Kalkulator” i „Jak to działa”. Nagłówek, menu i stopkę dodaje tools/generuj-strony.js.
+  Treść podstron „Kalkulator”, „Jak to działa” i „O nas”. Nagłówek, menu i stopkę dodaje tools/generuj-strony.js.
   Liczby w przykładzie pochodzą z assets/firms.js.
 */
 module.exports = function (d) {
@@ -226,6 +226,66 @@ module.exports = function (d) {
 <p class="small muted op-src">Treść edukacyjna, a nie rekomendacja inwestycyjna. Reguły firm się zmieniają, więc przed zakupem sprawdź je na stronie wybranej firmy.</p>
 `;
 
+  // Liczby na stronie „O nas” liczą się z danych, żeby się nie zestarzały
+  var marki = d.FIRMS.map(function (f) { return f.nazwa.split(" ")[0]; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).length;
+  var kont = d.FIRMS.reduce(function (s, f) { return s + f.plany.reduce(function (t, p) { return t + p.konta.length; }, 0); }, 0);
+  var narzedzia = [
+    ["Porównywarka", "Reguły, ceny i koszt drawdownu obok siebie. Firm: " + marki + ", wariantów kont: " + kont + ".", "../#propy", "Porównaj"],
+    ["Opinie o firmach", "Plusy, minusy, wypłaty i ceny każdej firmy osobno.", "../opinie/", "Czytaj"],
+    ["Kody rabatowe", "Nasze i publiczne kody, z warunkami i datą sprawdzenia.", "../kody-rabatowe/", "Zobacz kody"],
+    ["Kalkulator", "Wielkość pozycji, szansa na zaliczenie i średni koszt.", "../kalkulator/", "Policz"],
+    ["Moje konta i dziennik", "Koszty, wypłaty i transakcje. Dane zostają w Twojej przeglądarce.", "../konta/", "Otwórz"],
+    ["Biblioteka", "Drawdown, konsystencja i wypłaty wyjaśnione po polsku.", "../biblioteka/", "Czytaj"]
+  ];
+  var oNas = okruszki("O nas") + `<h1>Najpierw dobro tradera, potem prowizja</h1>
+<p class="lead-s">Edge Capital prowadzi trader, a nie prop firma. Pokazujemy po polsku, za co płacisz, na jakich regułach możesz stracić konto i na czym zarabia ten serwis.</p>
+
+<section class="kblok olist">
+  <h2>Dlaczego powstał Edge Capital</h2>
+  <div>
+    <p>Handluję głównie na indeksach: S&amp;P 500, Nasdaq i DAX.</p>
+    <p>Handel na CFD ma w Polsce złą opinię. Kiedy jednak tłumaczę ludziom, czym są prop firmy, widzę, że naprawdę ich to interesuje.</p>
+    <p>Dlatego powstało to miejsce. Początkujący ma tu zrozumieć zasady, zanim zapłaci za challenge. Doświadczony trader ma szybko porównać reguły i wrócić do wykresu.</p>
+    <p>Buduję tę markę na lata, więc wolę stracić prowizję niż Twoje zaufanie.</p>
+    <p class="opodpis">Założyciel Edge Capital</p>
+  </div>
+</section>
+
+<section class="kblok">
+  <h2>Nasze zasady</h2>
+  <ol class="jkroki ozasady">
+    <li><h3>Prowizja nie ustala kolejności</h3><p>Porównywarka domyślnie układa firmy alfabetycznie. O najlepszej promocji decyduje koszt konta, a nie umowa z firmą.</p></li>
+    <li><h3>Każda firma ma minusy</h3><p>Wypisujemy je przy wszystkich, także tam, gdzie możemy zarobić.</p></li>
+    <li><h3>Pokazujemy też cudze kody</h3><p>Na stronie z kodami są publiczne promocje, z których nic nie mamy.</p></li>
+    <li><h3>Dane mają datę</h3><p>Przy każdej firmie widzisz, kiedy ją sprawdziliśmy. Gdy czegoś nie wiemy, piszemy „brak danych”.</p></li>
+  </ol>
+</section>
+
+<section class="kblok">
+  <h2>Na czym zarabiamy</h2>
+  <p class="jtekst">Część linków i kodów może być partnerska. Jeśli kupisz przez nie konto, firma może zapłacić nam prowizję. W porównywarce są też firmy, z którymi nie mamy żadnej umowy.</p>
+  <p class="jtekst">To konflikt interesów: możemy zarobić, gdy kupujesz challenge, nawet jeśli go nie zaliczysz. Dlatego mówimy o tym wprost i zachęcamy, żeby <a href="../kalkulator/#szanse">najpierw policzyć szansę i koszt</a>. Czasem najlepszą decyzją jest nie kupować wcale.</p>
+</section>
+
+<section class="kblok">
+  <h2>Czego tu nie znajdziesz</h2>
+  <ul class="jreguly otrzy">
+    <li><b>Mojego nazwiska</b><p>W tradingu ludzie tracą pieniądze i różnie na to reagują, więc chronię swoją prywatność. Możesz za to do mnie napisać.</p></li>
+    <li><b>Moich wyników</b><p>Nie pokazuję ich i nie obiecuję Twoich. Oceniaj serwis po tym, co możesz sprawdzić: regułach, cenach i datach.</p></li>
+    <li><b>Testu każdej firmy</b><p>Nie handlowałem we wszystkich firmach, które opisujemy. Opisy opieramy na opublikowanych regułach.</p></li>
+  </ul>
+</section>
+
+<section class="kblok">
+  <h2>Co możesz tu zrobić</h2>
+  <p class="jtekst">Wszystko jest dziś bezpłatne i działa bez zakładania konta.</p>
+  <div class="cards liblist">${narzedzia.map(function (n) { return '<a class="card opcard" href="' + n[2] + '"><h3>' + n[0] + '</h3><p class="small muted">' + n[1] + '</p><span class="opmore">' + n[3] + " →</span></a>"; }).join("")}</div>
+</section>
+
+<aside class="libcta"><div><b>Widzisz błąd albo nieaktualną regułę?</b><p>Napisz na kontakt@edgecapital.pl. Sprawdzimy to i poprawimy.</p></div><a class="btn primary" href="mailto:kontakt@edgecapital.pl">Napisz do nas</a></aside>
+<p class="small muted op-src">Edge Capital to serwis edukacyjny. Nic na tej stronie nie jest rekomendacją inwestycyjną. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>
+`;
+
   return [
     { katalog: "kalkulator", tytul: "Kalkulator konta prop futures: wielkość pozycji i szansa na zaliczenie · Edge Capital",
       opis: "Policz wielkość pozycji na koncie prop futures (NQ, ES, złoto, ropa i inne), szansę na zaliczenie challenge'u i średni koszt. Porównaj konta.",
@@ -237,6 +297,14 @@ module.exports = function (d) {
         { "@type": "BreadcrumbList", "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Edge Capital", "item": SITE + "/" },
           { "@type": "ListItem", "position": 2, "name": "Jak działa prop firma", "item": SITE + "/jak-to-dziala/" }] }] },
-      html: jak }
+      html: jak },
+    { katalog: "o-nas", tytul: "O nas: kto prowadzi Edge Capital i na czym zarabia",
+      opis: "Kto stoi za Edge Capital, jakimi zasadami kieruje się porównywarka prop firm, na czym zarabiamy i czego u nas nie znajdziesz.",
+      ld: { "@context": "https://schema.org", "@graph": [
+        { "@type": "AboutPage", "name": "O nas", "url": SITE + "/o-nas/", "inLanguage": "pl", "about": { "@type": "Organization", "name": "Edge Capital", "url": SITE + "/", "email": "kontakt@edgecapital.pl" } },
+        { "@type": "BreadcrumbList", "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Edge Capital", "item": SITE + "/" },
+          { "@type": "ListItem", "position": 2, "name": "O nas", "item": SITE + "/o-nas/" }] }] },
+      html: oNas }
   ];
 };
