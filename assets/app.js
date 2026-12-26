@@ -51,6 +51,7 @@
     if ($("fNoCons").checked && !window.EC_bezKons(p)) return false;
     if ($("fFast").checked && !p.szybka) return false;
     if ($("fScale").checked && !p.skalowanie) return false;
+    if ($("fZwrot") && $("fZwrot").checked && !p.zwrot) return false;
     return true;
   }
 
@@ -109,6 +110,7 @@
     if (window.EC_bezKons(p)) out.push("Bez konsystencji w funded");
     if (p.szybka) out.push("Szybka wypłata");
     if (p.skalowanie) out.push("Skalowanie konta");
+    if (p.zwrot) out.push("+ Zwrot opłaty");
     if (/^0/.test(p.minDni)) out.push("Bez minimum dni");
     var noDaily = p.celPct ? !(a.dzienPct != null ? a.dzienPct : p.dzienPct) : a.dzien == null;
     if (noDaily) out.push("Bez limitu dziennego");
@@ -216,7 +218,7 @@
     var opis = [a.promo != null ? "zamiast " + kwota(f, a.cena) : "", p.abonament ? "co miesiąc" : "", akt ? "+ " + usd(akt) + " aktywacji" : ""].filter(Boolean).join(", ");
     return '<div class="wiersz"><div class="kto">' + logo(f) + "<div><h3>" + esc(f.nazwa) + "</h3><p>" + esc(p.nazwa) + ", " + kSize(a.r) + "</p></div></div>" +
       pasek(p, a, v) +
-      '<div class="cen"><b>' + (a.cena != null ? cenaTxt(f, a) : "<small>Cena u firmy</small>") + "</b>" + (opis ? "<span>" + esc(opis) + "</span>" : "") + (pr ? '<span class="pr">' + esc(pr) + "</span>" : "") + "</div>" +
+      '<div class="cen"><b>' + (a.cena != null ? cenaTxt(f, a) : "<small>Cena u firmy</small>") + "</b>" + (opis ? "<span>" + esc(opis) + "</span>" : "") + (pr ? '<span class="pr">' + esc(pr) + "</span>" : "") + (p.zwrot ? '<span class="zw" title="' + esc(p.zwrot) + '">+ zwrot opłaty</span>' : "") + "</div>" +
       '<div class="akc">' + window.EC_kup(f, p, a, true) + '<div class="akc2"><button type="button" class="wiecej" aria-expanded="' + otwarta + '">' + (otwarta ? "Zwiń" : "Szczegóły") + "</button>" +
       '<button type="button" class="wcmp" data-cmp="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "Dodane ✓" : "Porównaj") + "</button></div></div></div>";
   }
@@ -240,6 +242,7 @@
       ["Wypłata", p.wyplata || f.wyplata, "", p.szybka ? "good" : ""]
     ];
     if (p.split) rows.push(["Podział zysku", p.split, "", ""]);
+    if (p.zwrot) rows.push(["Zwrot opłaty", p.zwrot, "", "good"]);
     var rule = '<dl class="rules">' + rows.map(function (r) {
       return '<div class="' + r[3] + '"><dt>' + r[0] + "</dt><dd>" + esc(r[1]) + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</dd></div>";
     }).join("") + "</dl>";
