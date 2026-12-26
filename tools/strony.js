@@ -243,8 +243,8 @@ module.exports = function (d) {
 <section class="kblok olist">
   <h2>Dlaczego powstał Edge Capital</h2>
   <div>
-    <p>Od 9 lat handluję, głównie na indeksach S&amp;P 500, Nasdaq i DAX, także na kontach prop firm.</p>
     <p>Handel na CFD ma w Polsce złą opinię. Kiedy jednak tłumaczę ludziom, czym są prop firmy, widzę, że naprawdę zaczyna ich to interesować.</p>
+    <p>Sam handluję od 9 lat, głównie na indeksach S&amp;P 500, Nasdaq i DAX, także na kontach prop firm. Jedna przeoczona reguła potrafi tu kosztować konto.</p>
     <p>Chcę stworzyć serwis, którego sam będę chciał używać. Początkujący ma tu zrozumieć zasady, zanim zapłaci za challenge. Doświadczony trader szybko porówna reguły, a w <a href="../dziennik/">dzienniku</a> przeanalizuje swoje zagrania.</p>
     <p>Buduję tę markę na lata, dlatego Twoje zaufanie jest dla mnie ważniejsze niż szybki zarobek.</p>
     <p class="opodpis">Założyciel Edge Capital</p>
