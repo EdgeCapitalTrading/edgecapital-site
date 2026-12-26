@@ -16,14 +16,17 @@
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   // cena w walucie firmy (FTMO podaje ceny w euro)
   var kwota = function (f, n) { return f.waluta === "EUR" ? usd(n).replace("$", "€") : usd(n); };
-  // reguła konsystencji z pola „ewaluacja / funded”; gdy firma jej nie podaje, piszemy to wprost
+  // reguła konsystencji: piszemy tylko tam, gdzie jest; gdy firma jej nie podaje, mówimy to wprost
   function konsTxt(k) {
-    if (!k) return "Konsystencja: brak danych";
-    var m = k.split(" / "), lo = function (t) { return t.replace(/^Brak/, "brak"); };
-    if (m.length < 2) return "Konsystencja: " + lo(k).replace(/^Firma/, "firma").replace(/^Brak danych/, "brak danych");
-    var e = lo(m[0]), fu = lo(m[1]);
-    if (e === fu) return "Konsystencja: " + e;
-    return "Konsystencja: " + (e !== "–" ? e + " w ewaluacji, " : "") + fu + " w funded";
+    if (!k || /^brak danych/i.test(k)) return "Konsystencja: brak danych";
+    if (/nie podaje/i.test(k)) return "Konsystencja: firma nie podaje";
+    var m = k.split(" / "), jest = function (t) { return t && t !== "–" && !/^brak/i.test(t); };
+    if (m.length < 2) return jest(k) ? "Konsystencja " + k : "";
+    var e = jest(m[0]) ? m[0] : "", fu = jest(m[1]) ? m[1] : "";
+    if (e && fu) return e === fu ? "Konsystencja " + e + " w ewaluacji i funded" : "Konsystencja " + e + " w ewaluacji, " + fu + " w funded";
+    if (e) return "Konsystencja " + e + " w ewaluacji";
+    if (fu) return "Konsystencja " + fu + " w funded";
+    return "";
   }
   var kSize = function (r) { return r / 1000 + "K"; };
   var doUsd = function (f, n) { return f.waluta === "EUR" ? n * (window.EC_EURUSD || 1) : n; };
