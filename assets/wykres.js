@@ -99,7 +99,7 @@
     x.font = '600 15px "Instrument Sans",sans-serif'; x.fillStyle = "#fff"; x.textAlign = "right";
     x.fillText((fazy > 1 ? "Faza " + (fz + 1) + ": cel " : "Cel zysku ") + usd(cel), W - 18, Y(cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
     var koniec = i0 >= n0, d = Math.max(1, Math.ceil((i0 - fz) / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = usd(o.a.promo != null ? o.a.promo : o.a.cena);
-    $("wStan").textContent = koniec && bieg.wynik === "cel" ? "Zaliczone w " + d + ". dniu" : koniec && bieg.wynik === "strata" ? "Konto stracone w " + d + ". dniu" : (s < 0 ? "−" : "+") + usd(Math.abs(Math.round(s)));
+    $("wStan").textContent = koniec && bieg.wynik === "cel" ? "Zaliczone w " + d + ". dniu" : koniec && bieg.wynik === "strata" ? "Konto stracone w " + d + ". dniu" : (Math.round(s) < 0 ? "−" : "+") + usd(Math.abs(Math.round(s)));
     $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : (fazy > 1 ? "Faza " + (fz + 1) + ", dzień " : "Dzień ") + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
     if (zal) { $("wStan").textContent = "Faza " + (fz + 1) + " zaliczona"; $("wOpis").textContent = "w " + d + ". dniu, teraz faza " + (fz + 2); }
     return koniec;
@@ -113,6 +113,7 @@
   }
 
   function start() {
+    ziarno = Math.random() * 1e9 | 0; // każda zmiana (firma, rynek, ryzyko, ponowne uruchomienie) to nowe losowanie
     var suw = $("wRyzyko"), mx = o.a.dzien ? Math.max(50, Math.floor(o.a.dzien / NA_DZIEN / 50) * 50) : 600;
     suw.max = mx; if (+suw.value > mx) suw.value = mx;
     var ryzyko = +suw.value, ok = 0;
@@ -121,6 +122,7 @@
     $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 symulacji.";
     $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
     $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.cele.length > 1 ? ", " + o.a.cele.length + " fazy" : "");
+    $("wKonto").title = $("wKonto").textContent;
     promo();
     $("wLimit").textContent = "Drawdown " + usd(o.a.dd) + ", " + (statyczny() ? "statyczny" : wDniu() ? "trailing w trakcie dnia" : "trailing na koniec dnia");
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
@@ -162,7 +164,7 @@
   $("wFirmy").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; o = konta[Array.prototype.indexOf.call($("wFirmy").children, b)]; start(); });
 
   $("wRyzyko").addEventListener("input", start);
-  $("wLosuj").addEventListener("click", function () { ziarno = Math.random() * 1e9 | 0; start(); });
+  $("wLosuj").addEventListener("click", start);
   if ("ResizeObserver" in window) new ResizeObserver(rozmiar).observe(cv); else window.addEventListener("resize", rozmiar);
   rozmiar(); start();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rozmiar);
