@@ -181,7 +181,7 @@
     var b = fl.children[0]; if (!b) return;
     var krok = b.getBoundingClientRect().width + 6;
     fl.style.maxWidth = "";
-    naStr = Math.max(1, Math.floor((fl.clientWidth - 6 + 6) / krok));
+    naStr = Math.max(1, Math.min(4, Math.floor((fl.clientWidth - 6 + 6) / krok)));
     // pasek mieści tylko całe logotypy, bez uciętych na brzegu
     fl.style.maxWidth = (naStr * krok - 6 + 6) + "px"; ileStr = Math.ceil(fl.children.length / naStr);
     ws.innerHTML = ileStr > 1 ? Array.apply(null, { length: ileStr }).map(function (_, i) { return '<button type="button" aria-label="Strona ' + (i + 1) + ' z ' + ileStr + '"></button>'; }).join("") : "";
