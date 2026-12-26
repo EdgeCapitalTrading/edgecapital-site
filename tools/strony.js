@@ -237,7 +237,7 @@ module.exports = function (d) {
     ["Moje konta i dziennik", "Koszty, wypłaty i transakcje. Dane zostają w Twojej przeglądarce.", "../konta/", "Otwórz"],
     ["Biblioteka", "Drawdown, konsystencja i wypłaty wyjaśnione po polsku.", "../biblioteka/", "Czytaj"]
   ];
-  var oNas = okruszki("O nas") + `<h1>Dobro tradera na pierwszym miejscu</h1>
+  var oNas = okruszki("O nas") + `<h1>Dobro Tradera na pierwszym miejscu</h1>
 <p class="lead-s">Edge Capital prowadzi trader, a nie prop firma. Pokazujemy po polsku, za co płacisz, jakie reguły obowiązują i na czym możesz stracić konto.</p>
 
 <section class="kblok olist">
