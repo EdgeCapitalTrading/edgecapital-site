@@ -141,6 +141,7 @@ function promocje(f) {
     var a = zPromo.length === p.konta.length ? near50(p) : zPromo[0];
     var klucz = [p.promoKod, p.promoKod ? "" : p.nazwa, p.promoDo].join("|"), g = pola.filter(function (x) { return x.klucz === klucz; })[0];
     if (!g) pola.push(g = { klucz: klucz, kod: p.promoKod, koniec: p.promoDo, txt: [], war: [] });
+    if (a.cena && a.promo != null) g.pct = Math.max(g.pct || 0, (a.cena - a.promo) / a.cena * 100);
     g.txt.push(p.nazwa + " " + kSize(a.r) + " za " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena));
     if (p.promoWar && g.war.indexOf(p.promoWar) < 0 && g.war.length < 1) g.war.push(p.promoWar);
   });
@@ -241,17 +242,29 @@ function indeks() {
 /* ---------- Kody rabatowe ---------- */
 var MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 function kody() {
-  var url = SITE + "/kody-rabatowe/", nasze = [], publiczne = [], bezKodu = [];
+  var url = SITE + "/kody-rabatowe/", kodyL = [], bezKodu = [];
   FIRMS.forEach(function (f) {
-    if (f.kod) nasze.push({ f: f });
+    var g0 = null;
     promocje(f).forEach(function (g) {
       if (g.koniec && Date.now() >= Date.parse(g.koniec)) return;
-      if (!g.kod) bezKodu.push({ f: f, g: g });
-      else if (g.kod !== f.kod) publiczne.push({ f: f, g: g });
+      if (!g.kod) bezKodu.push({ f: f, g: g, pct: g.pct });
+      else if (g.kod !== f.kod) kodyL.push({ f: f, g: g, pct: g.pct });
+      else g0 = g;
     });
+    if (f.kod) {
+      var m = /(\d+(?:[.,]\d+)?)\s*%/.exec(f.rabat || "");
+      kodyL.push({ f: f, nasz: true, pct: g0 && g0.pct ? g0.pct : m ? parseFloat(m[1].replace(",", ".")) : null });
+    }
   });
-  // najpierw promocje, które kończą się najwcześniej, a na końcu te bez podanej daty
-  publiczne.sort(function (a, b) { return (a.g.koniec ? Date.parse(a.g.koniec) : Infinity) - (b.g.koniec ? Date.parse(b.g.koniec) : Infinity) || 0; });
+  // kolejność według korzyści dla tradera: największy rabat w % na górze, kody bez znanej wysokości rabatu na końcu,
+  // przy równym rabacie najpierw te, które kończą się najwcześniej; to, czy kod jest nasz, nie ma znaczenia
+  var wg = function (a, b) {
+    var pa = a.pct == null ? -1 : a.pct, pb = b.pct == null ? -1 : b.pct;
+    if (Math.round(pa) !== Math.round(pb)) return pb - pa;
+    var ka = a.g && a.g.koniec ? Date.parse(a.g.koniec) : Infinity, kb = b.g && b.g.koniec ? Date.parse(b.g.koniec) : Infinity;
+    return ka === kb ? 0 : ka < kb ? -1 : 1;
+  };
+  kodyL.sort(wg); bezKodu.sort(wg);
   var stan = FIRMS.map(function (f) { return f.zweryfikowano; }).sort().pop(), d = stan.split("-"), okres = MIES[d[1] - 1] + " " + d[0];
   var karta = function (x) {
     var f = x.f, g = x.g;
@@ -268,9 +281,8 @@ function kody() {
     '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Kody rabatowe</nav>' +
     "<h1>Kody rabatowe prop firm: " + okres + "</h1>" +
     '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p></div>' +
-    grupa("Kody Edge Capital", "Nasze kody partnerskie. Zakup z nimi wspiera ten serwis.", nasze) +
-    grupa("Publiczne kody firm", "Kody ogłoszone dla wszystkich. Nie zarabiamy na nich. Najpierw te, które kończą się najwcześniej.", publiczne) +
-    grupa("Promocje bez kodu", "Niższa cena naliczy się sama.", bezKodu) +
+    grupa("Kody rabatowe", "Kolejność ustala korzyść dla Ciebie, nie nasza prowizja. Na górze największy rabat w procentach od ceny konta. Kody bez podanej wysokości rabatu są na końcu, a przy równym rabacie najpierw te, które kończą się najwcześniej. Nasze kody stoją w tej samej kolejce co publiczne i mają podpis „Kod Edge Capital”.", kodyL) +
+    grupa("Promocje bez kodu", "Niższa cena naliczy się sama. Kolejność według wysokości rabatu.", bezKodu) +
     '<aside class="libcta"><div><b>Niska cena to nie cały koszt</b><p>Niektóre firmy po zaliczeniu pobierają opłatę aktywacyjną. W porównywarce zobaczysz koszt razem z nią.</p></div><a class="btn primary" href="../#propy">Porównaj koszty</a></aside>' +
     '<p class="small muted op-src">Firmy zmieniają promocje bez uprzedzenia, więc przed zapłatą sprawdź cenę w koszyku. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' +
     "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
