@@ -180,10 +180,12 @@
   function strony() {
     var b = fl.children[0]; if (!b) return;
     var krok = b.getBoundingClientRect().width + 6;
-    fl.style.maxWidth = "";
-    naStr = Math.max(1, Math.min(4, Math.floor((fl.clientWidth - 6 + 6) / krok)));
-    // pasek mieści tylko całe logotypy, bez uciętych na brzegu
-    fl.style.maxWidth = (naStr * krok - 6 + 6) + "px"; ileStr = Math.ceil(fl.children.length / naStr);
+    // najwyżej 4 logotypy na stronę; szerokość paska stała na każdym rynku, żeby opis konta nie przesuwał się,
+    // gdy firm jest mniej, i tylko na całe logotypy, bez uciętych na brzegu
+    var dok = $("wDok"), cs = getComputedStyle(dok), wolne = dok.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    naStr = Math.max(1, Math.min(4, Math.floor(wolne / krok)));
+    fl.style.maxWidth = fl.style.width = (naStr * krok) + "px";
+    ileStr = Math.ceil(fl.children.length / naStr);
     ws.innerHTML = ileStr > 1 ? Array.apply(null, { length: ileStr }).map(function (_, i) { return '<button type="button" aria-label="Strona ' + (i + 1) + ' z ' + ileStr + '"></button>'; }).join("") : "";
     kropka();
   }
