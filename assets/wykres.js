@@ -18,14 +18,16 @@
   var doUsd = function (f, n) { return f.waluta === "EUR" ? n * (window.EC_EURUSD || 1) : n; };
   // rynki: futures (CME), forex i CFD, perps (kontrakty bezterminowe)
   var RYNKI = [["futures", "Futures"], ["cfd", "Forex i CFD"], ["perps", "Perps"]];
+  var rynekPlanu = function (f, p) { return p.rynek || rynekFirmy(f); };
   var rynekFirmy = function (f) { return /Futures/.test(f.typ) ? "futures" : /CFD/.test(f.typ) ? "cfd" : /bezterminow/i.test(f.typ) ? "perps" : ""; };
   // konto do symulacji: futures mają cel i drawdown w USD, CFD i perps w % (bierzemy pierwszą fazę)
   function konto(p, a) {
     if (a.cena == null || p.abonament) return null;
-    if (typeof a.cel === "number" && typeof a.dd === "number") return a;
+    if (typeof a.cel === "number" && typeof a.dd === "number") return a.cele ? a : (a.cele = [a.cel], a);
     if (!p.celPct || !p.celPct.length || typeof p.ddPct !== "number") return null;
     var k = {}; for (var c in a) k[c] = a[c];
-    k.cel = a.r * p.celPct[0] / 100; k.dd = a.r * p.ddPct / 100; k.fazy = p.celPct.length;
+    k.cele = p.celPct.map(function (c) { return a.r * c / 100; }); k.cel = k.cele[0]; k.dd = a.r * p.ddPct / 100;
+    if (typeof p.dzienPct === "number") k.dzien = a.r * p.dzienPct / 100;
     return k;
   }
   // koszt za 1 000 USD drawdownu: cena po rabacie (albo zwykła) i opłata aktywacyjna
@@ -41,9 +43,9 @@
     });
     // pozostałe firmy z rynku: plan z promocją o najniższym koszcie, a bez promocji (CFD, perps) po prostu najtańszy na 1 000 USD drawdownu
     window.EC_FIRMS.forEach(function (f) {
-      if (rynekFirmy(f) !== rynek || !f.link || !f.logo || l.some(function (k) { return k.f === f; })) return;
+      if (!f.plany.some(function (p) { return rynekPlanu(f, p) === rynek; }) || !f.link || !f.logo || l.some(function (k) { return k.f === f; })) return;
       var b = null, bw = 0;
-      f.plany.forEach(function (p) { p.konta.forEach(function (a) {
+      f.plany.forEach(function (p) { if (rynekPlanu(f, p) === rynek) p.konta.forEach(function (a) {
         var ka = a.r === r && konto(p, a); if (!ka) return;
         var k = { f: f, p: p, a: ka }, w = rynek === "futures" ? wynikPromo(k) : koszt(k) - (ka.promo != null ? 1e6 : 0);
         if (w != null && (!b || w < bw)) { b = k; bw = w; }
@@ -66,24 +68,28 @@
   // generator liczb losowych z ziarnem (mulberry32)
   function los(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+  // kolejne fazy: po celu fazy 1 saldo i limit startują od nowa z celem fazy 2
   function przebieg(z, ryzyko) {
-    var r = los(z), s = 0, szczyt = 0, limit = -o.a.dd, p = [{ s: s, l: limit }], wynik = "";
+    var r = los(z), cele = o.a.cele, fz = 0, s = 0, szczyt = 0, limit = -o.a.dd, p = [{ s: s, l: limit, f: 0 }], wynik = "";
     for (var i = 1; i <= DNI * NA_DZIEN && !wynik; i++) {
       s += r() < TRAFIENIA ? ryzyko * ZYSK : -ryzyko;
-      if (s <= limit) { s = limit; wynik = "strata"; } else if (s >= o.a.cel) { s = o.a.cel; wynik = "cel"; }
-      p.push({ s: s, l: limit });
+      if (s <= limit) { s = limit; wynik = "strata"; } else if (s >= cele[fz]) { s = cele[fz]; if (fz === cele.length - 1) wynik = "cel"; }
+      p.push({ s: s, l: limit, f: fz });
+      if (!wynik && s >= cele[fz]) { fz++; s = 0; szczyt = 0; limit = -o.a.dd; p.push({ s: 0, l: limit, f: fz, start: 1 }); continue; }
       if (!wynik && !statyczny() && (wDniu() || i % NA_DZIEN === 0)) { szczyt = Math.max(szczyt, s); limit = Math.max(limit, szczyt - o.a.dd); }
     }
     return { p: p, wynik: wynik };
   }
 
   function rysuj(krok) {
-    var P = bieg.p, n = P.length - 1, i = Math.min(n, krok), tel = W < 820;
-    var g = tel ? gora : H * 0.17, Y = function (v) { return g + (o.a.cel - v) / (o.a.cel + o.a.dd) * (dol - g); };
+    var W0 = bieg.p, n0 = W0.length - 1, i0 = Math.min(n0, krok), fz = W0[Math.floor(i0)].f, st = 0;
+    while (W0[st].f !== fz) st++;
+    var P = W0.slice(st).filter(function (q) { return q.f === fz; }), n = P.length - 1, i = Math.min(n, i0 - st), tel = W < 820, cel = o.a.cele[fz];
+    var g = tel ? gora : H * 0.17, Y = function (v) { return g + (cel - v) / (cel + o.a.dd) * (dol - g); };
     var x0 = tel ? 0 : lewa, zakres = Math.max(24, i * 1.02), X = function (j) { return x0 + (W * (tel ? 0.82 : 0.86) - x0) * j / zakres; };
-    var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j;
+    var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j, fazy = o.a.cele.length;
     x.clearRect(0, 0, W, H);
-    x.fillStyle = "#fff"; x.fillRect(x0, Y(o.a.cel) - 3, W - x0, 3);
+    x.fillStyle = "#fff"; x.fillRect(x0, Y(cel) - 3, W - x0, 3);
     x.beginPath(); x.moveTo(0, H); var y0 = tel ? Y(P[0].l) : Math.max(Y(P[0].l), tekst); x.lineTo(0, y0); if (!tel) { x.lineTo(x0, y0); x.lineTo(x0, Y(P[0].l)); }
     for (j = 1; j <= f; j++) { x.lineTo(X(j), Y(P[j - 1].l)); x.lineTo(X(j), Y(P[j].l)); }
     x.lineTo(W, Y(A.l)); x.lineTo(W, H); x.fillStyle = "#24497d"; x.fill();
@@ -91,21 +97,23 @@
     x.strokeStyle = "#fff"; x.lineWidth = tel ? 4 : 6; x.lineJoin = x.lineCap = "round"; x.stroke();
     x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = i < n || !bieg.wynik ? "#0b1f3a" : bieg.wynik === "cel" ? "#34d399" : "#ff7a6b"; x.fill(); x.lineWidth = 4; x.stroke();
     x.font = '600 15px "Instrument Sans",sans-serif'; x.fillStyle = "#fff"; x.textAlign = "right";
-    x.fillText("Cel zysku " + usd(o.a.cel), W - 18, Y(o.a.cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
-    var koniec = i >= n, d = Math.max(1, Math.ceil(i / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = usd(o.a.promo != null ? o.a.promo : o.a.cena);
+    x.fillText((fazy > 1 ? "Faza " + (fz + 1) + ": cel " : "Cel zysku ") + usd(cel), W - 18, Y(cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
+    var koniec = i0 >= n0, d = Math.max(1, Math.ceil((i0 - fz) / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = usd(o.a.promo != null ? o.a.promo : o.a.cena);
     $("wStan").textContent = koniec && bieg.wynik === "cel" ? "Zaliczone w " + d + ". dniu" : koniec && bieg.wynik === "strata" ? "Konto stracone w " + d + ". dniu" : (s < 0 ? "−" : "+") + usd(Math.abs(Math.round(s)));
-    $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : "Dzień " + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
+    $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : (fazy > 1 ? "Faza " + (fz + 1) + ", dzień " : "Dzień ") + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
     return koniec;
   }
   function klatka(t) { raf = 0; if (!t0) t0 = t; if (!rysuj((t - t0) / 130)) raf = requestAnimationFrame(klatka); }
 
   function start() {
-    var ryzyko = +$("wRyzyko").value, ok = 0;
+    var suw = $("wRyzyko"), mx = o.a.dzien ? Math.max(50, Math.floor(o.a.dzien / NA_DZIEN / 50) * 50) : 600;
+    suw.max = mx; if (+suw.value > mx) suw.value = mx;
+    var ryzyko = +suw.value, ok = 0;
     bieg = przebieg(ziarno, ryzyko);
     for (var i = 0; i < PROBY; i++) ok += przebieg(i * 7919 + 1, ryzyko).wynik === "cel";
     $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 symulacji.";
-    $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
-    $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.fazy > 1 ? ", faza 1 z " + o.a.fazy : "");
+    $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko) + (o.a.dzien ? " (max " + usd(mx) + ")" : "");
+    $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.cele.length > 1 ? ", " + o.a.cele.length + " fazy" : "");
     promo();
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;

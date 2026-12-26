@@ -475,7 +475,7 @@ window.EC_FIRMS = [
         celPct: [9], ddPct: 6, dzienPct: 4,
         konta: [ { r: 5000, cena: 48, promo: 32 }, { r: 10000, cena: 88, promo: 58 }, { r: 25000, cena: 188, promo: 123 }, { r: 50000, cena: 288, promo: 188 }, { r: 100000, cena: 488, promo: 318 }, { r: 200000, cena: 798, promo: 519 }, { r: 400000, cena: 1598, promo: 1039 }, { r: 500000, cena: 1998, promo: 1299 } ] },
       { nazwa: "E8 Pro (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–100%",
-        promoWar: "Cena wersji CFD. Wersja z kontraktami bezterminowymi (perpetuals) jest tańsza, np. 50K za 108 USD.",
+        promoWar: "Cena wersji CFD. Wersja z kontraktami bezterminowymi to osobny plan E8 Pro Perps.",
         wyplata: "Codziennie, przy zysku min. 1%",
         uwaga: "W funded dziennie liczy się zysk do 2% konta, a wypłacić możesz połowę zysku. Podział 80% lub 100% wybierasz przy zakupie.",
         celPct: [8], ddPct: 8, dzienPct: 2.5,
@@ -485,7 +485,13 @@ window.EC_FIRMS = [
         wyplata: "Codziennie, od 100 USD zysku",
         uwaga: "Wersja z limitem dziennym 2%. Bez niego cena jest wyższa.",
         celPct: [8], ddPct: 4, dzienPct: 2,
-        konta: [ { r: 2000, cena: 29, promo: 25 }, { r: 5000, cena: 59, promo: 51 }, { r: 10000, cena: 119, promo: 102 }, { r: 25000, cena: 229, promo: 195 }, { r: 50000, cena: 449, promo: 382 } ] }
+        konta: [ { r: 2000, cena: 29, promo: 25 }, { r: 5000, cena: 59, promo: 51 }, { r: 10000, cena: 119, promo: 102 }, { r: 25000, cena: 229, promo: 195 }, { r: 50000, cena: 449, promo: 382 } ] },
+      { nazwa: "E8 Pro Perps (1-Step)", rynek: "perps", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80%",
+        promoKod: "", promoWar: "",
+        wyplata: "Codziennie, przy zysku min. 1%. Wypłacasz połowę zysku, reszta zostaje jako bufor",
+        uwaga: "Kontrakty bezterminowe na giełdzie Hyperliquid, platforma E8 Terminal. Podajemy ceny katalogowe, w promocjach bywają niższe. Opłata nie podlega zwrotowi.",
+        celPct: [6], ddPct: 6, dzienPct: 2.5,
+        konta: [ { r: 5000, cena: 28 }, { r: 10000, cena: 58 }, { r: 25000, cena: 138 }, { r: 50000, cena: 218 }, { r: 100000, cena: 468 }, { r: 200000, cena: 948 } ] }
     ]
   },
   {
