@@ -805,3 +805,9 @@ h3{letter-spacing:-.02em}
   .w-dok{gap:10px 12px;padding:10px 12px}
   .w-losuj,.w-kup .btn{min-height:46px}
 }
+/* wybór rynku nad panelem symulacji */
+.w-rynki{display:inline-flex;gap:4px;margin:0 0 10px;padding:4px;border-radius:13px;background:rgba(255,255,255,.12)}
+.w-rynki button{min-height:38px;padding:0 16px;border:0;border-radius:10px;background:none;color:#fff;font:600 .92rem "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.w-rynki button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.w-rynki button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+@media (max-width:820px){.w-rynki{display:flex}.w-rynki button{flex:1;padding:0 8px}}
