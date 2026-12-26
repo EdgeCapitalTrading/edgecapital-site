@@ -799,8 +799,8 @@ h3{letter-spacing:-.02em}
 .w-naj{white-space:nowrap}
 .w-promo .w-kopiuj{white-space:nowrap}
 @media (max-width:820px){
-  .w-tyt{padding-bottom:150px}
-  .w-stan{min-height:0;margin-bottom:8px}
+  .w-tyt{padding-bottom:210px}
+  .w-stan{min-height:60px;margin-bottom:8px}
   .w-stan b{font-size:1.6rem}
   .w-dok{gap:10px 12px;padding:10px 12px}
   .w-losuj,.w-kup .btn{min-height:46px}
