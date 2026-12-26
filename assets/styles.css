@@ -821,3 +821,5 @@ h3{letter-spacing:-.02em}
 @media (min-width:821px){.w-konto{flex:0 0 310px}.w-firmy{flex:1 1 auto;min-width:0}}
 .w-losuj{flex:none}
 .w-konto #wKons{min-height:1.3em}
+/* hero rośnie, gdy okno jest niskie: między wstępem a saldem zawsze zostaje miejsce na wykres */
+@media (min-width:821px){.hero.scena{height:auto;min-height:max(660px,min(calc(100svh - 68px),880px))}.w-tyt{padding-bottom:130px}}
