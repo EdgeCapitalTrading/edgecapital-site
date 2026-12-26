@@ -10,7 +10,7 @@
   var DNI = 100, NA_DZIEN = 3, TRAFIENIA = 0.4, ZYSK = 1.5, PROBY = 1000;
   // firmy do wyboru: [firma, plan]; do tego dochodzą firmy z działającą promocją na koncie 50K
   var WYBOR = [["Apex", "EOD"], ["Phidias", "Express to Live"], ["Lucid", "LucidFlex"], ["FTMO Futures", "Growth"], ["Tradeify", "Growth Gauntlet"], ["FundedNext Futures", "Rapid Daily"]];
-  var ROZMIARY = [50000], MAX_FIRM = 7;
+  var ROZMIARY = [50000], MAX_FIRM = 12;
 
   var usd = function (n) { var d = n % 1 ? 2 : 0, p = Number(n).toFixed(d).split("."); return "$" + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + (d ? "," + p[1] : ""); };
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -38,7 +38,7 @@
   var rynekFirmy = function (f) { return /Futures/.test(f.typ) ? "futures" : /CFD/.test(f.typ) ? "cfd" : /bezterminow/i.test(f.typ) ? "perps" : ""; };
   // konto do symulacji: futures mają cel i drawdown w USD, CFD i perps w % (bierzemy pierwszą fazę)
   function konto(p, a) {
-    if (a.cena == null || p.abonament) return null;
+    if (a.cena == null) return null;
     if (typeof a.cel === "number" && typeof a.dd === "number") return a.cele ? a : (a.cele = [a.cel], a);
     if (!p.celPct || !p.celPct.length || typeof p.ddPct !== "number") return null;
     var k = {}; for (var c in a) k[c] = a[c];
@@ -168,12 +168,38 @@
     var f = o.f, a = o.a;
     $("wDok").setAttribute("data-firm", f.nazwa);
     $("wPromo").innerHTML = (o === lista.naj ? '<span class="w-naj">Najlepsza promocja teraz</span> ' : o === lista.tani ? '<span class="w-naj">Najniższy koszt teraz</span> ' : "") +
-      (a.promo != null ? "<b>" + kwota(f, a.promo) + "</b> <s>" + kwota(f, a.cena) + "</s>" : "<b>" + kwota(f, a.cena) + "</b>");
+      (a.promo != null ? "<b>" + kwota(f, a.promo) + "</b> <s>" + kwota(f, a.cena) + "</s>" : "<b>" + kwota(f, a.cena) + "</b>") + (o.p.abonament ? " / mies." : "");
     $("wSprawdz").href = "opinie/" + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
   }
   function przyciski() {
     $("wFirmy").innerHTML = konta.map(function (k) { return '<button type="button" aria-label="' + esc(k.f.nazwa) + (k === lista.naj ? ", najlepsza promocja teraz" : "") + '"' + (k === lista.naj ? ' class="naj"' : "") + '><img class="flogo" src="' + esc(k.f.logo) + '" alt="" width="42" height="42"></button>'; }).join("");
+    strony();
   }
+  // kropki zamiast paska przewijania: jedna kropka na każdą stronę logotypów, które mieszczą się w pasku
+  var fl = $("wFirmy"), ws = $("wStrony"), naStr = 1, ileStr = 1;
+  function strony() {
+    var b = fl.children[0]; if (!b) return;
+    var krok = b.getBoundingClientRect().width + 6;
+    fl.style.maxWidth = "";
+    naStr = Math.max(1, Math.min(4, Math.floor((fl.clientWidth - 6 + 6) / krok)));
+    // pasek mieści tylko całe logotypy, bez uciętych na brzegu
+    fl.style.maxWidth = (naStr * krok - 6 + 6) + "px"; ileStr = Math.ceil(fl.children.length / naStr);
+    ws.innerHTML = ileStr > 1 ? Array.apply(null, { length: ileStr }).map(function (_, i) { return '<button type="button" aria-label="Strona ' + (i + 1) + ' z ' + ileStr + '"></button>'; }).join("") : "";
+    kropka();
+  }
+  function kropka() {
+    var krok = fl.children[0] ? fl.children[0].getBoundingClientRect().width + 6 : 1;
+    var s = Math.min(ileStr - 1, Math.round(fl.scrollLeft / (krok * naStr)));
+    if (fl.scrollLeft + fl.clientWidth >= fl.scrollWidth - 2) s = ileStr - 1;
+    Array.prototype.forEach.call(ws.children, function (d, i) { d.setAttribute("aria-current", String(i === s)); });
+  }
+  ws.addEventListener("click", function (e) {
+    var d = e.target.closest("button"); if (!d) return;
+    var i = Array.prototype.indexOf.call(ws.children, d), c = fl.children[i * naStr];
+    fl.scrollTo({ left: c ? c.offsetLeft - fl.children[0].offsetLeft : 0, behavior: "smooth" });
+  });
+  fl.addEventListener("scroll", kropka, { passive: true });
+  window.addEventListener("resize", strony);
   przyciski();
   $("wRynki").innerHTML = RYNKI.map(function (m) { return '<button type="button" data-r="' + m[0] + '"' + (m[0] === "perps" ? ' title="Perps, czyli kontrakty bezterminowe (perpetual futures)"' : "") + ">" + m[1] + "</button>"; }).join("");
   var rynkiPrzyciski = function () { Array.prototype.forEach.call($("wRynki").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.r === rynek)); b.hidden = !listaKont(ROZMIAR[b.dataset.r], b.dataset.r).l.length; }); };
