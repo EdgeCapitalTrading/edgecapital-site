@@ -237,16 +237,16 @@ module.exports = function (d) {
     ["Moje konta i dziennik", "Koszty, wypłaty i transakcje. Dane zostają w Twojej przeglądarce.", "../konta/", "Otwórz"],
     ["Biblioteka", "Drawdown, konsystencja i wypłaty wyjaśnione po polsku.", "../biblioteka/", "Czytaj"]
   ];
-  var oNas = okruszki("O nas") + `<h1>Najpierw dobro tradera, potem prowizja</h1>
-<p class="lead-s">Edge Capital prowadzi trader, a nie prop firma. Pokazujemy po polsku, za co płacisz, na jakich regułach możesz stracić konto i na czym zarabia ten serwis.</p>
+  var oNas = okruszki("O nas") + `<h1>Dobro tradera na pierwszym miejscu</h1>
+<p class="lead-s">Edge Capital prowadzi trader, a nie prop firma. Pokazujemy po polsku, za co płacisz, jakie reguły obowiązują i na czym możesz stracić konto.</p>
 
 <section class="kblok olist">
   <h2>Dlaczego powstał Edge Capital</h2>
   <div>
-    <p>Handluję głównie na indeksach: S&amp;P 500, Nasdaq i DAX.</p>
+    <p>Od 9 lat handluję, głównie na indeksach S&amp;P 500, Nasdaq i DAX. Od 3 lat na tym zarabiam, właśnie dzięki prop firmom. To moje doświadczenie, a nie obietnica: większość osób nie zalicza challenge'u za pierwszym razem.</p>
     <p>Handel na CFD ma w Polsce złą opinię. Kiedy jednak tłumaczę ludziom, czym są prop firmy, widzę, że naprawdę ich to interesuje.</p>
-    <p>Dlatego powstało to miejsce. Początkujący ma tu zrozumieć zasady, zanim zapłaci za challenge. Doświadczony trader ma szybko porównać reguły i wrócić do wykresu.</p>
-    <p>Buduję tę markę na lata, więc wolę stracić prowizję niż Twoje zaufanie.</p>
+    <p>Chcę stworzyć serwis, którego sam będę chciał używać. Początkujący ma tu zrozumieć zasady, zanim zapłaci za challenge. Doświadczony trader ma szybko porównać reguły i wrócić do wykresu.</p>
+    <p>Buduję tę markę na lata, dlatego Twoje zaufanie jest dla mnie ważniejsze niż szybki zarobek.</p>
     <p class="opodpis">Założyciel Edge Capital</p>
   </div>
 </section>
@@ -269,9 +269,8 @@ module.exports = function (d) {
 
 <section class="kblok">
   <h2>Czego tu nie znajdziesz</h2>
-  <ul class="jreguly otrzy">
-    <li><b>Mojego nazwiska</b><p>W tradingu ludzie tracą pieniądze i różnie na to reagują, więc chronię swoją prywatność. Możesz za to do mnie napisać.</p></li>
-    <li><b>Moich wyników</b><p>Nie pokazuję ich i nie obiecuję Twoich. Oceniaj serwis po tym, co możesz sprawdzić: regułach, cenach i datach.</p></li>
+  <ul class="jreguly">
+    <li><b>Moich wyciągów z konta</b><p>Nie pokazuję kwot i nie obiecuję Ci zysków. Oceniaj serwis po tym, co możesz sprawdzić: regułach, cenach i datach.</p></li>
     <li><b>Testu każdej firmy</b><p>Nie handlowałem we wszystkich firmach, które opisujemy. Opisy opieramy na opublikowanych regułach.</p></li>
   </ul>
 </section>

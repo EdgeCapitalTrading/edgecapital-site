@@ -827,7 +827,5 @@ h3{letter-spacing:-.02em}
 .olist .opodpis{margin:24px 0 0;font-size:1rem;font-weight:600;color:var(--navy)}
 .jkroki.ozasady{margin-top:22px}
 .ozasady h3{margin:4px 0 6px;font-size:1.12rem}
-.jreguly.otrzy{grid-template-columns:repeat(3,1fr)}
-.otrzy b{font-size:1.12rem}
 .jtekst a{color:var(--navy);font-weight:600}
-@media (max-width:860px){.olist,.jreguly.otrzy{grid-template-columns:1fr}}
+@media (max-width:860px){.olist{grid-template-columns:1fr}}
