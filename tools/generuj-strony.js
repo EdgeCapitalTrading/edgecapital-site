@@ -100,8 +100,6 @@ function head(title, desc, url, depth, extra, sekcja) {
     "<title>" + esc(title) + "</title>\n" + '<meta name="description" content="' + esc(desc) + '">\n' +
     '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="article">\n<meta property="og:url" content="' + url + '">\n' + OG +
     '<link rel="canonical" href="' + url + '">\n<link rel="icon" href="' + r + 'assets/favicon.svg" type="image/svg+xml">\n' +
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
     '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n' +
     '    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>\n' +
@@ -126,7 +124,7 @@ function stopkaMenu(r) {
 function foot(depth) {
   var r = depth ? "../" : "";
   return '<footer class="foot">\n  <div class="wrap">\n    ' + stopkaMenu(r) + '\n    <div class="fprawo">\n      <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym. Opisy firm to nasza ocena na podstawie opublikowanych reguł, a nie rekomendacja. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Część linków to linki partnerskie.</p>\n    </div>\n' +
-    '    <p class="fdol small muted">© ' + ROK + ' Edge Capital · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a></p>\n  </div>\n</footer>\n';
+    '    <p class="fdol small muted">© ' + ROK + ' Edge Capital · <a href="' + r + 'polityka-prywatnosci.html">Polityka prywatności</a> · <a href="' + r + 'regulamin.html">Regulamin</a></p>\n  </div>\n</footer>\n';
 }
 
 // kopiowanie kodów i ukrywanie promocji po terminie (data-do znika, data-od się pokazuje)
