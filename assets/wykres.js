@@ -7,7 +7,7 @@
   if (!cv || !window.EC_FIRMS) return;
   var x = cv.getContext("2d"), hero = cv.parentNode;
   var spokoj = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var DNI = 60, NA_DZIEN = 3, TRAFIENIA = 0.4, ZYSK = 1.5, PROBY = 1000;
+  var DNI = 100, NA_DZIEN = 3, TRAFIENIA = 0.4, ZYSK = 1.5, PROBY = 1000;
   // firmy do wyboru: [firma, plan]; do tego dochodzą firmy z działającą promocją na koncie 50K
   var WYBOR = [["Apex", "EOD"], ["Phidias", "Express to Live"], ["Lucid", "LucidFlex"], ["FTMO Futures", "Growth"], ["Tradeify", "Growth Gauntlet"], ["FundedNext Futures", "Rapid Daily"]];
   var ROZMIARY = [50000], MAX_FIRM = 7;
@@ -87,7 +87,7 @@
     var P = W0.slice(st).filter(function (q) { return q.f === fz; }), n = P.length - 1, i = Math.min(n, i0 - st), tel = W < 820, cel = o.a.cele[fz];
     var g = tel ? gora : H * 0.17, Y = function (v) { return g + (cel - v) / (cel + o.a.dd) * (dol - g); };
     var x0 = tel ? 0 : lewa, zakres = Math.max(24, i * 1.02), X = function (j) { return x0 + (W * (tel ? 0.82 : 0.86) - x0) * j / zakres; };
-    var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j, fazy = o.a.cele.length;
+    var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j, fazy = o.a.cele.length, zal = i >= n && st + n < n0; // zal: faza zaliczona, dalej jest kolejna
     x.clearRect(0, 0, W, H);
     x.fillStyle = "#fff"; x.fillRect(x0, Y(cel) - 3, W - x0, 3);
     x.beginPath(); x.moveTo(0, H); var y0 = tel ? Y(P[0].l) : Math.max(Y(P[0].l), tekst); x.lineTo(0, y0); if (!tel) { x.lineTo(x0, y0); x.lineTo(x0, Y(P[0].l)); }
@@ -95,15 +95,22 @@
     x.lineTo(W, Y(A.l)); x.lineTo(W, H); x.fillStyle = "#24497d"; x.fill();
     x.beginPath(); for (j = 0; j <= f; j++) x.lineTo(X(j), Y(P[j].s)); x.lineTo(xx, Y(s));
     x.strokeStyle = "#fff"; x.lineWidth = tel ? 4 : 6; x.lineJoin = x.lineCap = "round"; x.stroke();
-    x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = i < n || !bieg.wynik ? "#0b1f3a" : bieg.wynik === "cel" ? "#34d399" : "#ff7a6b"; x.fill(); x.lineWidth = 4; x.stroke();
+    x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = i < n ? "#0b1f3a" : zal || bieg.wynik === "cel" ? "#34d399" : bieg.wynik ? "#ff7a6b" : "#0b1f3a"; x.fill(); x.lineWidth = 4; x.stroke();
     x.font = '600 15px "Instrument Sans",sans-serif'; x.fillStyle = "#fff"; x.textAlign = "right";
     x.fillText((fazy > 1 ? "Faza " + (fz + 1) + ": cel " : "Cel zysku ") + usd(cel), W - 18, Y(cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
     var koniec = i0 >= n0, d = Math.max(1, Math.ceil((i0 - fz) / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = usd(o.a.promo != null ? o.a.promo : o.a.cena);
     $("wStan").textContent = koniec && bieg.wynik === "cel" ? "Zaliczone w " + d + ". dniu" : koniec && bieg.wynik === "strata" ? "Konto stracone w " + d + ". dniu" : (s < 0 ? "−" : "+") + usd(Math.abs(Math.round(s)));
     $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : (fazy > 1 ? "Faza " + (fz + 1) + ", dzień " : "Dzień ") + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
+    if (zal) { $("wStan").textContent = "Faza " + (fz + 1) + " zaliczona"; $("wOpis").textContent = "w " + d + ". dniu, teraz faza " + (fz + 2); }
     return koniec;
   }
-  function klatka(t) { raf = 0; if (!t0) t0 = t; if (!rysuj((t - t0) / 130)) raf = requestAnimationFrame(klatka); }
+  // po zaliczonej fazie wykres zatrzymuje się na chwilę z zielonym kółkiem
+  function klatka(t) {
+    raf = 0; if (!t0) t0 = t;
+    var k = (t - t0) / 90, P = bieg.p, PAUZA = 10;
+    for (var j = 1; j < P.length; j++) if (P[j].start) { if (k <= j - 1) break; k = k < j - 1 + PAUZA ? j - 1 : k - PAUZA; }
+    if (!rysuj(k)) raf = requestAnimationFrame(klatka);
+  }
 
   function start() {
     var suw = $("wRyzyko"), mx = o.a.dzien ? Math.max(50, Math.floor(o.a.dzien / NA_DZIEN / 50) * 50) : 600;
@@ -112,9 +119,10 @@
     bieg = przebieg(ziarno, ryzyko);
     for (var i = 0; i < PROBY; i++) ok += przebieg(i * 7919 + 1, ryzyko).wynik === "cel";
     $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 symulacji.";
-    $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko) + (o.a.dzien ? " (max " + usd(mx) + ")" : "");
+    $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
     $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.cele.length > 1 ? ", " + o.a.cele.length + " fazy" : "");
     promo();
+    $("wLimit").textContent = "Drawdown " + usd(o.a.dd) + ", " + (statyczny() ? "statyczny" : wDniu() ? "trailing w trakcie dnia" : "trailing na koniec dnia");
     Array.prototype.forEach.call($("wFirmy").children, function (b, i) { b.setAttribute("aria-pressed", String(konta[i] === o)); });
     cancelAnimationFrame(raf); raf = 0; t0 = 0;
     if (spokoj) rysuj(1e4); else raf = requestAnimationFrame(klatka);
