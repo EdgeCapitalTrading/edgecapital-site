@@ -13,5 +13,5 @@
 */
 window.EC_CONFIG = {
   newsletter: { action: "https://app.kit.com/forms/10383196/subscriptions" },
-  administrator: { nazwa: "", nip: "9452187622", email: "kontakt@edgecapital.pl" }
+  administrator: { nazwa: "", nip: "", email: "kontakt@edgecapital.pl" }
 };
