@@ -832,3 +832,15 @@ h3{letter-spacing:-.02em}
 .w-konto #wKons{min-height:1.3em}
 /* hero rośnie, gdy okno jest niskie: między wstępem a saldem zawsze zostaje miejsce na wykres */
 @media (min-width:821px){.hero.scena{height:auto;min-height:max(660px,min(calc(100svh - 68px),880px))}.w-tyt{padding-bottom:130px}}
+
+/* panel firm: kropki zamiast paska przewijania */
+.w-firmy{scrollbar-width:none;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.w-firmy::-webkit-scrollbar{display:none}
+.w-firmy button{scroll-snap-align:start}
+.w-firmy-box{min-width:0}
+.w-strony{display:flex;justify-content:center;gap:2px;min-height:14px}
+.w-strony button{width:18px;height:14px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.w-strony button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--navy);opacity:.25;transition:opacity .2s,width .2s}
+.w-strony button[aria-current="true"]::before{opacity:.8}
+.w-strony button:focus-visible{outline:2px solid var(--navy);outline-offset:1px;border-radius:4px}
+@media (min-width:821px){.w-firmy-box{flex:1 1 auto}}
