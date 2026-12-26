@@ -292,13 +292,13 @@ window.EC_FIRMS = [
     zweryfikowano: "2026-12-26", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje 10 minut przed końcem sesji (22:50)", nieakt: "konto zamyka się po 14 dniach bez transakcji",
     plany: [
-      { nazwa: "DayTrade", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
+      { nazwa: "DayTrade", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
         uwaga: "Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
         konta: [
           { r: 25000, kontr: 2, cena: 57, cel: 1500, dd: 1000, dzien: null },
           { r: 50000, kontr: 4, cena: 97, cel: 3000, dd: 2000, dzien: null }
         ] },
-      { nazwa: "Swing", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
+      { nazwa: "Swing", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
         noc: "tak, do 1 mini lub 10 mikro, ale nie przez weekend",
         uwaga: "Te same zasady co DayTrade, ale przez noc możesz trzymać do 1 kontraktu mini lub 10 mikro. Przez weekend nie wolno. Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
         konta: [
@@ -367,7 +367,7 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
     zweryfikowano: "2026-12-22", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
     plany: [
-      { nazwa: "2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true, split: "80–90%",
+      { nazwa: "2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true, split: "80–90%",
         uwaga: "Opłata wraca przy pierwszej wypłacie. Startujesz od 80% zysku, a 90% jest w Scaling Plan i Premium Programme. Tylko tu wybierzesz konto Swing, bez ograniczeń na newsach i w weekend.",
         promoWar: "Tylko jeśli nie masz teraz aktywnego Challenge 2-Step 100K. Bez kodu, FTMO nie podaje daty końca.",
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
@@ -391,13 +391,13 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
     zweryfikowano: "2026-12-21", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
     plany: [
-      { nazwa: "Stellar 2-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false, skalowanie: true,
+      { nazwa: "Stellar 2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false, skalowanie: true,
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
         konta: [ { r: 6000, cena: 59.99 }, { r: 15000, cena: 119.99 }, { r: 25000, cena: 199.99 }, { r: 50000, cena: 299.99 }, { r: 100000, cena: 549.99 }, { r: 200000, cena: null } ] },
-      { nazwa: "Stellar 1-Step", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "2", szybka: false, skalowanie: true,
+      { nazwa: "Stellar 1-Step", zwrot: "Z trzecią wypłatą (zakupy od 12 stycznia 2026)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "2", szybka: false, skalowanie: true,
         celPct: [10], ddPct: 6, dzienPct: 3,
         konta: [ { r: 6000, cena: 65.99 }, { r: 15000, cena: 129.99 }, { r: 25000, cena: 219.99 }, { r: 50000, cena: 329.99 }, { r: 100000, cena: 569.99 }, { r: 200000, cena: 1099.99 } ] },
-      { nazwa: "Stellar Lite", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "2", szybka: false, skalowanie: true,
+      { nazwa: "Stellar Lite", zwrot: "Z trzecią wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "2", szybka: false, skalowanie: true,
         celPct: [8, 4], ddPct: 8, dzienPct: 4,
         konta: [ { r: 5000, cena: 32.99 }, { r: 10000, cena: 59.99 }, { r: 25000, cena: 139.99 }, { r: 50000, cena: 229.99 }, { r: 100000, cena: 399.99 }, { r: 200000, cena: 798.99 } ] }
     ]
@@ -410,7 +410,7 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
     zweryfikowano: "2026-12-26", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     plany: [
-      { nazwa: "High Stakes (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na fazę", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
+      { nazwa: "High Stakes (2-Step)", zwrot: "W kredytach The5ers na kolejne konta: 10% po fazie 1, 20% po fazie 2, 70% z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na fazę", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
         wyplata: "Co 14 dni, od 150 USD. Limit 3 000 USD na koncie 50K i 4 000 USD na 100K",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
         uwaga: "Bez zleceń 2 minuty przed i po ważnym newsie. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
