@@ -820,4 +820,13 @@ h3{letter-spacing:-.02em}
 #wRyzykoT{white-space:nowrap}.w-ryzyko{min-width:190px}
 @media (min-width:821px){.w-konto{flex:0 0 310px}.w-firmy{flex:1 1 auto;min-width:0}}
 .w-losuj{flex:none}
+
+/* O nas */
+.olist{display:grid;grid-template-columns:4fr 7fr;gap:20px 56px}
+.olist p{margin:0 0 16px;max-width:62ch;font-size:1.12rem;line-height:1.65}
+.olist .opodpis{margin:24px 0 0;font-size:1rem;font-weight:600;color:var(--navy)}
+.jkroki.ozasady{margin-top:22px}
+.ozasady h3{margin:4px 0 6px;font-size:1.12rem}
+.jtekst a,.olist a{color:var(--navy);font-weight:600}
+@media (max-width:860px){.olist{grid-template-columns:1fr}}
 .w-konto #wKons{min-height:1.3em}
