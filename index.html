@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=3c45402d">
+<link rel="stylesheet" href="assets/styles.css?v=951ebbd3">
 </head>
 <body>
 <header class="top">
@@ -40,17 +40,6 @@
 </header>
 
 <main>
-<section id="najlepsze" class="najlepsze" aria-labelledby="najTytul" hidden>
-  <div class="wrap">
-    <div class="nhead">
-      <h2 id="najTytul">Najlepsze promocje teraz</h2>
-      <a class="nall" href="kody-rabatowe/">Wszystkie kody rabatowe →</a>
-    </div>
-    <p class="nkryt">Wybieramy po korzyści dla Ciebie, a nie po prowizji: najniższy koszt za każde 1&nbsp;000 USD drawdownu na koncie 50K, z ceną po rabacie i opłatą aktywacyjną. Lista zmienia się sama, gdy promocja się kończy.</p>
-    <div class="nlista"></div>
-    <p class="ndisc"></p>
-  </div>
-</section>
 <section class="hero scena">
   <canvas id="wPlotno" role="img" aria-label="Animowany wykres salda konta między limitem straty a celem zysku"></canvas>
   <div class="wrap w-tyt">
@@ -59,14 +48,14 @@
   </div>
   <div class="wrap w-pulpit">
     <p class="w-stan"><b id="wStan"></b> <span id="wOpis"></span></p>
-    <div class="w-dok">
+    <div class="w-dok" id="wDok">
       <div id="wFirmy" class="w-firmy" role="group" aria-label="Firma"></div>
-      <div class="w-konto"><b id="wKonto"></b><span id="wLimit"></span></div>
+      <div class="w-konto"><b id="wKonto"></b><span id="wPromo" class="w-promo"></span><span id="wLimit"></span></div>
       <label class="w-ryzyko" for="wRyzyko"><span id="wRyzykoT">Ryzyko na transakcję</span><input id="wRyzyko" type="range" min="50" max="600" step="50" value="250"></label>
       <button type="button" id="wLosuj" class="w-losuj">Uruchom ponownie</button>
-      <div class="w-kup"><button type="button" id="wWarunki" class="btn primary">Zobacz warunki</button></div>
+      <div class="w-kup"><a id="wSprawdz" class="btn primary buy" target="_blank" href="#">Sprawdź</a><button type="button" id="wWarunki" class="w-war">Zobacz warunki</button></div>
     </div>
-    <p class="w-nota"><b id="wSzanse"></b> Losowa symulacja, a nie prognoza ani wskazówka, jak handlować: 3 transakcje dziennie, 40% trafień, zysk 1,5 raza większy od ryzyka, czyli średnio wynik zerowy. Najwyżej 60 dni, bez limitu dziennego, prowizji i konsystencji.</p>
+    <p class="w-nota"><b id="wSzanse"></b> Losowa symulacja, a nie prognoza ani wskazówka, jak handlować: 3 transakcje dziennie, 40% trafień, zysk 1,5 raza większy od ryzyka, czyli średnio wynik zerowy. Najwyżej 60 dni, bez limitu dziennego, prowizji i konsystencji. Na start pokazujemy firmę z najlepszą promocją: najniższy koszt za 1&nbsp;000 USD drawdownu, z ceną po rabacie i aktywacją. Reklama: link może być partnerski, za zakup Edge Capital może dostać prowizję. <a href="kody-rabatowe/">Wszystkie kody rabatowe</a></p>
   </div>
 </section>
 
@@ -205,9 +194,8 @@
 
 <script src="assets/config.js?v=f78c57f2"></script>
 <script src="assets/firms.js?v=eb689b54"></script>
-<script src="assets/najlepsze.js?v=0ff21978"></script>
 <script src="assets/app.js?v=3ed6a8d4"></script>
-<script src="assets/wykres.js?v=1f9bd9bb"></script>
+<script src="assets/wykres.js?v=08cf8ff4"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
 <script src="assets/licznik.js?v=a7254ce7"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
