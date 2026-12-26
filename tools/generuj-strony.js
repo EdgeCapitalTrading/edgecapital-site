@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, o-nas/, sitemap.xml i robots.txt.
   Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich
   albo w dowolnym pliku css/js w assets/ uruchom:
       node tools/generuj-strony.js
@@ -91,7 +91,7 @@ function faq(f) {
 }
 
 var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
-var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
+var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"], ["O nas", "o-nas/"]];
 // Obraz pokazywany, gdy ktoś wkleja link (Discord, X, Messenger). Te same znaczniki są w index.html, konta/ i dziennik/.
 var OG = '<meta property="og:image" content="' + SITE + '/assets/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Edge Capital, porównywarka prop firm">\n<meta name="twitter:card" content="summary_large_image">\n';
 function head(title, desc, url, depth, extra, sekcja) {
@@ -114,7 +114,7 @@ function head(title, desc, url, depth, extra, sekcja) {
 var STOPKA = [
   ["Narzędzia", [["Porównywarka", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"]]],
   ["Prop firmy", [["Opinie o firmach", "opinie/"], ["Kody rabatowe", "kody-rabatowe/"]]],
-  ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"]]]
+  ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"], ["O nas", "o-nas/"]]]
 ];
 function stopkaMenu(r) {
   var adr = function (h) { return h.charAt(0) === "#" ? (r ? r + "./" : "") + h : r + h; };
