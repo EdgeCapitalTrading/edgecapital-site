@@ -41,6 +41,7 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { alertBox("Nie udało się zapisać danych w przeglądarce (brak miejsca albo tryb prywatny). Pobierz kopię zapasową."); }
+    if (window.ECSync) window.ECSync.notifyLocalChange();
   }
   /* konta z menedżera kont (assets/konta-store.js, window.ECKonta) – tylko odczyt */
   function phaseStart(k) {
@@ -940,7 +941,60 @@
   });
   window.addEventListener("storage", function (e) { if (e.key === KEY) { state = load(); render(); } });
 
-  if (window.ECKonta) window.ECKonta.onZmiana(render);
+  if (window.ECKonta) window.ECKonta.onZmiana(function () {
+    render();
+    if (window.ECSync) window.ECSync.notifyLocalChange();
+  });
+
+  /* ---------- konto i synchronizacja Supabase ---------- */
+  function syncPayload() {
+    var konta = null;
+    try { konta = JSON.parse(localStorage.getItem("ec.konta.v1")); } catch (e) {}
+    return { v: 1, journal: state, konta: konta };
+  }
+  function applySyncPayload(p) {
+    if (!p) return;
+    if (p.journal && p.journal.version === 1) {
+      try { localStorage.setItem(KEY, JSON.stringify(p.journal)); } catch (e) {}
+      state = load();
+    }
+    if (p.konta) {
+      try { localStorage.setItem("ec.konta.v1", JSON.stringify(p.konta)); } catch (e) {}
+    }
+    view.calMonth = null;
+    render();
+  }
+  function renderAccountPanel(stateName, msg, user) {
+    var out = $("#ej-account-out"), inn = $("#ej-account-in");
+    if (!out || !inn) return;
+    if (user) {
+      out.hidden = true; inn.hidden = false;
+      $("#ej-account-email").textContent = user.email || "Twoje konto";
+      if (msg) $("#ej-sync-status").textContent = msg;
+    } else {
+      out.hidden = false; inn.hidden = true;
+      if (stateName === "error" && msg) $("#ej-login-note").textContent = msg;
+    }
+  }
+  if (window.ECSync) {
+    window.ECSync.init({ getPayload: syncPayload, applyPayload: applySyncPayload, onStatus: renderAccountPanel });
+    $("#ej-login-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var email = $("#ej-login-email").value.trim();
+      if (!email) return;
+      $("#ej-login-note").textContent = "Wysyłam link logowania…";
+      window.ECSync.signIn(email).then(function () {
+        $("#ej-login-note").textContent = "Link logowania wysłany na " + email + ". Otwórz go na tym urządzeniu, a dziennik zapisze się na Twoim koncie.";
+      }).catch(function () {
+        $("#ej-login-note").textContent = "Nie udało się wysłać linku. Sprawdź adres e-mail i spróbuj ponownie.";
+      });
+    });
+    $("#ej-logout").addEventListener("click", function () {
+      window.ECSync.signOut().then(function () {
+        $("#ej-login-note").textContent = "Wylogowano. Dane zostają w tej przeglądarce.";
+      });
+    });
+  }
   var qk = new URLSearchParams(location.search).get("konto");
   if (qk) view.account = qk;
   var start = (location.hash || "").slice(1);
