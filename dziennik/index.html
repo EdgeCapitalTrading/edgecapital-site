@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
 <link rel="stylesheet" href="../assets/styles.css?v=43e60fa4">
-<link rel="stylesheet" href="../assets/journal.css?v=f6f74dfe">
+<link rel="stylesheet" href="../assets/journal.css?v=4ef2ecfd">
 </head>
 <body>
 <header class="top">
@@ -61,6 +61,13 @@
         <button role="tab" aria-selected="false" data-tab="dane">Import i kopia</button>
       </div>
       <label class="ej-acc"><span class="flabel">Konto</span><select id="ej-account-filter"></select></label>
+    </div>
+    <div class="ej-filters" aria-label="Filtry statystyk">
+      <label class="ej-acc"><span class="flabel">Od</span><input type="date" id="ej-filter-from"></label>
+      <label class="ej-acc"><span class="flabel">Do</span><input type="date" id="ej-filter-to"></label>
+      <label class="ej-acc"><span class="flabel">Firma</span><select id="ej-filter-firm"></select></label>
+      <label class="ej-acc"><span class="flabel">Rozmiar konta</span><select id="ej-filter-size"></select></label>
+      <button type="button" class="btn sm" id="ej-filter-clear">Wyczyść filtry</button>
     </div>
 
     <!-- PULPIT -->
@@ -127,7 +134,7 @@
       <div class="ej-grid2">
         <div class="panel ej-card">
           <h3>Import z pliku CSV</h3>
-          <p class="small muted">Rozpoznajemy automatycznie eksport z <b>Tradovate</b> (Performance → Export CSV) i <b>NinjaTrader</b> (Trade Performance → Trades → Export). Inny plik CSV, np. z XTB po zapisaniu jako CSV, przypiszesz kolumnami.</p>
+          <p class="small muted">Rozpoznajemy automatycznie eksport z <b>Tradovate</b> (Performance → Export CSV), <b>NinjaTrader</b> (Trade Performance → Trades → Export) oraz historię transakcji <b>MT5/MT4</b> zapisaną jako CSV. Inny plik CSV, np. z XTB po zapisaniu jako CSV, przypiszesz kolumnami.</p>
           <label class="ej-field"><span>Przypisz do konta</span><select id="ej-import-account"></select></label>
           <label class="ej-drop" id="ej-drop">
             <input type="file" id="ej-file" accept=".csv,text/csv">
@@ -224,7 +231,7 @@
 </footer>
 <script src="../assets/firms.js?v=8f661f92"></script>
 <script src="../assets/konta-store.js?v=693657b1"></script>
-<script src="../assets/journal.js?v=5d08a96a"></script>
+<script src="../assets/journal.js?v=cde1c63f"></script>
 <script src="../assets/snieg.js?v=3961195c"></script>
 <script src="../assets/licznik.js?v=a7254ce7"></script>
 <script src="../assets/menu.js?v=b6c55c0b"></script>
