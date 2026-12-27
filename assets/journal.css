@@ -10,6 +10,9 @@
 .ej-bar .tabs button{font-size:.92rem;padding:0 16px}
 .ej-acc{display:flex;align-items:center;gap:8px}
 .ej-acc select{width:auto;min-width:220px;max-width:100%;min-height:40px;text-overflow:ellipsis}
+.ej-filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:-6px 0 18px}
+.ej-filters .ej-acc select{min-width:160px}
+.ej-filters input[type="date"]{min-height:40px;padding:6px 10px}
 .ej-intro{max-width:720px;margin:0 0 18px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
 .ej-card{padding:20px 22px;margin-bottom:18px}
