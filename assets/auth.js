@@ -5,9 +5,11 @@
   Biblioteka Supabase (assets/vendor/supabase.js) ładuje się tylko na stronie /konto/ albo gdy ktoś jest zalogowany.
 
   Synchronizacja: dziennik (localStorage "ec_journal_v1") i menedżer kont ("ec.konta.v1") trafiają do jednego
-  wiersza tabeli public.dane_uzytkownika (schemat w supabase/schema.sql). Bez logowania wszystko zostaje w przeglądarce.
+  wiersza tabeli public.user_data (schemat w supabase/schema.sql):
+    data = { v: 1, journal: <ec_journal_v1>, konta: <ec.konta.v1>, savedAt }, updated_at = czas ostatniego zapisu.
+  Bez logowania wszystko zostaje w przeglądarce.
   "ec.sync" zapamiętuje, z jaką wersją z konta ta przeglądarka była ostatnio zgodna:
-    { user, at: zmieniono z bazy, h: { dziennik: skrót, konta: skrót } }
+    { user, at: updated_at z bazy, h: { dziennik: skrót, konta: skrót } }
 
   window.ECAuth: gotowe (Promise), wlaczone(), stan(), sluchaj(f), klient(), rozwiaz(wybor), syncTeraz(), czysc(), sciezka(p)
 */
@@ -16,10 +18,11 @@
 
   var CFG = (window.EC_CONFIG && window.EC_CONFIG.konta) || {};
   var WLACZONE = !!(CFG.supabaseUrl && CFG.supabaseKey);
-  var KLUCZ_SESJI = "ec.auth";
+  /* domyślny klucz sesji supabase-js: osoby zalogowane wcześniej w dzienniku zostają zalogowane */
+  var KLUCZ_SESJI = "sb-" + String(CFG.supabaseUrl || "").replace(/^https?:\/\//, "").split(".")[0] + "-auth-token";
   var KLUCZ_SYNC = "ec.sync";
   var DANE = { dziennik: "ec_journal_v1", konta: "ec.konta.v1" };
-  var TABELA = "dane_uzytkownika";
+  var TABELA = "user_data";
 
   var me = document.currentScript && document.currentScript.src;
   var BAZA = me ? me.replace(/assets\/auth\.js.*$/, "") : "/";
@@ -45,7 +48,14 @@
   function zapiszMeta(m) { try { lsSet(KLUCZ_SYNC, JSON.stringify(m)); } catch (e) {} }
   function lokalne() { return { dziennik: ls(DANE.dziennik), konta: ls(DANE.konta) }; }
   function skroty(d) { return { dziennik: skrot(d.dziennik), konta: skrot(d.konta) }; }
-  function rowne(a, b) { return a && b && a.dziennik === b.dziennik && a.konta === b.konta; }
+  /* porównanie treści bez względu na kolejność kluczy (baza jsonb zmienia kolejność) */
+  function kanon(v) {
+    if (Array.isArray(v)) return "[" + v.map(kanon).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + kanon(v[k]); }).join(",") + "}";
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  function rowneTekst(x, y) { return x === y || kanon(json(x)) === kanon(json(y)); }
+  function rowne(a, b) { return a && b && rowneTekst(a.dziennik, b.dziennik) && rowneTekst(a.konta, b.konta); }
 
   /* "puste" = brak danych albo tylko przykładowe transakcje dziennika */
   function pusteDane(d) {
@@ -102,7 +112,7 @@
       document.head.appendChild(s);
     }).then(function () {
       return window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-        auth: { storageKey: KLUCZ_SESJI, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" }
       });
     });
     klientP.catch(function (e) { zmien({ sync: "blad", blad: e.message }); });
@@ -110,22 +120,24 @@
   }
 
   function pobierzZKonta(sb) {
-    return sb.from(TABELA).select("dziennik,konta,zmieniono").eq("user_id", st.user.id).maybeSingle().then(function (r) {
+    return sb.from(TABELA).select("data,updated_at").eq("user_id", st.user.id).maybeSingle().then(function (r) {
       if (r.error) throw r.error;
-      return r.data ? { dziennik: tekst(r.data.dziennik), konta: tekst(r.data.konta), at: r.data.zmieniono } : null;
+      var d = r.data && r.data.data;
+      return r.data ? { dziennik: tekst(d && d.journal), konta: tekst(d && d.konta), at: r.data.updated_at } : null;
     });
   }
   function tekst(v) { return v == null ? null : typeof v === "string" ? v : JSON.stringify(v); }
 
-  /* wysyła dane; gdy inne urządzenie zapisało w międzyczasie (inne "zmieniono"), zwraca null */
+  /* wysyła dane; gdy inne urządzenie zapisało w międzyczasie (inne updated_at), zwraca null */
   function wyslij(sb, d, poprzednie) {
-    var wiersz = { dziennik: json(d.dziennik), konta: json(d.konta) };
+    var teraz = new Date().toISOString();
+    var wiersz = { data: { v: 1, journal: json(d.dziennik), konta: json(d.konta), savedAt: teraz }, updated_at: teraz };
     var q = poprzednie
-      ? sb.from(TABELA).update(wiersz).eq("user_id", st.user.id).eq("zmieniono", poprzednie)
+      ? sb.from(TABELA).update(wiersz).eq("user_id", st.user.id).eq("updated_at", poprzednie)
       : sb.from(TABELA).insert(Object.assign({ user_id: st.user.id }, wiersz));
-    return q.select("zmieniono").then(function (r) {
+    return q.select("updated_at").then(function (r) {
       if (r.error) { if (r.error.code === "23505") return null; throw r.error; }
-      return r.data && r.data.length ? r.data[0].zmieniono : null;
+      return r.data && r.data.length ? r.data[0].updated_at : null;
     });
   }
   function zgodne(d, at) {

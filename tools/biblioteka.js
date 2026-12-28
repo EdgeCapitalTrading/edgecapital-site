@@ -243,7 +243,7 @@ module.exports.slowniczek = [
   ["Skalowanie", "Zwiększenie kapitału konta funded po spełnieniu warunków.", "skalowanie-konta"],
   ["EOD", "End of day, czyli liczone na zamknięcie dnia.", "drawdown-statyczny-trailing"],
   ["Equity", "Saldo konta razem z wynikiem otwartych pozycji.", "dzienny-limit-straty"],
-  ["Kontrakt bezterminowy (perpetual)", "Futures bez daty wygaśnięcia. Zamiast rolowania pozycji płacisz albo dostajesz funding.", "kontrakty-bezterminowe"],
+  ["Kontrakt bezterminowy (perpetual, perps)", "Futures bez daty wygaśnięcia, potocznie „perps”. Zamiast rolowania pozycji płacisz albo dostajesz funding.", "kontrakty-bezterminowe"],
   ["Funding", "Regularna opłata między kupującymi i sprzedającymi, która trzyma cenę kontraktu bezterminowego blisko rynku.", "kontrakty-bezterminowe"],
   ["Mini / micro kontrakt", "Wielkości kontraktów futures, np. NQ = 20 USD za punkt, MNQ = 2 USD za punkt.", "futures-czy-cfd"]
 ];

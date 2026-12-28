@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, sitemap.xml i robots.txt.
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, o-nas/, sitemap.xml i robots.txt.
   Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich
   albo w dowolnym pliku css/js w assets/ uruchom:
       node tools/generuj-strony.js
@@ -23,10 +23,10 @@ var t = function (v) { return v == null ? "brak" : typeof v === "number" ? usd(v
 
 function acc(p, a) {
   if (p.celPct) {
-    var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
+    var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct, etapy = window.EC_ddEtapy(p, a);
     return {
-      cel: p.celPct.map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("<br>") || "bez ewaluacji",
-      dd: usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
+      cel: window.EC_cele(p, a).map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(x); }).join("<br>") || "bez ewaluacji",
+      dd: (etapy ? etapy.map(function (x, i) { return "Faza " + (i + 1) + ": " + usd(x) + "<br>"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
       ddNum: a.r * ddp / 100
     };
   }
@@ -52,7 +52,7 @@ function dlaKogo(f) {
   var tak = [], nie = [];
   var stat = f.plany.filter(function (p) { return p.dd === "statyczny"; }).map(function (p) { return p.nazwa; });
   var trail = f.plany.filter(function (p) { return p.dd !== "statyczny"; }).map(function (p) { return p.nazwa; });
-  var noCons = f.plany.filter(function (p) { return !p.konsFunded && !/brak danych/i.test(p.kons); }).map(function (p) { return p.nazwa; });
+  var noCons = f.plany.filter(function (p) { return window.EC_bezKons(p); }).map(function (p) { return p.nazwa; });
   var cons = f.plany.filter(function (p) { return p.konsFunded; }).map(function (p) { return p.nazwa; });
   var fast = f.plany.filter(function (p) { return p.szybka; }).map(function (p) { return p.nazwa; });
   var scale = f.plany.filter(function (p) { return p.skalowanie; }).map(function (p) { return p.nazwa; });
@@ -80,7 +80,7 @@ function faq(f) {
     a0.cena != null ? "W planie " + p0.nazwa + " konto " + kSize(a0.r) + " kosztuje " + kwota(f, a0.cena) + (p0.abonament ? " / mies." : "") + " (cena katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + ")." + (p0.abonament ? " To miesięczna subskrypcja." : "")
       : f.nazwa + " nie podaje ceny w naszych danych. Sprawdź aktualną cenę na stronie firmy."]);
   q.push(["Jaki drawdown ma " + f.nazwa + "?", f.plany.map(function (p) { var a = near50(p); return p.nazwa + ": " + acc(p, a).dd.replace(/<br>/g, " ") + " na koncie " + kSize(a.r) + ", " + p.ddOpis.toLowerCase(); }).join(". ") + "."]);
-  q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + " (ewaluacja / funded)"; }).join(". ") + "."]);
+  q.push(["Czy " + f.nazwa + " ma regułę konsystencji?", f.plany.map(function (p) { return p.nazwa + ": " + p.kons + (/ \/ /.test(p.kons) ? " (ewaluacja / funded)" : ""); }).join(". ") + "."]);
   q.push(["Jak i kiedy " + f.nazwa + " wypłaca pieniądze?", f.plany.map(function (p) { return p.wyplata ? p.nazwa + ": " + p.wyplata : ""; }).filter(Boolean).concat([f.wyplata]).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(". ") + ". Metody wypłaty: " + f.metoda + "."]);
   f.plany.forEach(function (p) { p.konta.forEach(function (a) {
     if (a.stala != null && !p.promoKod) q.push(["Czy jest promocja na konto " + kSize(a.r) + " " + p.nazwa + " w " + f.nazwa + "?",
@@ -91,7 +91,7 @@ function faq(f) {
 }
 
 var CF = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cf84fa9cb7e5444993b12fb863172217\"}'></script><!-- End Cloudflare Web Analytics -->\n";
-var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"]];
+var NAV = [["Jak to działa", "jak-to-dziala/"], ["Prop firmy", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"], ["Opinie", "opinie/"], ["Biblioteka", "biblioteka/"], ["Alerty", "#alerty"], ["O nas", "o-nas/"]];
 // Obraz pokazywany, gdy ktoś wkleja link (Discord, X, Messenger). Te same znaczniki są w index.html, konta/ i dziennik/.
 var OG = '<meta property="og:image" content="' + SITE + '/assets/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Edge Capital, porównywarka prop firm">\n<meta name="twitter:card" content="summary_large_image">\n';
 function head(title, desc, url, depth, extra, sekcja) {
@@ -103,7 +103,7 @@ function head(title, desc, url, depth, extra, sekcja) {
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">\n' +
     '<link rel="stylesheet" href="' + r + 'assets/styles.css">\n' + (extra || "") + "</head>\n<body>\n" +
-    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">edge<b>capital</b></a>\n' +
+    '<header class="top">\n  <div class="wrap nav">\n    <a class="logo" href="' + r + './">Edge<b>Capital</b></a>\n' +
     '    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>\n' +
     '    <nav id="mainnav" aria-label="Główna nawigacja">\n' + NAV.map(function (x) {
       var href = x[1].charAt(0) === "#" ? r + "./" + x[1] : r + x[1];
@@ -114,11 +114,11 @@ function head(title, desc, url, depth, extra, sekcja) {
 var STOPKA = [
   ["Narzędzia", [["Porównywarka", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"]]],
   ["Prop firmy", [["Opinie o firmach", "opinie/"], ["Kody rabatowe", "kody-rabatowe/"]]],
-  ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"]]]
+  ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"], ["O nas", "o-nas/"]]]
 ];
 function stopkaMenu(r) {
   var adr = function (h) { return h.charAt(0) === "#" ? (r ? r + "./" : "") + h : r + h; };
-  return '<!-- stopka-menu -->\n    <div class="fgora">\n      <div class="fmarka">\n        <a class="logo" href="' + (r || "./") + '">edge<b>capital</b></a>\n        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>\n        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>\n      </div>\n      <nav class="fmenu" aria-label="Menu w stopce">\n' +
+  return '<!-- stopka-menu -->\n    <div class="fgora">\n      <div class="fmarka">\n        <a class="logo" href="' + (r || "./") + '">Edge<b>Capital</b></a>\n        <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>\n        <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>\n      </div>\n      <nav class="fmenu" aria-label="Menu w stopce">\n' +
     STOPKA.map(function (k) {
       return '        <div><p class="fnag">' + k[0] + "</p><ul>" + k[1].map(function (x) { return '<li><a href="' + adr(x[1]) + '">' + x[0] + "</a></li>"; }).join("") + "</ul></div>\n";
     }).join("") + "      </nav>\n    </div>\n    <!-- /stopka-menu -->";
@@ -141,6 +141,7 @@ function promocje(f) {
     var a = zPromo.length === p.konta.length ? near50(p) : zPromo[0];
     var klucz = [p.promoKod, p.promoKod ? "" : p.nazwa, p.promoDo].join("|"), g = pola.filter(function (x) { return x.klucz === klucz; })[0];
     if (!g) pola.push(g = { klucz: klucz, kod: p.promoKod, koniec: p.promoDo, txt: [], war: [] });
+    if (a.cena && a.promo != null) g.pct = Math.max(g.pct || 0, (a.cena - a.promo) / a.cena * 100);
     g.txt.push(p.nazwa + " " + kSize(a.r) + " za " + kwota(f, a.promo) + " zamiast " + kwota(f, a.cena));
     if (p.promoWar && g.war.indexOf(p.promoWar) < 0 && g.war.length < 1) g.war.push(p.promoWar);
   });
@@ -159,7 +160,7 @@ function strona(f) {
   var s = slug(f.nazwa), url = SITE + "/opinie/" + s + ".html";
   var p0 = f.plany[0], a0 = near50(p0), k = dlaKogo(f), q = faq(f);
   var title = f.nazwa + " opinie " + ROK + ": reguły, drawdown, ceny i wypłaty";
-  var desc = f.nazwa + " (" + f.typ + ") w pigułce: " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + ", drawdown, konsystencja, ceny kont, zasady i metody wypłat. Dane zweryfikowane " + dataPl(f.zweryfikowano) + ".";
+  var desc = f.nazwa + " (" + f.typ + ") w pigułce: " + f.plany.length + (f.plany.length === 1 ? " plan" : f.plany.length < 5 ? " plany" : " planów") + ", drawdown, konsystencja, ceny kont, zasady i metody wypłat. Dane zweryfikowane " + dataPl(f.zweryfikowano) + ".";
   var ld = { "@context": "https://schema.org", "@graph": [
     { "@type": "FAQPage", "mainEntity": q.map(function (x) { return { "@type": "Question", "name": x[0], "acceptedAnswer": { "@type": "Answer", "text": x[1] } }; }) },
     { "@type": "BreadcrumbList", "itemListElement": [
@@ -176,7 +177,7 @@ function strona(f) {
       return "<tr><th scope=\"row\">" + kSize(a.r) + "</th><td>" + doKonca(p, a, kwota(f, a.promo) + mies + " <s>" + kwota(f, a.cena) + "</s>", kat) + "</td><td>" + v.cel + "</td><td>" + v.dd + "</td><td>" + v.dzien + "</td><td>" + doKonca(p, a, per(a.promo), per(a.cena, true)) + "</td></tr>";
     }).join("");
     return '<h3>' + esc(p.nazwa) + "</h3>" +
-      '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + " <small>(ewaluacja / funded)</small></dd></div>" +
+      '<dl class="kv op-kv"><div><dt>Drawdown</dt><dd>' + esc(p.ddOpis) + "</dd></div><div><dt>Konsystencja</dt><dd>" + esc(p.kons) + (/ \/ /.test(p.kons) ? " <small>(ewaluacja / funded)</small>" : "") + "</dd></div>" +
       "<div><dt>Min. dni</dt><dd>" + esc(p.minDni) + "</dd></div>" + (p.split ? "<div><dt>Podział zysku</dt><dd>" + esc(p.split) + "</dd></div>" : "") +
       (p.wyplata ? "<div><dt>Wypłata</dt><dd>" + esc(p.wyplata) + "</dd></div>" : "") +
       [["Newsy", "newsy"], ["Trzymanie przez noc", "noc"], ["Brak aktywności", "nieakt"], ["Czas trzymania", "inne"]].map(function (x) {
@@ -195,7 +196,7 @@ function strona(f) {
   var btn = f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="sponsored noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" + (f.partner ? '<span class="reklama">Reklama</span>' : "") : "";
 
   return head(title, desc, url, 1, extra, "opinie/") +
-    '<main class="block op">\n  <div class="wrap">\n' +
+    '<main class="block op" data-firm="' + esc(f.nazwa) + '">\n  <div class="wrap">\n' +
     '<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › <a href="./">Opinie o prop firmach</a> › ' + esc(f.nazwa) + "</nav>" +
     '<div class="ophead">' + logo(f, 56) +
     "<div><h1>" + esc(f.nazwa) + " opinie " + ROK + "</h1>" +
@@ -218,9 +219,9 @@ function strona(f) {
     promo + code + btn +
     '<a class="cmpbtn op-cmp" href="../#propy">Porównaj z innymi firmami</a>' +
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
-    (f.link || f.kod ? '<p class="disc">' + (f.partner ? "Reklama: to link partnerski, za zakup Edge Capital może dostać prowizję. " : "") + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
+    (f.link || f.kod ? '<p class="disc">' + "Reklama: link może być partnerski, za zakup Edge Capital może dostać prowizję. " + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 function indeks() {
@@ -232,30 +233,42 @@ function indeks() {
     '<p class="lead-s">Każda firma opisana po polsku: dla kogo jest, na co uważać, plany i konta, zasady wypłat. Wszystko na podstawie oficjalnych reguł. Szukasz rabatu? Zobacz <a href="../kody-rabatowe/">aktualne kody</a>.</p></div>' +
     grupy.map(function (g) {
       return "<h2>" + g[1] + '</h2><div class="cards oplist">' + FIRMS.filter(function (f) { return f.kat === g[0]; }).map(function (f) {
-        return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : " plany") + "</p></div>" +
+        return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : f.plany.length < 5 ? " plany" : " planów") + "</p></div>" +
           logo(f, 40, true) + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
-    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Kody rabatowe ---------- */
 var MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 function kody() {
-  var url = SITE + "/kody-rabatowe/", nasze = [], publiczne = [], bezKodu = [];
+  var url = SITE + "/kody-rabatowe/", kodyL = [], bezKodu = [];
   FIRMS.forEach(function (f) {
-    if (f.kod) nasze.push({ f: f });
+    var g0 = null;
     promocje(f).forEach(function (g) {
       if (g.koniec && Date.now() >= Date.parse(g.koniec)) return;
-      if (!g.kod) bezKodu.push({ f: f, g: g });
-      else if (g.kod !== f.kod) publiczne.push({ f: f, g: g });
+      if (!g.kod) bezKodu.push({ f: f, g: g, pct: g.pct });
+      else if (g.kod !== f.kod) kodyL.push({ f: f, g: g, pct: g.pct });
+      else g0 = g;
     });
+    if (f.kod) {
+      var m = /(\d+(?:[.,]\d+)?)\s*%/.exec(f.rabat || "");
+      kodyL.push({ f: f, nasz: true, pct: g0 && g0.pct ? g0.pct : m ? parseFloat(m[1].replace(",", ".")) : null });
+    }
   });
-  // najpierw promocje, które kończą się najwcześniej, a na końcu te bez podanej daty
-  publiczne.sort(function (a, b) { return (a.g.koniec ? Date.parse(a.g.koniec) : Infinity) - (b.g.koniec ? Date.parse(b.g.koniec) : Infinity) || 0; });
+  // kolejność według korzyści dla tradera: największy rabat w % na górze, kody bez znanej wysokości rabatu na końcu,
+  // przy równym rabacie najpierw te, które kończą się najwcześniej; to, czy kod jest nasz, nie ma znaczenia
+  var wg = function (a, b) {
+    var pa = a.pct == null ? -1 : a.pct, pb = b.pct == null ? -1 : b.pct;
+    if (Math.round(pa) !== Math.round(pb)) return pb - pa;
+    var ka = a.g && a.g.koniec ? Date.parse(a.g.koniec) : Infinity, kb = b.g && b.g.koniec ? Date.parse(b.g.koniec) : Infinity;
+    return ka === kb ? 0 : ka < kb ? -1 : 1;
+  };
+  kodyL.sort(wg); bezKodu.sort(wg);
   var stan = FIRMS.map(function (f) { return f.zweryfikowano; }).sort().pop(), d = stan.split("-"), okres = MIES[d[1] - 1] + " " + d[0];
   var karta = function (x) {
     var f = x.f, g = x.g;
-    return '<article class="card kodcard"' + (g && g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + '><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f, 40, true) + "</div>" +
+    return '<article class="card kodcard" data-firm="' + esc(f.nazwa) + '"' + (g && g.koniec ? ' data-do="' + esc(g.koniec) + '"' : "") + '><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + "</p></div>" + logo(f, 40, true) + "</div>" +
       (g ? promobox(f, g) : '<div class="codebox"><span class="cl">Kod Edge Capital' + (f.rabat ? " · " + esc(f.rabat) : "") + "</span><code>" + esc(f.kod) + '</code><button type="button" class="copy" data-code="' + esc(f.kod) + '">Kopiuj</button></div>') +
       '<p class="small muted">Sprawdzono ' + esc(dataPl(f.zweryfikowano)) + '. <a href="../opinie/' + slug(f.nazwa) + '.html">Reguły i ceny ' + esc(f.nazwa) + "</a></p>" +
       (f.link ? '<a class="btn buy" href="' + esc(f.link) + '" target="_blank" rel="' + (f.partner ? "sponsored " : "") + 'noopener">Przejdź do ' + esc(f.nazwa.split(" ")[0]) + "</a>" : "") +
@@ -268,12 +281,11 @@ function kody() {
     '<main class="block op">\n  <div class="wrap">\n<div class="pas"><nav class="crumbs small muted" aria-label="Ścieżka"><a href="../">Edge Capital</a> › Kody rabatowe</nav>' +
     "<h1>Kody rabatowe prop firm: " + okres + "</h1>" +
     '<p class="lead-s">Kody i promocje w jednym miejscu, z warunkami i terminem. Zakończone promocje z podaną datą znikają same.</p></div>' +
-    grupa("Kody Edge Capital", "Nasze kody partnerskie. Zakup z nimi wspiera ten serwis.", nasze) +
-    grupa("Publiczne kody firm", "Kody ogłoszone dla wszystkich. Nie zarabiamy na nich. Najpierw te, które kończą się najwcześniej.", publiczne) +
-    grupa("Promocje bez kodu", "Niższa cena naliczy się sama.", bezKodu) +
+    grupa("Kody rabatowe", "Kolejność ustala korzyść dla Ciebie, nie nasza prowizja. Na górze największy rabat w procentach od ceny konta. Kody bez podanej wysokości rabatu są na końcu, a przy równym rabacie najpierw te, które kończą się najwcześniej. Nasze kody stoją w tej samej kolejce co publiczne i mają podpis „Kod Edge Capital”.", kodyL) +
+    grupa("Promocje bez kodu", "Niższa cena naliczy się sama. Kolejność według wysokości rabatu.", bezKodu) +
     '<aside class="libcta"><div><b>Niska cena to nie cały koszt</b><p>Niektóre firmy po zaliczeniu pobierają opłatę aktywacyjną. W porównywarce zobaczysz koszt razem z nią.</p></div><a class="btn primary" href="../#propy">Porównaj koszty</a></aside>' +
     '<p class="small muted op-src">Firmy zmieniają promocje bez uprzedzenia, więc przed zapłatą sprawdź cenę w koszyku. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' +
-    "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
+    "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Biblioteka ---------- */
@@ -310,7 +322,7 @@ function artykul(a) {
       return '<a href="' + adres(x) + '"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
     }).join("") + "</div>" : "") +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową. Reguły prop firm się zmieniają, więc przed zakupem sprawdź je w help center wybranej firmy.</p>' +
-    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
+    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
 }
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
@@ -329,7 +341,7 @@ function bibIndeks() {
       return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + adres(ARTS.filter(function (a) { return a.slug === x[2]; })[0]) + '">Więcej</a>' : "") + "</dd></div>";
     }).join("") + "</dl>" +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową.</p>' +
-    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
+    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
 }
 function biblioteka() {
   fs.mkdirSync(path.join(ROOT, "biblioteka"), { recursive: true });
@@ -346,7 +358,7 @@ function biblioteka() {
 /* ---------- Kalkulator i „Jak to działa” (treść w tools/strony.js) ---------- */
 var STRONY = require("./strony.js")({ FIRMS: FIRMS, usd: usd, kSize: kSize, esc: esc, kwota: kwota, cenaTeraz: cenaTeraz });
 STRONY.forEach(function (x) {
-  var skrypty = (x.skrypty || []).concat(["snieg.js", "menu.js"]).map(function (n) { return '<script src="../assets/' + n + '"></script>\n'; }).join("");
+  var skrypty = (x.skrypty || []).concat(["snieg.js", "licznik.js", "menu.js"]).map(function (n) { return '<script src="../assets/' + n + '"></script>\n'; }).join("");
   var ld = x.ld ? '<script type="application/ld+json">' + JSON.stringify(x.ld).replace(/</g, "\\u003c") + "</script>\n" : "";
   fs.mkdirSync(path.join(ROOT, x.katalog), { recursive: true });
   fs.writeFileSync(path.join(ROOT, x.katalog, "index.html"),

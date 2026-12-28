@@ -19,12 +19,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=9d52d7bb">
+<link rel="stylesheet" href="assets/styles.css?v=1d305ebe">
 </head>
 <body>
 <header class="top">
   <div class="wrap nav">
-    <a class="logo" href="#">edge<b>capital</b></a>
+    <a class="logo" href="#">Edge<b>Capital</b></a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
     <nav id="mainnav" aria-label="Główna nawigacja">
       <a href="jak-to-dziala/">Jak to działa</a>
@@ -35,6 +35,7 @@
       <a href="opinie/">Opinie</a>
       <a href="biblioteka/">Biblioteka</a>
       <a href="#alerty">Alerty</a>
+      <a href="o-nas/">O nas</a>
     </nav>
   </div>
 </header>
@@ -48,14 +49,15 @@
   </div>
   <div class="wrap w-pulpit">
     <p class="w-stan"><b id="wStan"></b> <span id="wOpis"></span></p>
-    <div class="w-dok">
-      <div id="wFirmy" class="w-firmy" role="group" aria-label="Firma"></div>
-      <div class="w-konto"><b id="wKonto"></b><span id="wLimit"></span></div>
+    <div id="wRynki" class="w-rynki" role="group" aria-label="Rynek"></div>
+    <div class="w-dok" id="wDok">
+      <div class="w-firmy-box"><div id="wFirmy" class="w-firmy" role="group" aria-label="Firma"></div><div id="wStrony" class="w-strony" role="group" aria-label="Strony firm"></div></div>
+      <div class="w-konto"><b id="wKonto"></b><span id="wPromo" class="w-promo"></span><span id="wLimit"></span><span id="wKons"></span></div>
       <label class="w-ryzyko" for="wRyzyko"><span id="wRyzykoT">Ryzyko na transakcję</span><input id="wRyzyko" type="range" min="50" max="600" step="50" value="250"></label>
       <button type="button" id="wLosuj" class="w-losuj">Uruchom ponownie</button>
-      <div class="w-kup"><button type="button" id="wWarunki" class="btn primary">Zobacz warunki</button></div>
+      <div class="w-kup"><a id="wSprawdz" class="btn primary" href="opinie/">Sprawdź</a></div>
     </div>
-    <p class="w-nota"><b id="wSzanse"></b> Losowa symulacja, a nie prognoza ani wskazówka, jak handlować: 3 transakcje dziennie, 40% trafień, zysk 1,5 raza większy od ryzyka, czyli średnio wynik zerowy. Najwyżej 60 dni, bez limitu dziennego, prowizji i konsystencji.</p>
+    <p class="w-nota"><b id="wSzanse"></b> Losowa symulacja, a nie prognoza ani wskazówka, jak handlować: 3 transakcje dziennie, 40% trafień, zysk 1,5 raza większy od ryzyka, czyli średnio wynik zerowy. Najwyżej 100 dni, bez limitu dziennego, prowizji i konsystencji. Na start pokazujemy firmę z najlepszą promocją: najniższy koszt za 1&nbsp;000 USD drawdownu, z ceną po rabacie i aktywacją. Przy CFD i perps na start jest najniższy koszt za 1&nbsp;000 USD drawdownu, z promocją albo bez. Futures i perps pokazujemy na kontach 50K, CFD na 100K. Przy CFD i perps cel i drawdown liczymy z % konta, przy 2-step symulujemy obie fazy, a ryzyko na transakcję ograniczamy tak, żeby 3 straty jednego dnia nie przekroczyły dziennego limitu. Perps to kontrakty bezterminowe, <a href="biblioteka/kontrakty-bezterminowe.html">więcej w Bibliotece</a>. „Sprawdź” prowadzi do naszej strony firmy z regułami, kodem i ostrzeżeniem o ryzyku. <a href="kody-rabatowe/">Wszystkie kody rabatowe</a></p>
   </div>
 </section>
 
@@ -97,6 +99,7 @@
         <label class="chip f-wiecej"><input type="checkbox" id="fNoCons"> Bez konsystencji w funded</label>
         <label class="chip"><input type="checkbox" id="fFast"> Szybka wypłata <span class="f-dni">(1–2 dni)</span></label>
         <label class="chip f-wiecej"><input type="checkbox" id="fScale"> Skalowanie konta</label>
+        <label class="chip f-wiecej"><input type="checkbox" id="fZwrot"> Zwrot opłaty</label>
       </div>
       <div class="fgroup f-sort">
         <label class="flabel sr" for="sort">Sortuj</label>
@@ -133,6 +136,7 @@
     <button type="button" id="cmpClose" class="btn link" aria-label="Zamknij porównanie">Zamknij</button>
   </div>
   <div class="cmpscroll"><table id="cmpTable" class="cmptable"></table></div>
+  <p id="cmpDisc" class="cmpdisc"></p>
   <p class="small muted">Ceny uwzględniają trwające promocje. Koszt za 1 000 USD drawdownu to cena konta razem z opłatą aktywacyjną, podzielona przez jego maksymalny drawdown: im niższy, tym taniej kupujesz „miejsce na błąd”. Cel zysku / drawdown mówi, ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. Przy dwóch fazach pokazujemy obie, np. 100% + 50%.</p>
 </dialog>
 
@@ -158,7 +162,7 @@
           <input type="email" id="nlEmail" name="email" required autocomplete="email" placeholder="twoj@email.pl">
           <button type="submit" class="btn primary">Zapisz mnie</button>
         </div>
-        <label class="consent"><input type="checkbox" id="nlZgoda" required> <span>Zgadzam się na otrzymywanie od Edge Capital wiadomości e-mail o promocjach prop firm i zmianach ich reguł. Zgodę mogę wycofać w każdej chwili. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</span></label>
+        <label class="consent"><input type="checkbox" id="nlZgoda" required> <span>Zgadzam się na otrzymywanie od Edge Capital wiadomości e-mail o promocjach prop firm (także z linkami partnerskimi), zmianach ich reguł oraz nowościach i ofertach Edge Capital. Zgodę mogę wycofać w każdej chwili. Szczegóły w <a href="polityka-prywatnosci.html">polityce prywatności</a>.</span></label>
         <p id="nlMsg" class="small muted" aria-live="polite"></p>
       </form>
     </div>
@@ -172,31 +176,32 @@
     <!-- stopka-menu -->
     <div class="fgora">
       <div class="fmarka">
-        <a class="logo" href="./">edge<b>capital</b></a>
+        <a class="logo" href="./">Edge<b>Capital</b></a>
         <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>
         <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>
       </div>
       <nav class="fmenu" aria-label="Menu w stopce">
         <div><p class="fnag">Narzędzia</p><ul><li><a href="#propy">Porównywarka</a></li><li><a href="kalkulator/">Kalkulator</a></li><li><a href="konta/">Moje konta</a></li><li><a href="dziennik/">Dziennik</a></li></ul></div>
         <div><p class="fnag">Prop firmy</p><ul><li><a href="opinie/">Opinie o firmach</a></li><li><a href="kody-rabatowe/">Kody rabatowe</a></li></ul></div>
-        <div><p class="fnag">Nauka</p><ul><li><a href="jak-to-dziala/">Jak to działa</a></li><li><a href="biblioteka/">Biblioteka</a></li><li><a href="biblioteka/#slowniczek">Słowniczek</a></li></ul></div>
+        <div><p class="fnag">Nauka</p><ul><li><a href="jak-to-dziala/">Jak to działa</a></li><li><a href="biblioteka/">Biblioteka</a></li><li><a href="biblioteka/#slowniczek">Słowniczek</a></li><li><a href="o-nas/">O nas</a></li></ul></div>
       </nav>
     </div>
     <!-- /stopka-menu -->
     <div class="fprawo">
       <p class="small muted"><b>Ważne:</b> Edge Capital to serwis edukacyjny. Nie jest funduszem, firmą inwestycyjną ani doradcą inwestycyjnym i nie zarządza cudzymi pieniędzmi. Treści nie są rekomendacją w rozumieniu przepisów o obrocie instrumentami finansowymi ani poradą inwestycyjną. Handel kontraktami terminowymi i CFD wiąże się z wysokim ryzykiem utraty środków. Wyniki kalkulatorów to symulacje, a nie prognozy.</p>
-      <p id="privacy" class="small muted"><b>Prywatność:</b> strona nie używa plików cookie. Liczymy tylko anonimowe statystyki odwiedzin (Cloudflare Web Analytics, bez cookies i bez profilowania). Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych. Adres e-mail zbieramy tylko, gdy sam zapiszesz się na alerty. <a href="polityka-prywatnosci.html">Polityka prywatności</a>.</p>
+      <p id="privacy" class="small muted"><b>Prywatność:</b> strona nie używa plików cookie. Liczymy tylko anonimowe statystyki odwiedzin i kliknięć (Cloudflare, bez cookies i bez profilowania). Kalkulatory działają w Twojej przeglądarce i nie wysyłają danych. Adres e-mail zbieramy tylko, gdy sam zapiszesz się na alerty. <a href="polityka-prywatnosci.html">Polityka prywatności</a>.</p>
     </div>
     <p class="fdol small muted">© <span id="year"></span> Edge Capital · <a href="polityka-prywatnosci.html">Polityka prywatności</a></p>
   </div>
 </footer>
 
-<script src="assets/config.js?v=41509845"></script>
-<script src="assets/firms.js?v=32513029"></script>
-<script src="assets/app.js?v=0249e768"></script>
-<script src="assets/wykres.js?v=1f9bd9bb"></script>
+<script src="assets/config.js?v=a811a74f"></script>
+<script src="assets/firms.js?v=8f661f92"></script>
+<script src="assets/app.js?v=2baf5b6b"></script>
+<script src="assets/wykres.js?v=7749c2fc"></script>
 <script src="assets/snieg.js?v=3961195c"></script>
-<script src="assets/auth.js?v=e12de0d4"></script>
+<script src="assets/licznik.js?v=a7254ce7"></script>
+<script src="assets/auth.js?v=d54e0824"></script>
 <script src="assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

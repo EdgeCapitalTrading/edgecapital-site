@@ -20,7 +20,7 @@
 
   /* ---------- stan ---------- */
   var state = load();
-  var view = { tab: "pulpit", account: "all", calMonth: null, search: "", editId: null };
+  var view = { tab: "pulpit", account: "all", from: "", to: "", firm: "all", size: "all", calMonth: null, search: "", editId: null };
 
   function blank() {
     return { version: 1, trades: [], accounts: [], settings: { capital: 50000, setups: DEFAULT_SETUPS.slice(), errors: DEFAULT_ERRORS.slice() }, lastBackup: null };
@@ -125,6 +125,21 @@
     var list = state.trades;
     if (view.account === "none") list = list.filter(function (t) { return !t.kontoId; });
     else if (view.account !== "all") list = list.filter(function (t) { return t.kontoId === view.account; });
+    if (view.from || view.to) list = list.filter(function (t) {
+      var k = closeKey(t);
+      return k && (!view.from || k >= view.from) && (!view.to || k <= view.to);
+    });
+    if (view.firm !== "all" || view.size !== "all") {
+      var byId = {};
+      allAccounts().forEach(function (a) { byId[a.id] = a; });
+      list = list.filter(function (t) {
+        var a = t.kontoId ? byId[t.kontoId] : null;
+        if (!a) return false;
+        if (view.firm !== "all" && a.firma !== view.firm) return false;
+        if (view.size !== "all" && String(a.r) !== view.size) return false;
+        return true;
+      });
+    }
     return list.slice().sort(function (a, b) { return (a.open || "") < (b.open || "") ? -1 : 1; });
   }
 
@@ -185,6 +200,23 @@
     var imp = $("#ej-import-account"), keep = imp.value;
     imp.innerHTML = none + opts; imp.value = keep && accById(keep) ? keep : (view.account !== "all" && view.account !== "none" ? view.account : "");
     $("#ej-tf-account").innerHTML = none + opts;
+    var firms = [], sizes = [];
+    accs.forEach(function (a) {
+      if (a.firma && firms.indexOf(a.firma) < 0) firms.push(a.firma);
+      if (a.r && sizes.indexOf(a.r) < 0) sizes.push(a.r);
+    });
+    firms.sort(); sizes.sort(function (a, b) { return a - b; });
+    var ff = $("#ej-filter-firm"), fs = $("#ej-filter-size");
+    if (ff) {
+      ff.innerHTML = '<option value="all">Wszystkie firmy</option>' + firms.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("");
+      if (view.firm !== "all" && firms.indexOf(view.firm) < 0) view.firm = "all";
+      ff.value = view.firm;
+    }
+    if (fs) {
+      fs.innerHTML = '<option value="all">Każdy rozmiar</option>' + sizes.map(function (x) { return '<option value="' + x + '">' + usd0(x) + "</option>"; }).join("");
+      if (view.size !== "all" && !sizes.some(function (x) { return String(x) === view.size; })) view.size = "all";
+      fs.value = view.size;
+    }
   }
 
   /* ---------- pulpit ---------- */
@@ -457,7 +489,7 @@
       if (e.dailyBreach) notes.push('<span class="ej-warn">Dzień ze stratą ponad limit dzienny: ' + fmtDate(e.dailyBreach) + "</span>");
       if (r.plan.uwaga) notes.push(esc(r.plan.uwaga));
       out += '<ul class="ej-notes small">' + notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>";
-      out += '<p class="small ej-links">' + (r.firm.link ? '<a href="' + esc(r.firm.link) + '" target="_blank" rel="sponsored noopener">Panel ' + esc(r.firm.nazwa) + " ↗</a> · " : "") + '<a href="../#propy">Szukasz kolejnego konta? Porównaj firmy →</a></p>';
+      out += '<p class="small ej-links">' + (r.firm.link ? '<a href="' + esc(r.firm.link) + '" data-firm="' + esc(r.firm.nazwa) + '" target="_blank" rel="sponsored noopener">Panel ' + esc(r.firm.nazwa) + " ↗</a> · " : "") + '<a href="../#propy">Szukasz kolejnego konta? Porównaj firmy →</a></p>';
       return '<div class="panel ej-card">' + out + "</div>";
     }).join("") + "</div>" +
       '<p class="small muted">Drawdown trailing liczymy na zamknięciach dni (EOD) albo po każdej transakcji (intraday), bez niezrealizowanego wyniku w trakcie pozycji, i zatrzymujemy go na saldzie startowym. Firmy różnią się szczegółami, więc traktuj to jako ostrzeżenie, a nie werdykt.</p>';
@@ -530,6 +562,9 @@
     var h = csv.head;
     if (col(h, ["buyPrice"]) >= 0 && col(h, ["sellPrice"]) >= 0 && col(h, ["boughtTimestamp"]) >= 0) return "tradovate";
     if (col(h, ["Market pos."]) >= 0 && col(h, ["Entry price"]) >= 0) return "ninjatrader";
+    if (col(h, ["Symbol"]) >= 0 && col(h, ["Type", "Typ"]) >= 0 && col(h, ["Volume", "Size", "Wolumen"]) >= 0 &&
+        col(h, ["Profit"]) >= 0 && (col(h, ["Position", "Ticket", "Pozycja"]) >= 0) &&
+        (col(h, ["Commission", "Swap"]) >= 0) && (col(h, ["Price", "Cena"]) >= 0)) return "metatrader";
     return null;
   }
   function fromTradovate(csv) {
@@ -553,6 +588,52 @@
       return { instrument: rootSymbol(r[c.sym]), dir: /short/i.test(r[c.pos]) ? "S" : "L", qty: num(r[c.qty]), entry: num(r[c.ep]), exit: num(r[c.xp]),
         open: parseDate(r[c.et]), close: parseDate(r[c.xt]), pnl: num(r[c.pnl]), fees: c.com >= 0 ? Math.abs(num(r[c.com]) || 0) : 0 };
     });
+  }
+  /* MT5/MT4: eksport historii pozycji. Kolumny Time i Price występują dwa razy
+     (otwarcie i zamknięcie) albo raz; wiersze balance/deposit/credit pomijamy. */
+  function fromMetaTrader(csv) {
+    var h = csv.head;
+    var cols = function (names) {
+      var out = [];
+      h.forEach(function (x, i) { if (names.indexOf(x.toLowerCase()) >= 0) out.push(i); });
+      return out;
+    };
+    var times = cols(["time", "open time", "czas", "czas otwarcia"]);
+    var closeTimes = cols(["close time", "czas zamknięcia"]);
+    var prices = cols(["price", "cena"]);
+    var c = {
+      sym: col(h, ["Symbol"]), type: col(h, ["Type", "Typ"]), vol: col(h, ["Volume", "Size", "Wolumen"]),
+      sl: col(h, ["S/L", "SL", "Stop loss"]), com: col(h, ["Commission", "Prowizja"]),
+      swap: col(h, ["Swap"]), profit: col(h, ["Profit"])
+    };
+    var openT = times[0], closeT = closeTimes.length ? closeTimes[0] : times[1];
+    var entryP = prices[0], exitP = prices[1];
+    /* ceny MT4/MT5 bywają z przecinkiem dziesiętnym (1,0500): num() uznałby go za separator tysięcy */
+    var nmt = function (s) {
+      s = String(s == null ? "" : s).trim().replace(/[\s ]/g, "");
+      if (/^-?\d+,\d+$/.test(s)) s = s.replace(",", ".");
+      return num(s);
+    };
+    var out = [];
+    csv.rows.forEach(function (r) {
+      var type = String(r[c.type] || "").trim().toLowerCase();
+      if (/balance|deposit|credit|withdraw|transfer|wpłat|wypłat/.test(type)) return;
+      if (type !== "buy" && type !== "sell") return;
+      var profit = nmt(r[c.profit]), swap = c.swap >= 0 ? nmt(r[c.swap]) || 0 : 0, com = c.com >= 0 ? nmt(r[c.com]) || 0 : 0;
+      out.push({
+        instrument: String(r[c.sym] || "").trim().toUpperCase(),
+        dir: type === "sell" ? "S" : "L",
+        qty: nmt(r[c.vol]),
+        entry: entryP != null ? nmt(r[entryP]) : null,
+        exit: exitP != null ? nmt(r[exitP]) : null,
+        sl: c.sl >= 0 ? nmt(r[c.sl]) : null,
+        open: openT != null ? parseDate(r[openT]) : null,
+        close: closeT != null ? parseDate(r[closeT]) : null,
+        pnl: profit == null ? null : Math.round((profit + swap + com) * 100) / 100,
+        fees: Math.abs(com)
+      });
+    });
+    return out;
   }
   var MAP_FIELDS = [
     ["open", "Data otwarcia *", ["open time", "open", "entry time", "czas otwarcia", "otwarcie", "data otwarcia", "date", "data", "time"]],
@@ -587,33 +668,86 @@
     };
   }
   function tradeKey(t) { return [t.open, t.instrument, t.qty, t.entry, t.exit, t.pnl].join("|"); }
+  /* rozpoznanie firmy/konta z nazwy pliku i treści (numer konta, serwer, symbole) */
+  var importHint = null;
+  function guessAccount(fileName, text) {
+    var hay = (fileName + "\n" + String(text || "").slice(0, 20000)).toLowerCase();
+    var aliases = [
+      ["FTMO", /ftmo|\.cash\b/], ["The5ers", /the ?5ers|5ers/], ["FundedNext", /fundednext/],
+      ["Bulenox", /bulenox/], ["E8 Markets", /e8 ?markets/], ["E8 Futures", /e8 ?futures/],
+      ["Tradeify", /tradeify/], ["Lucid", /lucid/], ["Phidias", /phidias/], ["Apex", /apex/],
+      ["Vest Markets", /vest ?markets/], ["Breakout", /breakout/]
+    ];
+    var firma = null;
+    for (var i = 0; i < aliases.length; i++) if (aliases[i][1].test(hay)) { firma = aliases[i][0]; break; }
+    if (!firma) {
+      var accs = allAccounts();
+      for (var j = 0; j < accs.length; j++) if (accs[j].firma && hay.indexOf(accs[j].firma.toLowerCase()) >= 0) { firma = accs[j].firma; break; }
+    }
+    var numer = (String(fileName).match(/\b(\d{6,})\b/) || hay.match(/(?:account|konto|login)[:\s#]*(\d{5,})/) || [])[1] || null;
+    var serwer = (hay.match(/\b([a-z0-9]+(?:-[a-z0-9]+)*-(?:server|live|demo)\d*)\b/) || [])[1] || null;
+    if (!firma && !numer && !serwer) return null;
+    return { firma: firma, numer: numer, serwer: serwer };
+  }
+  function applyImportHint(hint) {
+    importHint = hint;
+    if (!hint || !hint.firma) return;
+    var sel = $("#ej-import-account");
+    if (sel.value) return; /* użytkownik wybrał konto ręcznie: nie zmieniamy */
+    var match = allAccounts().filter(function (a) { return a.firma === hint.firma; });
+    if (!match.length) return;
+    var active = match.filter(function (a) { return a.aktywne; });
+    sel.value = (active[0] || match[0]).id;
+    hint.przypisano = (active[0] || match[0]).nazwa;
+  }
+  function hintText() {
+    var h = importHint;
+    if (!h) return "";
+    var parts = [];
+    if (h.firma) parts.push("wygląda na konto <b>" + esc(h.firma) + "</b>");
+    if (h.numer) parts.push("numer konta " + esc(h.numer));
+    if (h.serwer) parts.push("serwer " + esc(h.serwer));
+    if (!parts.length) return "";
+    return '<p class="small muted">Rozpoznanie pliku: ' + parts.join(", ") + "." +
+      (h.przypisano ? " Przypisaliśmy import do konta „" + esc(h.przypisano) + "” z menedżera; jeśli to nie to konto, zmień wybór i zaimportuj jeszcze raz." : " Sprawdź, czy przypisanie do konta powyżej jest poprawne.") + "</p>";
+  }
   function finishImport(rows, source) {
     var acc = $("#ej-import-account").value || null;
     var keys = {}; state.trades.forEach(function (t) { keys[tradeKey(t)] = true; });
-    var added = 0, dup = 0, bad = 0;
+    var added = 0, dup = 0, bad = 0, from = null, to = null;
     rows.forEach(function (t) {
       if (!t.open || !t.instrument || t.pnl == null) { bad++; return; }
+      var k = closeKey(t);
+      if (!from || k < from) from = k;
+      if (!to || k > to) to = k;
       if (keys[tradeKey(t)]) { dup++; return; }
       keys[tradeKey(t)] = true;
       t.id = uid(); t.kontoId = acc; t.bledy = []; t.zrodlo = source;
       state.trades.push(t); added++;
     });
     save();
-    $("#ej-import-result").innerHTML = '<p class="ej-ok">Zaimportowano <b>' + added + "</b> transakcji (" + esc(source) + ")." + (dup ? " Pominięto " + dup + " już zapisanych." : "") + (bad ? " " + bad + " wierszy bez daty, instrumentu lub wyniku pominięto." : "") + "</p>" +
-      (source === "Tradovate" ? '<p class="small muted">Plik Performance z Tradovate podaje wynik bez prowizji. Jeśli chcesz wynik netto, dopisz prowizje w transakcjach.</p>' : "");
+    var zakres = from ? " Zakres dat w pliku: <b>" + fmtDate(from) + (to && to !== from ? " – " + fmtDate(to) : "") + "</b>." : "";
+    $("#ej-import-result").innerHTML = '<p class="ej-ok">Zaimportowano <b>' + added + "</b> transakcji (" + esc(source) + ")." + zakres + (dup ? " Pominięto " + dup + " już zapisanych." : "") + (bad ? " " + bad + " wierszy bez daty, instrumentu lub wyniku pominięto." : "") + "</p>" +
+      hintText() +
+      (source === "Tradovate" ? '<p class="small muted">Plik Performance z Tradovate podaje wynik bez prowizji. Jeśli chcesz wynik netto, dopisz prowizje w transakcjach.</p>' : "") +
+      (source === "MT5/MT4" ? '<p class="small muted">Wynik liczony netto: profit + swap + prowizja. Wiersze wpłat i wypłat (balance) pominięto.</p>' : "");
+    importHint = null;
     render();
   }
   function handleFile(file) {
     if (!file) return;
     var rd = new FileReader();
     rd.onload = function () {
-      var csv = parseCSV(String(rd.result));
+      var text = String(rd.result);
+      var csv = parseCSV(text);
       if (!csv.head.length || !csv.rows.length) { alertBox("Plik jest pusty albo nie jest plikiem CSV."); return; }
+      applyImportHint(guessAccount(file.name, text));
       var kind = detect(csv);
       $("#ej-mapper").hidden = true;
       if (kind === "tradovate") finishImport(fromTradovate(csv), "Tradovate");
       else if (kind === "ninjatrader") finishImport(fromNinja(csv), "NinjaTrader");
-      else { $("#ej-import-result").innerHTML = ""; showMapper(csv); }
+      else if (kind === "metatrader") finishImport(fromMetaTrader(csv), "MT5/MT4");
+      else { $("#ej-import-result").innerHTML = hintText(); showMapper(csv); }
     };
     rd.readAsText(file);
   }
@@ -773,6 +907,15 @@
     if (ev.key === "Enter" && ev.target.matches && ev.target.matches("#ej-trades tbody tr")) openTrade(ev.target.dataset.id);
   });
   $("#ej-account-filter").addEventListener("change", function () { view.account = this.value; view.calMonth = null; render(); });
+  $("#ej-filter-from").addEventListener("change", function () { view.from = this.value; view.calMonth = null; render(); });
+  $("#ej-filter-to").addEventListener("change", function () { view.to = this.value; view.calMonth = null; render(); });
+  $("#ej-filter-firm").addEventListener("change", function () { view.firm = this.value; view.calMonth = null; render(); });
+  $("#ej-filter-size").addEventListener("change", function () { view.size = this.value; view.calMonth = null; render(); });
+  $("#ej-filter-clear").addEventListener("click", function () {
+    view.account = "all"; view.from = ""; view.to = ""; view.firm = "all"; view.size = "all"; view.calMonth = null;
+    $("#ej-filter-from").value = ""; $("#ej-filter-to").value = "";
+    render();
+  });
   $("#ej-search").addEventListener("input", function () { view.search = this.value; renderTrades(); });
   $("#ej-file").addEventListener("change", function () { handleFile(this.files[0]); this.value = ""; });
   var drop = $("#ej-drop");
@@ -798,6 +941,8 @@
   window.addEventListener("storage", function (e) { if (e.key === KEY) { state = load(); render(); } });
 
   if (window.ECKonta) window.ECKonta.onZmiana(render);
+
+  /* konto i synchronizację prowadzi assets/auth.js (wspólne dla całej strony) */
   var qk = new URLSearchParams(location.search).get("konto");
   if (qk) view.account = qk;
   var start = (location.hash || "").slice(1);

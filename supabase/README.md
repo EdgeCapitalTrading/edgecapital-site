@@ -3,17 +3,21 @@
 Logowanie i rejestracja na edgecapital.pl działają na Supabase (darmowy plan wystarczy na start).
 Dopóki w `assets/config.js` nie ma adresu projektu, strona nie pokazuje przycisku logowania.
 
-## 1. Projekt (5 minut)
+## 1. Projekt i baza
 
-1. Załóż konto na supabase.com i kliknij **New project**.
-2. Nazwa: `edgecapital`, region: **Central EU (Frankfurt)**, ustaw hasło do bazy i zapisz je u siebie (nie wysyłaj go nikomu).
-3. **SQL Editor → New query**: wklej całą zawartość `supabase/schema.sql` i kliknij **Run**. Powinno pokazać „Success”.
+Projekt już istnieje (założony przy pierwszej wersji logowania w dzienniku), jego adres i klucz publiczny są w `assets/config.js`.
+
+1. **SQL Editor → New query**: wklej całą zawartość `supabase/schema.sql` i kliknij **Run**. Powinno pokazać „Success”.
+   Skrypt nie rusza danych osób, które już się logowały, tylko dodaje czas zmiany z serwera, limit rozmiaru i funkcję usuwania konta.
+2. **Project Settings → General**: sprawdź region projektu. Jeśli to nie Frankfurt (eu-central-1), daj znać, bo trzeba to opisać w polityce prywatności.
 
 ## 2. Adresy strony
 
 **Authentication → URL Configuration:**
 - Site URL: `https://edgecapital.pl`
-- Redirect URLs: dodaj `https://edgecapital.pl/konto/` oraz `https://www.edgecapital.pl/konto/`
+- Redirect URLs: `https://edgecapital.pl/konto/`, `https://www.edgecapital.pl/konto/` (adres `/dziennik/` z pierwszej wersji można zostawić)
+
+**Authentication → Sign In / Providers → Email:** włączone „Email” i „Confirm email”. Rejestracja hasłem i logowanie linkiem z e-maila działają na tym samym koncie.
 
 ## 3. E-maile z edgecapital.pl przez Resend (wymagane przed startem)
 
@@ -32,8 +36,7 @@ Brevo odpada, bo jego zasady wykluczają wszystko, co dotyczy forexu („All for
 
 ## 4. Klucze do strony
 
-**Project Settings → API Keys**: skopiuj **Project URL** i **Publishable key** (`sb_publishable_…`).
-Oba są jawne i mogą trafić do czatu albo do `assets/config.js`.
+W `assets/config.js` są już **Project URL** i **Publishable key** (`sb_publishable_…`). Oba są jawne z założenia.
 
 **Nigdy nie wysyłaj i nie wklejaj nigdzie klucza „Secret” (`sb_secret_…`) ani „service_role”.** Daje on pełny dostęp do bazy z pominięciem zabezpieczeń.
 

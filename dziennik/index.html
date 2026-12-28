@@ -6,7 +6,7 @@
 <title>EdgeJournal: darmowy dziennik tradingowy dla prop traderów | Edge Capital</title>
 <meta name="description" content="Darmowy dziennik tradingowy po polsku: import z Tradovate i NinjaTrader, statystyki, kalendarz P&amp;L, wynik w PLN i tryb prop challenge.">
 <meta property="og:title" content="EdgeJournal: darmowy dziennik tradingowy dla prop traderów">
-<meta property="og:description" content="Import z Tradovate i NinjaTrader, statystyki, kalendarz P&amp;L, wynik w PLN i tryb prop challenge. Dane zostają w Twojej przeglądarce.">
+<meta property="og:description" content="Import z Tradovate i NinjaTrader, statystyki, kalendarz P&amp;L, wynik w PLN i tryb prop challenge. Bez konta dane zostają w przeglądarce, po zalogowaniu synchronizują się z kontem.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://edgecapital.pl/dziennik/">
 <meta property="og:image" content="https://edgecapital.pl/assets/og.png">
@@ -19,13 +19,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
-<link rel="stylesheet" href="../assets/styles.css?v=9d52d7bb">
-<link rel="stylesheet" href="../assets/journal.css?v=f6f74dfe">
+<link rel="stylesheet" href="../assets/styles.css?v=1d305ebe">
+<link rel="stylesheet" href="../assets/journal.css?v=4ef2ecfd">
 </head>
 <body>
 <header class="top">
   <div class="wrap nav">
-    <a class="logo" href="../">edge<b>capital</b></a>
+    <a class="logo" href="../">Edge<b>Capital</b></a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mainnav" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
     <nav id="mainnav" aria-label="Główna nawigacja">
       <a href="../jak-to-dziala/">Jak to działa</a>
@@ -36,6 +36,7 @@
       <a href="../opinie/">Opinie</a>
       <a href="../biblioteka/">Biblioteka</a>
       <a href="../#alerty">Alerty</a>
+      <a href="../o-nas/">O nas</a>
     </nav>
   </div>
 </header>
@@ -46,7 +47,7 @@
       <p class="ej-kicker">EdgeJournal · beta</p>
       <h1>Dziennik tradingowy dla prop traderów</h1>
       <p class="lead">Importujesz transakcje, a dziennik liczy statystyki, pokazuje wynik w PLN i pilnuje reguł Twojego challenge'u. Za darmo i po polsku.</p>
-      <p class="small ej-privacy" data-bez-konta>Twoje transakcje nie opuszczają tego komputera. Wszystko zapisuje się w tej przeglądarce, więc co jakiś czas pobierz kopię zapasową.</p>
+      <p class="small ej-privacy" data-bez-konta>Bez konta dane zostają w tej przeglądarce. Po zalogowaniu synchronizują się z Twoim kontem Edge Capital, więc dziennik działa też na innym urządzeniu. Logowanie nie jest zgodą na alerty marketingowe.</p>
     </div>
   </section>
 
@@ -60,6 +61,13 @@
         <button role="tab" aria-selected="false" data-tab="dane">Import i kopia</button>
       </div>
       <label class="ej-acc"><span class="flabel">Konto</span><select id="ej-account-filter"></select></label>
+    </div>
+    <div class="ej-filters" aria-label="Filtry statystyk">
+      <label class="ej-acc"><span class="flabel">Od</span><input type="date" id="ej-filter-from"></label>
+      <label class="ej-acc"><span class="flabel">Do</span><input type="date" id="ej-filter-to"></label>
+      <label class="ej-acc"><span class="flabel">Firma</span><select id="ej-filter-firm"></select></label>
+      <label class="ej-acc"><span class="flabel">Rozmiar konta</span><select id="ej-filter-size"></select></label>
+      <button type="button" class="btn sm" id="ej-filter-clear">Wyczyść filtry</button>
     </div>
 
     <!-- PULPIT -->
@@ -126,7 +134,7 @@
       <div class="ej-grid2">
         <div class="panel ej-card">
           <h3>Import z pliku CSV</h3>
-          <p class="small muted">Rozpoznajemy automatycznie eksport z <b>Tradovate</b> (Performance → Export CSV) i <b>NinjaTrader</b> (Trade Performance → Trades → Export). Inny plik CSV, np. z XTB po zapisaniu jako CSV, przypiszesz kolumnami.</p>
+          <p class="small muted">Rozpoznajemy automatycznie eksport z <b>Tradovate</b> (Performance → Export CSV), <b>NinjaTrader</b> (Trade Performance → Trades → Export) oraz historię transakcji <b>MT5/MT4</b> zapisaną jako CSV. Inny plik CSV, np. z XTB po zapisaniu jako CSV, przypiszesz kolumnami.</p>
           <label class="ej-field"><span>Przypisz do konta</span><select id="ej-import-account"></select></label>
           <label class="ej-drop" id="ej-drop">
             <input type="file" id="ej-file" accept=".csv,text/csv">
@@ -143,7 +151,7 @@
         </div>
         <div class="panel ej-card">
           <h3>Kopia zapasowa</h3>
-          <p class="small muted">Dane są tylko w tej przeglądarce. Wyczyszczenie danych przeglądarki je usunie, więc trzymaj kopię na dysku. Kopią przeniesiesz też dziennik na inny komputer.</p>
+          <p class="small muted">Bez konta dane są tylko w tej przeglądarce i wyczyszczenie jej danych je usunie. Po zalogowaniu dziennik synchronizuje się z kontem, ale kopia zapasowa na dysku nadal jest dobrym nawykiem.</p>
           <div class="cta ej-cta-s">
             <button class="btn primary sm" data-action="backup">Pobierz kopię (JSON)</button>
             <label class="btn sm ej-filebtn">Wczytaj kopię<input type="file" id="ej-restore" accept=".json,application/json"></label>
@@ -204,14 +212,14 @@
     <!-- stopka-menu -->
     <div class="fgora">
       <div class="fmarka">
-        <a class="logo" href="../">edge<b>capital</b></a>
+        <a class="logo" href="../">Edge<b>Capital</b></a>
         <p class="fhaslo">Sprawdź reguły, zanim zapłacisz.</p>
         <a class="fmail" href="mailto:kontakt@edgecapital.pl">kontakt@edgecapital.pl</a>
       </div>
       <nav class="fmenu" aria-label="Menu w stopce">
         <div><p class="fnag">Narzędzia</p><ul><li><a href=".././#propy">Porównywarka</a></li><li><a href="../kalkulator/">Kalkulator</a></li><li><a href="../konta/">Moje konta</a></li><li><a href="../dziennik/">Dziennik</a></li></ul></div>
         <div><p class="fnag">Prop firmy</p><ul><li><a href="../opinie/">Opinie o firmach</a></li><li><a href="../kody-rabatowe/">Kody rabatowe</a></li></ul></div>
-        <div><p class="fnag">Nauka</p><ul><li><a href="../jak-to-dziala/">Jak to działa</a></li><li><a href="../biblioteka/">Biblioteka</a></li><li><a href="../biblioteka/#slowniczek">Słowniczek</a></li></ul></div>
+        <div><p class="fnag">Nauka</p><ul><li><a href="../jak-to-dziala/">Jak to działa</a></li><li><a href="../biblioteka/">Biblioteka</a></li><li><a href="../biblioteka/#slowniczek">Słowniczek</a></li><li><a href="../o-nas/">O nas</a></li></ul></div>
       </nav>
     </div>
     <!-- /stopka-menu -->
@@ -221,12 +229,13 @@
     <p class="fdol small muted">© 2026 Edge Capital · <a href="../polityka-prywatnosci.html">Polityka prywatności</a></p>
   </div>
 </footer>
-<script src="../assets/firms.js?v=32513029"></script>
-<script src="../assets/konta-store.js?v=c42cebf8"></script>
-<script src="../assets/journal.js?v=6fd136cc"></script>
+<script src="../assets/firms.js?v=8f661f92"></script>
+<script src="../assets/konta-store.js?v=693657b1"></script>
+<script src="../assets/journal.js?v=ab8a34c4"></script>
 <script src="../assets/snieg.js?v=3961195c"></script>
-<script src="../assets/config.js?v=41509845"></script>
-<script src="../assets/auth.js?v=e12de0d4"></script>
+<script src="../assets/licznik.js?v=a7254ce7"></script>
+<script src="../assets/config.js?v=a811a74f"></script>
+<script src="../assets/auth.js?v=d54e0824"></script>
 <script src="../assets/menu.js?v=b6c55c0b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cf84fa9cb7e5444993b12fb863172217"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

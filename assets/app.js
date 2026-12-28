@@ -48,9 +48,10 @@
   function planOk(f, p) {
     if (!p.konta.some(function (a) { return kontoOk(f, a); })) return false;
     if ($("fStatic").checked && p.dd !== "statyczny") return false;
-    if ($("fNoCons").checked && p.konsFunded) return false;
+    if ($("fNoCons").checked && !window.EC_bezKons(p)) return false;
     if ($("fFast").checked && !p.szybka) return false;
     if ($("fScale").checked && !p.skalowanie) return false;
+    if ($("fZwrot") && $("fZwrot").checked && !p.zwrot) return false;
     return true;
   }
 
@@ -72,11 +73,12 @@
   function values(p, a) {
     if (p.celPct) {
       var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
-      var two = p.celPct.length > 1;
+      var two = p.celPct.length > 1, etapy = window.EC_ddEtapy(p, a);
       return {
-        cel: p.celPct.map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(a.r * x / 100); }).join("\n") || "bez ewaluacji",
-        celSub: !p.celPct.length ? "" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
-        dd: usd(a.r * ddp / 100), ddSub: ddp + "% · " + p.ddOpis,
+        cel: window.EC_cele(p, a).map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(x); }).join("\n") || "bez ewaluacji",
+        celSub: !p.celPct.length ? "" : a.etapy ? p.celPct[0] + "% konta w każdej fazie" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
+        dd: (etapy ? etapy.map(function (x, i) { return "Faza " + (i + 1) + ": " + usd(x) + "\n"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100),
+        ddSub: (etapy ? p.ddEwalPct + "%, w funded " : "") + ddp + "% · " + p.ddOpis,
         dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
       };
     }
@@ -105,9 +107,10 @@
   function cechy(f, p, a) {
     var out = [];
     if (p.dd === "statyczny") out.push("Statyczny drawdown");
-    if (!p.konsFunded && p.kons && !/brak danych/i.test(p.kons)) out.push("Bez konsystencji w funded");
+    if (window.EC_bezKons(p)) out.push("Bez konsystencji w funded");
     if (p.szybka) out.push("Szybka wypłata");
     if (p.skalowanie) out.push("Skalowanie konta");
+    if (p.zwrot) out.push("+ Zwrot opłaty");
     if (/^0/.test(p.minDni)) out.push("Bez minimum dni");
     var noDaily = p.celPct ? !(a.dzienPct != null ? a.dzienPct : p.dzienPct) : a.dzien == null;
     if (noDaily) out.push("Bez limitu dziennego");
@@ -127,7 +130,7 @@
   function celDd(p, a) {
     var d = ddKwota(p, a), fazy;
     if (!d) return null;
-    if (p.celPct) fazy = p.celPct.map(function (x) { return a.r * x / 100 / d * 100; });
+    if (p.celPct) { var e = window.EC_ddEtapy(p, a); fazy = window.EC_cele(p, a).map(function (x, i) { return x / (e ? e[i] : d) * 100; }); }
     else fazy = typeof a.cel === "number" ? [a.cel / d * 100] : [];
     if (!fazy.length) return null;
     var suma = fazy.reduce(function (x, y) { return x + y; }, 0);
@@ -202,7 +205,7 @@
 
   // pasek: jaką część drogi to dopuszczalna strata, a jaką cel zysku
   function pasek(p, a, v) {
-    var d = ddKwota(p, a), cele = p.celPct ? p.celPct.map(function (x) { return a.r * x / 100; }) : typeof a.cel === "number" ? [a.cel] : [];
+    var d = ddKwota(p, a), cele = p.celPct ? window.EC_cele(p, a) : typeof a.cel === "number" ? [a.cel] : [];
     var c = cele.reduce(function (x, y) { return x + y; }, 0);
     if (d && c) return '<div class="os" role="img" aria-label="Drawdown ' + usd(d) + ", cel zysku " + cele.map(usd).join(" i ") + '"><i class="d" style="flex-grow:' + d + '">' + usd(d) + "</i>" +
       '<i class="c" style="flex-grow:' + c + '">' + cele.map(usd).join(" + ") + "</i></div>";
@@ -215,7 +218,7 @@
     var opis = [a.promo != null ? "zamiast " + kwota(f, a.cena) : "", p.abonament ? "co miesiąc" : "", akt ? "+ " + usd(akt) + " aktywacji" : ""].filter(Boolean).join(", ");
     return '<div class="wiersz"><div class="kto">' + logo(f) + "<div><h3>" + esc(f.nazwa) + "</h3><p>" + esc(p.nazwa) + ", " + kSize(a.r) + "</p></div></div>" +
       pasek(p, a, v) +
-      '<div class="cen"><b>' + (a.cena != null ? cenaTxt(f, a) : "<small>Cena u firmy</small>") + "</b>" + (opis ? "<span>" + esc(opis) + "</span>" : "") + (pr ? '<span class="pr">' + esc(pr) + "</span>" : "") + "</div>" +
+      '<div class="cen"><b>' + (a.cena != null ? cenaTxt(f, a) : "<small>Cena u firmy</small>") + "</b>" + (opis ? "<span>" + esc(opis) + "</span>" : "") + (pr ? '<span class="pr">' + esc(pr) + "</span>" : "") + (p.zwrot ? '<span class="zw" title="' + esc(p.zwrot) + '">+ zwrot opłaty</span>' : "") + "</div>" +
       '<div class="akc">' + window.EC_kup(f, p, a, true) + '<div class="akc2"><button type="button" class="wiecej" aria-expanded="' + otwarta + '">' + (otwarta ? "Zwiń" : "Szczegóły") + "</button>" +
       '<button type="button" class="wcmp" data-cmp="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "Dodane ✓" : "Porównaj") + "</button></div></div></div>";
   }
@@ -235,10 +238,11 @@
       ["Max drawdown", v.dd, v.ddSub, p.dd === "statyczny" ? "good" : ""],
       ["Limit dzienny", v.dzien, v.dzienSub, ""],
       ["Min. dni", p.minDni, "", ""],
-      ["Konsystencja", p.kons, "ewaluacja / funded", p.konsFunded ? "" : "good"],
+      ["Konsystencja", p.kons, / \/ /.test(p.kons) ? "ewaluacja / funded" : "", window.EC_bezKons(p) ? "good" : ""],
       ["Wypłata", p.wyplata || f.wyplata, "", p.szybka ? "good" : ""]
     ];
     if (p.split) rows.push(["Podział zysku", p.split, "", ""]);
+    if (p.zwrot) rows.push(["Zwrot opłaty", p.zwrot, "", "good"]);
     var rule = '<dl class="rules">' + rows.map(function (r) {
       return '<div class="' + r[3] + '"><dt>' + r[0] + "</dt><dd>" + esc(r[1]) + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</dd></div>";
     }).join("") + "</dl>";
@@ -262,7 +266,7 @@
     var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
     if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
-    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (faza 1 + faza 2, razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
+    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (" + cd.fazy.map(function (x, i) { return "faza " + (i + 1); }).join(" + ") + ", razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
     var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
       (inCmp ? "W porównaniu" : "Porównaj") + "</button>";
@@ -435,7 +439,16 @@
         var hi = r[2] && best != null && cols.length > 1 && per1k(c.f, c.p, c.a) === best;
         return "<td" + (hi ? ' class="best"' : "") + ">" + esc(r[1](c)) + "</td>";
       }).join("") + "</tr>";
-    }).join("") + "</tbody>";
+    }).join("") + "</tbody>" +
+      // na dole przycisk zakupu każdego konta, tak jak na karcie (kod kopiuje się przy kliknięciu)
+      '<tfoot><tr><th scope="row">Kup konto</th>' + cols.map(function (c) {
+        var kod = c.p.promoKod || c.f.kod, btn = window.EC_kup(c.f, c.p, c.a).replace(/<span class="reklama">[^<]*<\/span>/, "");
+        return '<td class="cmpkup" data-firm="' + esc(c.f.nazwa) + '">' + (btn
+          ? '<span class="cmpkod">' + (kod ? "Kod <b>" + esc(kod) + "</b> skopiuje się sam" : "&nbsp;") + "</span>" + btn
+          : '<span class="cmpkod">&nbsp;</span><span class="muted">Kup na stronie firmy</span>') + "</td>";
+      }).join("") + "</tr></tfoot>";
+    // jeden wspólny opis pod przyciskami
+    $("cmpDisc").textContent = "Reklama: linki na tej stronie mogą być partnerskie, za zakup Edge Capital może dostać prowizję. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.";
   }
   $("cmpShow").addEventListener("click", function () {
     renderCmpTable();
@@ -464,16 +477,13 @@
       var email = $("nlEmail").value.trim();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var data = new URLSearchParams();
-      if (cfg.provider === "mailerlite") {
-        data.append("fields[email]", email); data.append("ml-submit", "1"); data.append("anticsrf", "true");
-      } else { // Brevo
-        data.append("EMAIL", email); data.append("OPT_IN", "1"); data.append("email_address_check", ""); data.append("locale", "pl");
-      }
+      data.append("email_address", email);
       var btn = form.querySelector("button");
       btn.disabled = true; msg.textContent = "Zapisuję…";
       fetch(cfg.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
         form.reset();
-        msg.textContent = "Dzięki! Sprawdź skrzynkę i potwierdź zapis w mailu od nas.";
+        if (window.EC_licz) window.EC_licz("zapis");
+        msg.textContent = "Dzięki! Kliknij link w mailu od nas, żeby potwierdzić zapis. Jeśli go nie widzisz, sprawdź spam.";
       }, function () {
         msg.textContent = "Nie udało się zapisać. Spróbuj ponownie za chwilę.";
       }).then(function () { btn.disabled = false; });

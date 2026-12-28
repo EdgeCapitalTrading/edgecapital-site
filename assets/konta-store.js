@@ -165,7 +165,7 @@
     var pct = function (x) { return x ? Math.round(rozmiar * x) / 100 : null; };
     var cfd = !!p.celPct;
     return {
-      cele: cfd ? p.celPct.map(pct) : a.cel === "bez ewaluacji" ? [] : [liczba(a.cel)],
+      cele: cfd ? root.EC_cele(p, a) : a.cel === "bez ewaluacji" ? [] : [liczba(a.cel)],
       dd: cfd ? pct(a.ddPct != null ? a.ddPct : p.ddPct) : liczba(a.dd),
       ddTyp: p.dd, ddOpis: p.ddOpis || "",
       dzien: cfd ? pct(a.dzienPct != null ? a.dzienPct : p.dzienPct) : liczba(a.dzien),

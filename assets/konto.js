@@ -129,7 +129,7 @@
         });
       }
       if (a === "eksport") {
-        return sb.from("dane_uzytkownika").select("*").maybeSingle().then(function (r) {
+        return sb.from("user_data").select("*").maybeSingle().then(function (r) {
           if (r.error) throw r.error;
           var plik = new Blob([JSON.stringify({ email: A.stan().user.email, dane: r.data }, null, 2)], { type: "application/json" });
           var l = document.createElement("a"); l.href = URL.createObjectURL(plik); l.download = "edgecapital-moje-dane.json"; l.click();
@@ -140,6 +140,7 @@
         if (($("#k-usun").value || "").trim().toUpperCase() !== "USUŃ") return pokaz("blad", "Wpisz USUŃ, aby potwierdzić usunięcie konta.");
         zajety(t, true);
         return sb.rpc("usun_moje_konto").then(function (r) {
+          if (r.error && /PGRST202|could not find the function/i.test((r.error.code || "") + " " + (r.error.message || ""))) throw new Error("Usuwanie konta z poziomu strony jeszcze nie działa. Napisz na kontakt@edgecapital.pl, a usuniemy je w ciągu 14 dni.");
           if (r.error) throw r.error;
           return sb.auth.signOut({ scope: "local" });
         }).then(function () { A.czysc(false); widok = "logowanie"; pokaz("ok", "Konto i dane na nim zostały usunięte."); });
