@@ -569,7 +569,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "FundingPips", kat: "cfd", typ: "CFD",
+    nazwa: "FundingPips", logo: "assets/logos/fundingpips.png", kat: "cfd", typ: "CFD",
     instrumenty: "CFD: forex, indeksy, metale, surowce energetyczne, BTC i ETH", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto"],
     wyplata: "Zależnie od planu, firma rozpatruje wniosek w 1–3 dni robocze", metoda: "USDT lub USDC (ERC-20), karta, Rise lub przelew (od 500 USD)",
     plusy: "Konta od 29 USD, statyczny drawdown do 12%, bez limitu czasu", minusy: "W funded weekend tylko z płatnym dodatkiem Swing, ograniczenia przy newsach",
@@ -611,7 +611,7 @@ window.EC_FIRMS = [
     ]
   },
   {
-    nazwa: "Maven", kat: "cfd", typ: "CFD",
+    nazwa: "Maven", logo: "assets/logos/maven.png", kat: "cfd", typ: "CFD",
     instrumenty: "CFD: ok. 39 par walutowych, 15 indeksów, 17 surowców i metali, BTC i ETH", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto"],
     wyplata: "Co 10 dni roboczych", metoda: "Rise, USDT (BSC) lub USDC (ERC-20)",
     plusy: "Bardzo tanie konta, zwrot opłaty z trzecią wypłatą, pozycje przez weekend", minusy: "Limit wypłat 10 000 USD na 30 dni w większości planów, pierwsza wypłata po 10 dniach roboczych",
