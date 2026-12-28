@@ -128,11 +128,3 @@
   .ej-cal-d b{font-size:.66rem}
   .nav nav{gap:14px;overflow-x:auto}
 }
-
-/* panel konta / synchronizacja */
-.ej-account{padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
-.ej-account b{margin-right:8px}
-.ej-login{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.ej-login input{flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
-#ej-account-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#ej-login-note{margin:0}
