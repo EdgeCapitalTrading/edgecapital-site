@@ -213,7 +213,7 @@ function strona(f) {
     '<dl class="kv op-kv"><div><dt>Zasady</dt><dd>' + esc(f.wyplata) + "</dd></div><div><dt>Metody wypłaty</dt><dd>" + esc(f.metoda) + "</dd></div><div><dt>Instrumenty</dt><dd>" + esc(f.instrumenty) + "</dd></div></dl>" +
     "<h2>Najczęstsze pytania</h2>" +
     q.map(function (x) { return '<details class="opfaq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>"; }).join("") +
-    '<p class="small muted op-src">Opis powstał na podstawie oficjalnych reguł i help center ' + esc(f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
+    '<p class="small muted op-src">Opis powstał na podstawie ' + esc(f.zrodla || "oficjalnych reguł i help center " + f.nazwa) + ". Propy zmieniają warunki co kilka miesięcy, więc przed zakupem sprawdź je na stronie firmy. To nasza ocena, a nie rekomendacja inwestycyjna.</p>" +
     "</div>" +
     '<aside class="opside"><div class="buybox"><div class="price"><span class="pl">Konto ' + kSize(a0.r) + " · " + esc(p0.nazwa) + "</span>" + doKonca(p0, a0, "<b>" + kwota(f, a0.promo) + window.EC_mies(p0, a0) + "</b> <small><s>" + kwota(f, a0.cena) + "</s></small>", "<b>" + (a0.cena != null ? kwota(f, a0.cena) + (p0.abonament ? " / mies." : "") : "u firmy") + "</b>" + (a0.cena != null ? " <small>katalogowa" + (f.bezKodu ? "" : ", przed rabatem") + "</small>" : "")) + "</div>" +
     promo + code + btn +

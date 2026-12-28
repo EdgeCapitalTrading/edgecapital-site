@@ -677,7 +677,8 @@
       ["FTMO", /ftmo|\.cash\b/], ["The5ers", /the ?5ers|5ers/], ["FundedNext", /fundednext/],
       ["Bulenox", /bulenox/], ["E8 Markets", /e8 ?markets/], ["E8 Futures", /e8 ?futures/],
       ["Tradeify", /tradeify/], ["Lucid", /lucid/], ["Phidias", /phidias/], ["Apex", /apex/],
-      ["Vest Markets", /vest ?markets/], ["Breakout", /breakout/]
+      ["Vest Markets", /vest ?markets/], ["Breakout", /breakout/],
+      ["MyFundedFutures", /my ?funded ?futures|mffu/], ["FundingPips", /funding ?pips/], ["Maven", /maven ?trading/]
     ];
     var firma = null;
     for (var i = 0; i < aliases.length; i++) if (aliases[i][1].test(hay)) { firma = aliases[i][0]; break; }

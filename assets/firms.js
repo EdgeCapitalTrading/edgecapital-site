@@ -30,6 +30,8 @@
 
   bezKodu: true przy firmie = nie pokazuj pola „Kod rabatowy wkrótce” (np. gdy kodu długo nie będzie)
 
+  zrodla: przy firmie = na czym oparto opis, gdy nie na oficjalnych stronach (strona opinii pisze „na podstawie …”)
+
   partner: true przy firmie = "link" jest partnerski; przy przycisku pokazuje się wtedy dopisek „Reklama”
 
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
@@ -356,6 +358,60 @@ window.EC_FIRMS = [
         ] }
     ]
   },
+  {
+    nazwa: "MyFundedFutures", logo: "assets/logos/mffu.png", kat: "futures", typ: "Futures CME",
+    instrumenty: "Futures CME (ES, NQ, CL, GC, waluty, towary rolne i mikro na Bitcoina i Ethereum). Srebro, miedź, platyna i gaz są czasowo zablokowane", rynki: ["Indeksy", "Surowce", "Metale", "Forex", "Krypto"],
+    cechy: ["Bez opłaty aktywacyjnej"],
+    wyplata: "Zależnie od planu, rozpatrzenie w 6–12 godzin roboczych", metoda: "Rise, stamtąd przelew lub krypto",
+    plusy: "Bez opłaty aktywacyjnej, Rapid z codziennymi wypłatami i podziałem 90%", minusy: "W Rapid drawdown w funded przesuwa się w ciągu dnia, przed pierwszą wypłatą trzeba zbudować bufor",
+    trustpilot: "https://www.trustpilot.com/review/myfundedfutures.com",
+    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://myfundedfutures.com",
+    promoKod: "CLUB", promoWar: "40% na każdy plan. Nowym klientom firma obiecuje 50% na pierwszą ewaluację. Firma nie podaje daty końca.",
+    newsy: "w ewaluacji bez ograniczeń, w funded nie wolno handlować na najważniejszych danych (Tier 1)", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 7 dniach bez transakcji",
+    plany: [
+      { nazwa: "Rapid", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD, w funded intraday", kons: "50% / brak", konsFunded: false, minDni: "2", szybka: true, split: "90%",
+        wyplata: "Codziennie, od 500 USD, po zbudowaniu bufora 1 100 / 2 100 / 3 100 / 4 600 USD",
+        uwaga: "W funded drawdown liczy się od najwyższego equity w ciągu dnia i zatrzymuje się na +100 USD. Jest też tańsza wersja z dziennym limitem straty.",
+        konta: [
+          { r: 25000, kontr: 3, cena: 145, promo: 87, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 209, promo: 125, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 8, cena: 356, promo: 214, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 10, cena: 463, promo: 278, cel: 9000, dd: 4500, dzien: null }
+        ] },
+      { nazwa: "Rapid EOD", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "30% / brak", konsFunded: false, minDni: "4", szybka: true, split: "90%",
+        wyplata: "Codziennie, od 500 USD, po zbudowaniu bufora 1 100 / 2 100 USD",
+        uwaga: "Drawdown przesuwa się tylko na koniec dnia, także w funded, i zatrzymuje się na +100 USD.",
+        konta: [
+          { r: 25000, kontr: 2, cena: 162, promo: 97, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 3, cena: 275, promo: 165, cel: 3000, dd: 2000, dzien: null }
+        ] },
+      { nazwa: "Builder", limitDni: 0, newsy: "bez ograniczeń", dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: true, split: "80%",
+        wyplata: "Co 48 godzin, po zbudowaniu bufora, limit 1 000 / 2 000 / 3 000 / 4 500 USD, max 5 wypłat",
+        uwaga: "Limit dzienny jest miękki, czyli wstrzymuje handel tylko na ten dzień. Konto 50K z drawdownem 1 500 USD jest tańsze. Po 5. wypłacie firma przenosi Cię na konto live.",
+        konta: [
+          { r: 25000, kontr: 2, cena: 105, promo: 63, cel: 1500, dd: 1000, dzien: 600 },
+          { r: 50000, kontr: 4, cena: 153, promo: 92, cel: 3000, dd: 2000, dzien: 1000 },
+          { r: 100000, kontr: 6, cena: 282, promo: 169, cel: 6000, dd: 3000, dzien: 1750 },
+          { r: 150000, kontr: 9, cena: 398, promo: 239, cel: 9000, dd: 4500, dzien: 2500 }
+        ] },
+      { nazwa: "Pro", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "50% / brak", konsFunded: false, minDni: "2", szybka: false, split: "80%",
+        wyplata: "Po 14 dniach od pierwszej transakcji, od 1 000 USD, po zbudowaniu bufora 2 100 / 3 100 / 4 600 USD",
+        uwaga: "Pierwsza wypłata to max 60% zysku. Potem drawdown staje w miejscu na +100 USD.",
+        konta: [
+          { r: 50000, kontr: 3, cena: 265, promo: 159, cel: 3000, dd: 2000, dzien: null },
+          { r: 100000, kontr: 6, cena: 401, promo: 241, cel: 6000, dd: 3000, dzien: null },
+          { r: 150000, kontr: 9, cena: 557, promo: 334, cel: 9000, dd: 4500, dzien: null }
+        ] },
+      { nazwa: "Signature", tylkoMikro: true, limitDni: 0, newsy: "bez ograniczeń", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–95%",
+        wyplata: "Na żądanie, od 100 USD (5K) lub 250 USD (10K i 20K), bez bufora",
+        uwaga: "Tylko mikro: 5, 10 lub 20 kontraktów. Podział 90% i 95% to płatne dodatki. W funded obowiązuje dzienny limit zysku 2 500 / 5 000 / 10 000 USD, zawieszony do 31.12.2026.",
+        konta: [
+          { r: 5000, kontr: 0.5, cena: 125, promo: 75, cel: 500, dd: 250, dzien: null },
+          { r: 10000, kontr: 1, cena: 233, promo: 140, cel: 1000, dd: 500, dzien: null },
+          { r: 20000, kontr: 2, cena: 467, promo: 280, cel: 2000, dd: 1000, dzien: null }
+        ] }
+    ]
+  },
 
   /* ---------------- CFD I KRYPTO ---------------- */
   {
@@ -510,6 +566,90 @@ window.EC_FIRMS = [
       { nazwa: "Advanced (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
         celPct: [9], ddPct: 3, dzienPct: 3,
         konta: [ { r: 5000, cena: 20 }, { r: 10000, cena: 40 }, { r: 25000, cena: 95 }, { r: 50000, cena: 180 }, { r: 100000, cena: 330 }, { r: 200000, cena: 660 } ] }
+    ]
+  },
+  {
+    nazwa: "FundingPips", logo: "assets/logos/fundingpips.png", kat: "cfd", typ: "CFD",
+    instrumenty: "CFD: forex, indeksy, metale, surowce energetyczne, BTC i ETH", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto"],
+    wyplata: "Zależnie od planu, firma rozpatruje wniosek w 1–3 dni robocze", metoda: "USDT lub USDC (ERC-20), karta, Rise lub przelew (od 500 USD)",
+    plusy: "Konta od 29 USD, statyczny drawdown do 12%, bez limitu czasu", minusy: "W funded weekend tylko z płatnym dodatkiem Swing, ograniczenia przy newsach",
+    trustpilot: "https://www.trustpilot.com/review/fundingpips.com",
+    zweryfikowano: "2026-12-28", kod: "", rabat: "", bezKodu: true, zrodla: "niezależnych porównań z grudnia 2026, a nie materiałów firmy", link: "https://fundingpips.com",
+    newsy: "w ewaluacji bez ograniczeń, w funded firma może odliczyć zysk z transakcji przy ważnych newsach", noc: "w ewaluacji tak, w funded tylko z dodatkiem Swing (+10% ceny)", nieakt: "konto zamyka się po 30 dniach bez zamkniętej transakcji",
+    plany: [
+      { nazwa: "2-Step Standard", zwrot: "Z czwartą wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "3 na fazę", szybka: false, split: "60–100%",
+        wyplata: "Co tydzień (60% zysku), co 14 dni (80%) albo na żądanie (100%, wtedy konsystencja 35%)",
+        uwaga: "Jest też tańsza wersja z limitem dziennym 3%, bez minimum dni, np. 50K za 288 USD.",
+        celPct: [8, 5], ddPct: 10, dzienPct: 5,
+        konta: [ { r: 5000, cena: 39 }, { r: 10000, cena: 72 }, { r: 25000, cena: 195 }, { r: 50000, cena: 349 }, { r: 100000, cena: 652 } ] },
+      { nazwa: "2-Step Pro", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–100%",
+        wyplata: "Co tydzień (80% zysku) albo na żądanie (100%, wtedy konsystencja 35%)",
+        uwaga: "Opłata nie podlega zwrotowi.",
+        celPct: [6, 6], ddPct: 6, dzienPct: 3,
+        konta: [ { r: 5000, cena: 29 }, { r: 10000, cena: 55 }, { r: 25000, cena: 145 }, { r: 50000, cena: 249 }, { r: 100000, cena: 466 }, { r: 200000, cena: 919 } ] },
+      { nazwa: "2-Step Flex", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "1 na fazę", szybka: false, split: "80–100%",
+        wyplata: "Co 14 dni (80 lub 95% zysku) albo na żądanie (100%, wtedy konsystencja 35%)",
+        uwaga: "Podział 80 lub 95% wybierasz przy zakupie. Przy 95% potrzebujesz 3 dni z zyskiem na fazę. Opłata nie podlega zwrotowi.",
+        celPct: [10, 8], ddPct: 12, dzienPct: 4,
+        konta: [ { r: 5000, cena: 35 }, { r: 10000, cena: 64 }, { r: 25000, cena: 175 }, { r: 50000, cena: 299 }, { r: 100000, cena: 555 } ] },
+      { nazwa: "1-Step Flex", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–100%",
+        wyplata: "Co 14 dni (80% zysku) albo na żądanie (100%, wtedy konsystencja 35%)",
+        uwaga: "Jest też tańsza wersja z limitem dziennym 2%, np. 50K za 269 USD. Opłata nie podlega zwrotowi.",
+        celPct: [12], ddPct: 12, dzienPct: 3,
+        konta: [ { r: 5000, cena: 74 }, { r: 10000, cena: 111 }, { r: 25000, cena: 255 }, { r: 50000, cena: 353 }, { r: 100000, cena: 666 } ] },
+      { nazwa: "1-Step Labs", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Firma nie podaje", konsFunded: false, minDni: "0", szybka: true, split: "85%",
+        noc: "w ewaluacji tak, w funded nie",
+        wyplata: "Codziennie po zysku 3%, limit 1 000 USD na wniosek",
+        uwaga: "Eksperymentalna oferta, tylko konto 100K. Limit dzienny to zaledwie 1%, a drawdown przestaje się przesuwać na saldzie startowym.",
+        celPct: [5], ddPct: 3, dzienPct: 1,
+        konta: [ { r: 100000, cena: 99 } ] },
+      { nazwa: "Zero", newsy: "zakaz handlu i trzymania pozycji 10 minut przed i po ważnym newsie", noc: "tak, ale nie przez weekend", dd: "trailing", ddOpis: "Trailing od equity, w ciągu dnia", kons: "– / 15%", konsFunded: true, minDni: "–", szybka: false, split: "95%",
+        wyplata: "Co 14 dni, po 7 dniach z zyskiem min. 0,25%. Pierwsze 3% zysku zostaje jako bufor",
+        uwaga: "Konto od razu funded, bez ewaluacji. Strata na otwartych pozycjach nie może przekroczyć 1% konta. Opłata nie podlega zwrotowi.",
+        celPct: [], ddPct: 5, dzienPct: 3,
+        konta: [ { r: 5000, cena: 60 }, { r: 10000, cena: 88 }, { r: 25000, cena: 188 }, { r: 50000, cena: 244 }, { r: 100000, cena: 444 }, { r: 200000, cena: 888 } ] }
+    ]
+  },
+  {
+    nazwa: "Maven", logo: "assets/logos/maven.png", kat: "cfd", typ: "CFD",
+    instrumenty: "CFD: ok. 39 par walutowych, 15 indeksów, 17 surowców i metali, BTC i ETH", rynki: ["Forex", "Indeksy", "Surowce", "Metale", "Krypto"],
+    wyplata: "Co 10 dni roboczych", metoda: "Rise, USDT (BSC) lub USDC (ERC-20)",
+    plusy: "Bardzo tanie konta, zwrot opłaty z trzecią wypłatą, pozycje przez weekend", minusy: "Limit wypłat 10 000 USD na 30 dni w większości planów, pierwsza wypłata po 10 dniach roboczych",
+    trustpilot: "https://www.trustpilot.com/review/maventrading.com",
+    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://maventrading.com",
+    promoKod: "DIAMOND", promoWar: "Firma nie podaje daty końca.",
+    newsy: "bez otwierania i zamykania pozycji 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "min. 1 transakcja co 30 dni", inne: "min. 50% transakcji musi trwać co najmniej 60 sekund",
+    plany: [
+      { nazwa: "Standard 2-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "3 dni z zyskiem na fazę", szybka: false, split: "80–90%",
+        wyplata: "Co 10 dni roboczych, od 20 USD zysku, limit 10 000 USD na 30 dni",
+        uwaga: "Dzień z zyskiem to min. 0,5% konta. Podział 90% to płatny dodatek.",
+        celPct: [8, 5], ddPct: 8, dzienPct: 4,
+        konta: [ { r: 2000, cena: 19, promo: 18.05 }, { r: 5000, cena: 22, promo: 21 }, { r: 10000, cena: 44, promo: 42 }, { r: 20000, cena: 88, promo: 84 }, { r: 50000, cena: 220, promo: 209 }, { r: 100000, cena: 440, promo: 418 } ] },
+      { nazwa: "Omo 2-Step", promoKod: "OMO", zwrot: "Z trzecią wypłatą", limitDni: 180, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "4 dni z zyskiem na fazę", szybka: false, split: "80%",
+        newsy: "w ewaluacji bez ograniczeń, w funded zysk z jednego newsa liczy się do 0,5% konta", inne: "każda transakcja musi trwać co najmniej 150 sekund",
+        wyplata: "Co 10 dni roboczych, pierwsza do 6% konta, druga do 8%, kolejne bez limitu",
+        uwaga: "Na obie fazy masz razem 180 dni. Dzień z zyskiem to min. 0,5% konta.",
+        celPct: [6, 8], ddPct: 8, dzienPct: 4,
+        konta: [ { r: 2000, cena: 19, promo: 9 }, { r: 5000, cena: 32, promo: 15 }, { r: 10000, cena: 62, promo: 38 }, { r: 20000, cena: 122, promo: 74 }, { r: 50000, cena: 238, promo: 143 }, { r: 100000, cena: 472, promo: 284 } ] },
+      { nazwa: "Standard 1-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing od equity, w ciągu dnia", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–90%",
+        wyplata: "Co 10 dni roboczych, od 20 USD zysku, limit 10 000 USD na 30 dni",
+        uwaga: "Drawdown liczy się od najwyższego equity, także od niezrealizowanego zysku. Podział 90% to płatny dodatek.",
+        celPct: [8], ddPct: 5, dzienPct: 3,
+        konta: [ { r: 2000, cena: 15, promo: 14.25 }, { r: 5000, cena: 19, promo: 18.05 }, { r: 10000, cena: 37, promo: 36 }, { r: 20000, cena: 68, promo: 65 }, { r: 50000, cena: 170, promo: 162 }, { r: 100000, cena: 380, promo: 361 } ] },
+      { nazwa: "Static 1-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80%",
+        wyplata: "Co 10 dni roboczych, pierwsza do 6% konta, druga do 8%, kolejne bez limitu",
+        celPct: [10], ddPct: 5, dzienPct: 3,
+        konta: [ { r: 2000, cena: 24, promo: 23 }, { r: 5000, cena: 29, promo: 28 }, { r: 10000, cena: 58, promo: 56 }, { r: 20000, cena: 109, promo: 104 }, { r: 50000, cena: 259, promo: 247 }, { r: 100000, cena: 540, promo: 513 } ] },
+      { nazwa: "Standard 3-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–90%",
+        wyplata: "Co 10 dni roboczych, od 20 USD zysku, limit 10 000 USD na 30 dni",
+        uwaga: "Trzy fazy po 3%, ale na całe konto masz tylko 3% drawdownu. Podział 90% to płatny dodatek.",
+        celPct: [3, 3, 3], ddPct: 3, dzienPct: 2,
+        konta: [ { r: 2000, cena: 13, promo: 12.35 }, { r: 5000, cena: 17, promo: 16.15 }, { r: 10000, cena: 38, promo: 37 }, { r: 20000, cena: 76, promo: 73 }, { r: 50000, cena: 190, promo: 181 }, { r: 100000, cena: 299, promo: 285 } ] },
+      { nazwa: "Instant", zwrot: "Z trzecią wypłatą", newsy: "bez ograniczeń", dd: "trailing", ddOpis: "Trailing od equity, w ciągu dnia", kons: "– / 20%", konsFunded: true, minDni: "–", szybka: false, split: "80–90%",
+        wyplata: "Co 10 dni roboczych, po zysku min. 3% konta, limit 10 000 USD na 30 dni",
+        uwaga: "Konto od razu funded, bez ewaluacji. Strata na otwartych pozycjach nie może przekroczyć 1% konta.",
+        celPct: [], ddPct: 3, dzienPct: 2,
+        konta: [ { r: 2000, cena: 15, promo: 14.25 }, { r: 5000, cena: 19, promo: 18.05 }, { r: 10000, cena: 37, promo: 36 }, { r: 20000, cena: 68, promo: 65 }, { r: 50000, cena: 170, promo: 162 }, { r: 100000, cena: 380, promo: 361 } ] }
     ]
   }
 ];
