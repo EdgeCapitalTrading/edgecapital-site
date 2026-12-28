@@ -104,8 +104,8 @@
   }
 
   function nastepny(k) {
-    if (k.status === "faza1") return k.reguly.cele.length > 1 ? ["faza2", "Faza 1 zaliczona"] : ["funded", "Ewaluacja zaliczona"];
-    if (k.status === "faza2") return ["funded", "Faza 2 zaliczona"];
+    if (k.status === "faza1") return k.reguly.cele.length > 1 ? ["faza2", "Etap 1 zaliczony"] : ["funded", "Ewaluacja zaliczona"];
+    if (k.status === "faza2") return ["funded", "Etap 2 zaliczony"];
     if (k.status === "funded") return ["zakonczone", "Zakończ konto"];
     return null;
   }
@@ -308,7 +308,7 @@
   $("fKonto").addEventListener("submit", function (e) {
     e.preventDefault();
     var w = wybor(), inna = !w.f, data = $("kfStart").value;
-    var l = liczby("fKonto", [["kfRozmiarT", "Wielkość konta"], ["kfCena", "Cena"], ["kfCel1", "Cel, faza 1"], ["kfCel2", "Cel, faza 2"], ["kfDd", "Max drawdown"], ["kfDzien", "Limit dzienny"]]);
+    var l = liczby("fKonto", [["kfRozmiarT", "Wielkość konta"], ["kfCena", "Cena"], ["kfCel1", "Cel, etap 1"], ["kfCel2", "Cel, etap 2"], ["kfDd", "Max drawdown"], ["kfDzien", "Limit dzienny"]]);
     if (!l) return;
     if (inna && !$("kfInna").value.trim()) { bladForm("fKonto", "Podaj nazwę firmy."); $("kfInna").focus(); return; }
     var bd = sprawdzDate(data);
@@ -327,7 +327,7 @@
     k.nazwa = $("kfNazwa").value.trim();
     k.platforma = $("kfPlatforma").value.trim();
     k.notatka = $("kfNotatka").value.trim();
-    // liczba faz zostaje z planu, nawet gdy kwota celu jest nieznana
+    // liczba etapów zostaje z planu, nawet gdy kwota celu jest nieznana
     var fazy = Math.max((baza.cele || []).length, l.kfCel2 ? 2 : l.kfCel1 ? 1 : 0, status === "faza2" ? 2 : status === "faza1" ? 1 : 0);
     k.reguly = {
       cele: [l.kfCel1, l.kfCel2].slice(0, fazy), dd: l.kfDd, ddTyp: $("kfDdTyp").value, dzien: l.kfDzien,

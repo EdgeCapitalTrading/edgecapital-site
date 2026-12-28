@@ -20,7 +20,7 @@
          promoMies: true (promocja obejmuje tylko pierwszy miesiąc subskrypcji)
   konto (CFD): r, cena; procenty są w planie: celPct [faza1, faza2] ([] = bez ewaluacji), ddPct, dzienPct
          (konto może nadpisać ddPct / dzienPct)
-         etapy: [5000, 10000, 15000] przy koncie = każda faza na innym saldzie (r to rozmiar w funded);
+         etapy: [5000, 10000, 15000] przy koncie = każdy etap na innym saldzie (r to rozmiar w funded);
          celPct i ddEwalPct liczą się wtedy od salda etapu, a ddPct i dzienPct od r
 
   promo: przy koncie = cena promocyjna z oficjalnej strony firmy; "cena" zostaje katalogowa.
@@ -422,7 +422,7 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
     zweryfikowano: "2026-12-28", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
     plany: [
-      { nazwa: "2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na fazę", szybka: false, skalowanie: true, split: "80–90%",
+      { nazwa: "2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na etap", szybka: false, skalowanie: true, split: "80–90%",
         uwaga: "Opłata wraca przy pierwszej wypłacie. Startujesz od 80% zysku, a 90% jest w Scaling Plan i Premium Programme. Tylko tu wybierzesz konto Swing, bez ograniczeń na newsach i w weekend.",
         promoWar: "Tylko jeśli nie masz teraz aktywnego Challenge 2-Step 100K. Bez kodu, FTMO nie podaje daty końca.",
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
@@ -446,7 +446,7 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
     zweryfikowano: "2026-12-28", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
     plany: [
-      { nazwa: "Stellar 2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na fazę", szybka: false, skalowanie: true,
+      { nazwa: "Stellar 2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na etap", szybka: false, skalowanie: true,
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
         konta: [ { r: 6000, cena: 59.99 }, { r: 15000, cena: 119.99 }, { r: 25000, cena: 199.99 }, { r: 50000, cena: 299.99 }, { r: 100000, cena: 549.99 }, { r: 200000, cena: 1099.99 } ] },
       { nazwa: "Stellar 1-Step", zwrot: "Z trzecią wypłatą (zakupy od 12 stycznia 2026)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "2", szybka: false, skalowanie: true,
@@ -465,17 +465,17 @@ window.EC_FIRMS = [
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
     zweryfikowano: "2026-12-28", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     plany: [
-      { nazwa: "High Stakes (2-Step)", zwrot: "W kredytach The5ers na kolejne konta: 10% po fazie 1, 20% po fazie 2, 70% z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na fazę", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
+      { nazwa: "High Stakes (2-Step)", zwrot: "W kredytach The5ers na kolejne konta: 10% po etapie 1, 20% po etapie 2, 70% z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
         wyplata: "Co 14 dni, od 150 USD. Limit 3 000 USD na koncie 50K i 4 000 USD na 100K",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
         uwaga: "Bez zleceń 2 minuty przed i po ważnym newsie. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
         konta: [ { r: 2500, cena: 19 }, { r: 5000, cena: 35 }, { r: 10000, cena: 69 }, { r: 25000, cena: 176 },
                  { r: 50000, cena: 249, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: 405, ddPct: 8, dzienPct: 4 } ] },
-      { nazwa: "High Stakes Classic (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na fazę", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
+      { nazwa: "High Stakes Classic (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
         wyplata: "Co 14 dni, od 150 USD. Limit 3 000 USD na koncie 50K i 4 000 USD na 100K",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
-        uwaga: "Droższa wersja High Stakes z niższym celem w pierwszej fazie. Bez zleceń 2 minuty przed i po ważnym newsie. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
+        uwaga: "Droższa wersja High Stakes z niższym celem w pierwszym etapie. Bez zleceń 2 minuty przed i po ważnym newsie. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
         konta: [ { r: 2500, cena: 22 }, { r: 5000, cena: 39 }, { r: 10000, cena: 78 }, { r: 25000, cena: 195 },
                  { r: 50000, cena: 279, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: 455, ddPct: 8, dzienPct: 4 } ] },
@@ -491,7 +491,7 @@ window.EC_FIRMS = [
         konta: [ { r: 5000, cena: 52 }, { r: 10000, cena: 98 }, { r: 20000, cena: 189 }, { r: 50000, cena: 329 } ] },
       { nazwa: "Bootcamp (3-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "0", szybka: false, skalowanie: true, split: "50–100%", limitDni: 0,
         noc: "tak, także przez weekend", nieakt: "konto zamyka się po 30 dniach bez transakcji",
-        uwaga: "Trzy fazy na mniejszych kontach, a pełny rozmiar dostajesz dopiero w funded. Drawdown to 5% konta w każdej fazie i 4% w funded. Limit dzienny działa tylko w funded i wstrzymuje handel do końca dnia. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
+        uwaga: "Trzy etapy na mniejszych kontach, a pełny rozmiar dostajesz dopiero w funded. Drawdown to 5% konta w każdym etapie i 4% w funded. Limit dzienny działa tylko w funded i wstrzymuje handel do końca dnia. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [6, 6, 6], ddEwalPct: 5, ddPct: 4, dzienPct: 3,
         konta: [ { r: 20000, etapy: [5000, 10000, 15000], cena: 22, aktywacja: 50 }, { r: 100000, etapy: [25000, 50000, 75000], cena: 95, aktywacja: 205 }, { r: 250000, etapy: [100000, 150000, 200000], cena: 225, aktywacja: 350 } ] },
       { nazwa: "Winter Plan (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, split: "80–100%", limitDni: 0,
@@ -509,7 +509,7 @@ window.EC_FIRMS = [
       { nazwa: "Summer Plan (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, skalowanie: true, split: "80%", limitDni: 0,
         wyplata: "Od 250 USD, limit 1 000 USD (50K), 2 000 USD (100K) lub 3 000 USD (200K) na wypłatę",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie",
-        uwaga: "Oferta sezonowa, wciąż w sprzedaży. Wersja z celem 8% w pierwszej fazie kosztuje 119, 199 i 399 USD. Bez zleceń 2 minuty przed i po ważnym newsie.",
+        uwaga: "Oferta sezonowa, wciąż w sprzedaży. Wersja z celem 8% w pierwszym etapie kosztuje 119, 199 i 399 USD. Bez zleceń 2 minuty przed i po ważnym newsie.",
         celPct: [10, 5], ddPct: 10, dzienPct: 3,
         konta: [ { r: 50000, cena: 99 }, { r: 100000, cena: 149 }, { r: 200000, cena: 299 } ] }
     ]
@@ -577,7 +577,7 @@ window.EC_FIRMS = [
     zweryfikowano: "2026-12-28", kod: "", rabat: "", bezKodu: true, zrodla: "niezależnych porównań z grudnia 2026, a nie materiałów firmy", link: "https://fundingpips.com",
     newsy: "w ewaluacji bez ograniczeń, w funded firma może odliczyć zysk z transakcji przy ważnych newsach", noc: "w ewaluacji tak, w funded tylko z dodatkiem Swing (+10% ceny)", nieakt: "konto zamyka się po 30 dniach bez zamkniętej transakcji",
     plany: [
-      { nazwa: "2-Step Standard", zwrot: "Z czwartą wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "3 na fazę", szybka: false, split: "60–100%",
+      { nazwa: "2-Step Standard", zwrot: "Z czwartą wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "3 na etap", szybka: false, split: "60–100%",
         wyplata: "Co tydzień (60% zysku), co 14 dni (80%) albo na żądanie (100%, wtedy konsystencja 35%)",
         uwaga: "Jest też tańsza wersja z limitem dziennym 3%, bez minimum dni, np. 50K za 288 USD.",
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
@@ -587,9 +587,9 @@ window.EC_FIRMS = [
         uwaga: "Opłata nie podlega zwrotowi.",
         celPct: [6, 6], ddPct: 6, dzienPct: 3,
         konta: [ { r: 5000, cena: 29 }, { r: 10000, cena: 55 }, { r: 25000, cena: 145 }, { r: 50000, cena: 249 }, { r: 100000, cena: 466 }, { r: 200000, cena: 919 } ] },
-      { nazwa: "2-Step Flex", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "1 na fazę", szybka: false, split: "80–100%",
+      { nazwa: "2-Step Flex", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "1 na etap", szybka: false, split: "80–100%",
         wyplata: "Co 14 dni (80 lub 95% zysku) albo na żądanie (100%, wtedy konsystencja 35%)",
-        uwaga: "Podział 80 lub 95% wybierasz przy zakupie. Przy 95% potrzebujesz 3 dni z zyskiem na fazę. Opłata nie podlega zwrotowi.",
+        uwaga: "Podział 80 lub 95% wybierasz przy zakupie. Przy 95% potrzebujesz 3 dni z zyskiem na etap. Opłata nie podlega zwrotowi.",
         celPct: [10, 8], ddPct: 12, dzienPct: 4,
         konta: [ { r: 5000, cena: 35 }, { r: 10000, cena: 64 }, { r: 25000, cena: 175 }, { r: 50000, cena: 299 }, { r: 100000, cena: 555 } ] },
       { nazwa: "1-Step Flex", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–100%",
@@ -620,15 +620,15 @@ window.EC_FIRMS = [
     promoKod: "DIAMOND", promoWar: "Firma nie podaje daty końca.",
     newsy: "bez otwierania i zamykania pozycji 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "min. 1 transakcja co 30 dni", inne: "min. 50% transakcji musi trwać co najmniej 60 sekund",
     plany: [
-      { nazwa: "Standard 2-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "3 dni z zyskiem na fazę", szybka: false, split: "80–90%",
+      { nazwa: "Standard 2-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, split: "80–90%",
         wyplata: "Co 10 dni roboczych, od 20 USD zysku, limit 10 000 USD na 30 dni",
         uwaga: "Dzień z zyskiem to min. 0,5% konta. Podział 90% to płatny dodatek.",
         celPct: [8, 5], ddPct: 8, dzienPct: 4,
         konta: [ { r: 2000, cena: 19, promo: 18.05 }, { r: 5000, cena: 22, promo: 21 }, { r: 10000, cena: 44, promo: 42 }, { r: 20000, cena: 88, promo: 84 }, { r: 50000, cena: 220, promo: 209 }, { r: 100000, cena: 440, promo: 418 } ] },
-      { nazwa: "Omo 2-Step", promoKod: "OMO", zwrot: "Z trzecią wypłatą", limitDni: 180, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "4 dni z zyskiem na fazę", szybka: false, split: "80%",
+      { nazwa: "Omo 2-Step", promoKod: "OMO", zwrot: "Z trzecią wypłatą", limitDni: 180, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "4 dni z zyskiem na etap", szybka: false, split: "80%",
         newsy: "w ewaluacji bez ograniczeń, w funded zysk z jednego newsa liczy się do 0,5% konta", inne: "każda transakcja musi trwać co najmniej 150 sekund",
         wyplata: "Co 10 dni roboczych, pierwsza do 6% konta, druga do 8%, kolejne bez limitu",
-        uwaga: "Na obie fazy masz razem 180 dni. Dzień z zyskiem to min. 0,5% konta.",
+        uwaga: "Na oba etapy masz razem 180 dni. Dzień z zyskiem to min. 0,5% konta.",
         celPct: [6, 8], ddPct: 8, dzienPct: 4,
         konta: [ { r: 2000, cena: 19, promo: 9 }, { r: 5000, cena: 32, promo: 15 }, { r: 10000, cena: 62, promo: 38 }, { r: 20000, cena: 122, promo: 74 }, { r: 50000, cena: 238, promo: 143 }, { r: 100000, cena: 472, promo: 284 } ] },
       { nazwa: "Standard 1-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing od equity, w ciągu dnia", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–90%",
@@ -642,7 +642,7 @@ window.EC_FIRMS = [
         konta: [ { r: 2000, cena: 24, promo: 23 }, { r: 5000, cena: 29, promo: 28 }, { r: 10000, cena: 58, promo: 56 }, { r: 20000, cena: 109, promo: 104 }, { r: 50000, cena: 259, promo: 247 }, { r: 100000, cena: 540, promo: 513 } ] },
       { nazwa: "Standard 3-Step", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: false, split: "80–90%",
         wyplata: "Co 10 dni roboczych, od 20 USD zysku, limit 10 000 USD na 30 dni",
-        uwaga: "Trzy fazy po 3%, ale na całe konto masz tylko 3% drawdownu. Podział 90% to płatny dodatek.",
+        uwaga: "Trzy etapy po 3%, ale na całe konto masz tylko 3% drawdownu. Podział 90% to płatny dodatek.",
         celPct: [3, 3, 3], ddPct: 3, dzienPct: 2,
         konta: [ { r: 2000, cena: 13, promo: 12.35 }, { r: 5000, cena: 17, promo: 16.15 }, { r: 10000, cena: 38, promo: 37 }, { r: 20000, cena: 76, promo: 73 }, { r: 50000, cena: 190, promo: 181 }, { r: 100000, cena: 299, promo: 285 } ] },
       { nazwa: "Instant", zwrot: "Z trzecią wypłatą", newsy: "bez ograniczeń", dd: "trailing", ddOpis: "Trailing od equity, w ciągu dnia", kons: "– / 20%", konsFunded: true, minDni: "–", szybka: false, split: "80–90%",
@@ -668,11 +668,11 @@ window.EC_mies = function (p, a) { return !p.abonament ? "" : p.promoMies && a.p
 // opłata aktywacyjna po zaliczeniu w USD (0 = brak); katalogowa = bez promocji
 // czy firma podaje, że w funded nie ma konsystencji (false także wtedy, gdy nie wiadomo)
 window.EC_bezKons = function (p) { return !p.konsFunded && !!p.kons && !/brak danych|nie podaje/i.test(p.kons); };
-// cele zysku kolejnych faz w USD (CFD); etapy = każda faza ma własne saldo
+// cele zysku kolejnych etapów w USD (CFD); etapy = każdy etap ma własne saldo
 window.EC_cele = function (p, a) {
   return p.celPct.map(function (x, i) { return (a.etapy ? a.etapy[i] : a.r) * x / 100; });
 };
-// drawdown w kolejnych fazach w USD, gdy każda faza ma własne saldo; inaczej null
+// drawdown w kolejnych etapach w USD, gdy każdy etap ma własne saldo; inaczej null
 window.EC_ddEtapy = function (p, a) {
   return a.etapy ? a.etapy.map(function (e) { return e * p.ddEwalPct / 100; }) : null;
 };

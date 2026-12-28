@@ -36,7 +36,7 @@
   var RYNKI = [["futures", "Futures"], ["cfd", "Forex i CFD"], ["perps", "Perps"]];
   var rynekPlanu = function (f, p) { return p.rynek || rynekFirmy(f); };
   var rynekFirmy = function (f) { return /Futures/.test(f.typ) ? "futures" : /CFD/.test(f.typ) ? "cfd" : /bezterminow/i.test(f.typ) ? "perps" : ""; };
-  // konto do symulacji: futures mają cel i drawdown w USD, CFD i perps w % (bierzemy pierwszą fazę)
+  // konto do symulacji: futures mają cel i drawdown w USD, CFD i perps w % (bierzemy pierwszy etap)
   function konto(p, a) {
     if (a.cena == null) return null;
     if (typeof a.cel === "number" && typeof a.dd === "number") return a.cele ? a : (a.cele = [a.cel], a);
@@ -89,7 +89,7 @@
   // generator liczb losowych z ziarnem (mulberry32)
   function los(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  // kolejne fazy: po celu fazy 1 saldo i limit startują od nowa z celem fazy 2
+  // kolejne etapy: po celu etapu 1 saldo i limit startują od nowa z celem etapu 2
   function przebieg(z, ryzyko) {
     var r = los(z), cele = o.a.cele, fz = 0, s = 0, szczyt = 0, limit = -o.a.dd, p = [{ s: s, l: limit, f: 0 }], wynik = "";
     for (var i = 1; i <= DNI * NA_DZIEN && !wynik; i++) {
@@ -108,7 +108,7 @@
     var P = W0.slice(st).filter(function (q) { return q.f === fz; }), n = P.length - 1, i = Math.min(n, i0 - st), tel = W < 820, cel = o.a.cele[fz];
     var g = tel ? gora : H * 0.17, Y = function (v) { return g + (cel - v) / (cel + o.a.dd) * (dol - g); };
     var x0 = tel ? 0 : lewa, zakres = Math.max(24, i * 1.02), X = function (j) { return x0 + (W * (tel ? 0.82 : 0.86) - x0) * j / zakres; };
-    var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j, fazy = o.a.cele.length, zal = i >= n && st + n < n0; // zal: faza zaliczona, dalej jest kolejna
+    var f = Math.floor(i), A = P[f], B = P[Math.min(n, f + 1)], s = A.s + (B.s - A.s) * (i - f), xx = X(i), j, fazy = o.a.cele.length, zal = i >= n && st + n < n0; // zal: etap zaliczony, dalej jest kolejny
     x.clearRect(0, 0, W, H);
     x.fillStyle = "#fff"; x.fillRect(x0, Y(cel) - 3, W - x0, 3);
     x.beginPath(); x.moveTo(0, H); var y0 = tel ? Y(P[0].l) : Math.max(Y(P[0].l), tekst); x.lineTo(0, y0); if (!tel) { x.lineTo(x0, y0); x.lineTo(x0, Y(P[0].l)); }
@@ -118,14 +118,14 @@
     x.strokeStyle = "#fff"; x.lineWidth = tel ? 4 : 6; x.lineJoin = x.lineCap = "round"; x.stroke();
     x.beginPath(); x.arc(xx, Y(s), tel ? 9 : 13, 0, 7); x.fillStyle = i < n ? "#0b1f3a" : zal || bieg.wynik === "cel" ? "#34d399" : bieg.wynik ? "#ff7a6b" : "#0b1f3a"; x.fill(); x.lineWidth = 4; x.stroke();
     x.font = '600 15px "Instrument Sans",sans-serif'; x.fillStyle = "#fff"; x.textAlign = "right";
-    x.fillText((fazy > 1 ? "Faza " + (fz + 1) + ": cel " : "Cel zysku ") + usd(cel), W - 18, Y(cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
+    x.fillText((fazy > 1 ? "Etap " + (fz + 1) + ": cel " : "Cel zysku ") + usd(cel), W - 18, Y(cel) - 12); x.fillText("Limit straty", W - 18, Y(A.l) + 24);
     var koniec = i0 >= n0, d = Math.max(1, Math.ceil((i0 - fz) / NA_DZIEN)), akt = window.EC_aktywacja(o.p, o.a), cena = kwota(o.f, o.a.promo != null ? o.a.promo : o.a.cena);
     $("wStan").textContent = koniec && bieg.wynik === "cel" ? "Zaliczone w " + d + ". dniu" : koniec && bieg.wynik === "strata" ? "Konto stracone w " + d + ". dniu" : (Math.round(s) < 0 ? "−" : "+") + usd(Math.abs(Math.round(s)));
-    $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : (fazy > 1 ? "Faza " + (fz + 1) + ", dzień " : "Dzień ") + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
-    if (zal) { $("wStan").textContent = "Faza " + (fz + 1) + " zaliczona"; $("wOpis").textContent = "w " + d + ". dniu, teraz faza " + (fz + 2); }
+    $("wOpis").textContent = koniec && bieg.wynik ? "Koszt podejścia: " + cena + (bieg.wynik === "cel" && akt ? " i " + usd(akt) + " aktywacji" : "") : (fazy > 1 ? "Etap " + (fz + 1) + ", dzień " : "Dzień ") + d + ", do limitu zostało " + usd(Math.max(0, Math.round(s - A.l)));
+    if (zal) { $("wStan").textContent = "Etap " + (fz + 1) + " zaliczony"; $("wOpis").textContent = "w " + d + ". dniu, teraz etap " + (fz + 2); }
     return koniec;
   }
-  // po zaliczonej fazie wykres zatrzymuje się na chwilę z zielonym kółkiem
+  // po zaliczonym etapie wykres zatrzymuje się na chwilę z zielonym kółkiem
   function klatka(t) {
     raf = 0; if (!t0) t0 = t;
     var k = (t - t0) / 90, P = bieg.p, PAUZA = 10;
@@ -142,7 +142,7 @@
     for (var i = 0; i < PROBY; i++) ok += przebieg(i * 7919 + 1, ryzyko).wynik === "cel";
     $("wSzanse").textContent = "Przy tych ustawieniach cel osiąga około " + Math.round(ok / PROBY * 100) + " na 100 symulacji.";
     $("wRyzykoT").textContent = "Ryzyko na transakcję: " + usd(ryzyko);
-    $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.cele.length > 1 ? ", " + o.a.cele.length + " fazy" : "");
+    $("wKonto").textContent = o.f.nazwa + " " + o.p.nazwa.replace(/ \(\d-Step\)/, "") + ", " + kSize(o.a.r) + (o.a.cele.length > 1 ? ", " + o.a.cele.length + " etapy" : "");
     $("wKonto").title = $("wKonto").textContent;
     promo();
     $("wKons").textContent = konsTxt(o.p.kons);
