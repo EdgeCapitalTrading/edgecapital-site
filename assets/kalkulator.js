@@ -104,7 +104,7 @@
       ["Max drawdown", usd(a.dd), p.ddOpis],
       ["Limit dzienny", dzien, ""],
       ["Limit kontraktów", p.tylkoMikro ? a.kontr * 10 + " mikro" : a.kontr + " mini", p.tylkoMikro ? "tylko mikro" : "albo " + a.kontr * 10 + " mikro"],
-      ["Cena", a.cena == null ? "u firmy" : usd(cena(a)), a.cena == null ? "" : p.abonament ? "miesięcznie" : a.promo != null ? "z kodem " + p.promoKod : "katalogowa"]
+      ["Cena", a.cena == null ? "u firmy" : usd(cena(a)), a.cena == null ? "" : a.promo != null ? "z kodem " + (p.promoKod || f.kod) + (p.promoMies ? ", pierwszy miesiąc" : "") : p.abonament ? "miesięcznie" : "katalogowa"]
     ];
     $("kFakty").innerHTML = fakty.map(function (x) {
       return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</dd></div>";
@@ -199,7 +199,7 @@
         if (eod) prog = Math.max(prog, Math.min(saldo - a.dd, 0));
       }
       if (!koniec && d >= maxDni) poCzasie++;
-      oplaty += p.abonament ? c * Math.ceil(d / 21) : c;
+      oplaty += p.abonament ? c + (p.promoMies ? a.cena : c) * (Math.ceil(d / 21) - 1) : c;
     }
     return { p: zal / proby, poCzasie: poCzasie / proby, tr: zal ? tr / zal : 0, dni: zal ? dni / zal : 0,
       koszt: c != null && zal ? oplaty / zal + window.EC_aktywacja(p, a) : null };

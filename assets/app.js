@@ -215,7 +215,7 @@
   // wiersz firmy, widoczny zawsze; szczegóły rozwijają się pod nim
   function wiersz(f, p, a, v, otwarta) {
     var akt = window.EC_aktywacja(p, a), pr = promoSkrot(f, p, a), key = f.nazwa + "|" + p.nazwa + "|" + a.r, on = cmpHas(key);
-    var opis = [a.promo != null ? "zamiast " + kwota(f, a.cena) : "", p.abonament ? "co miesiąc" : "", akt ? "+ " + usd(akt) + " aktywacji" : ""].filter(Boolean).join(", ");
+    var opis = [a.promo != null ? "zamiast " + kwota(f, a.cena) : "", p.abonament ? (p.promoMies && a.promo != null ? "tylko pierwszy miesiąc" : "co miesiąc") : "", akt ? "+ " + usd(akt) + " aktywacji" : ""].filter(Boolean).join(", ");
     return '<div class="wiersz"><div class="kto">' + logo(f) + "<div><h3>" + esc(f.nazwa) + "</h3><p>" + esc(p.nazwa) + ", " + kSize(a.r) + "</p></div></div>" +
       pasek(p, a, v) +
       '<div class="cen"><b>' + (a.cena != null ? cenaTxt(f, a) : "<small>Cena u firmy</small>") + "</b>" + (opis ? "<span>" + esc(opis) + "</span>" : "") + (pr ? '<span class="pr">' + esc(pr) + "</span>" : "") + (p.zwrot ? '<span class="zw" title="' + esc(p.zwrot) + '">+ zwrot opłaty</span>' : "") + "</div>" +
@@ -262,7 +262,7 @@
       if (q.promo != null) price += '<button type="button" class="promobox" data-promo="' + q.r + '"><b>Promocja: konto ' + kSize(q.r) + " za " + cenaTxt(f, q) + "</b><span><s>" + kwota(f, q.cena) + "</s> −" + rabatPct(q) + "% · zobacz warunki</span></button>";
     });
     var k = per1k(f, p, a);
-    var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (window.EC_aktywacja(p, a) ? ", z aktywacją" : "") + (p.abonament ? " (miesięcznie)" : "") + "</p>" : "";
+    var per = k != null ? '<p class="per"><b>' + usd(Math.round(k)) + "</b> za każde 1 000 USD drawdownu" + (window.EC_aktywacja(p, a) ? ", z aktywacją" : "") + (p.abonament ? (p.promoMies && a.promo != null ? " (pierwszy miesiąc)" : " (miesięcznie)") : "") + "</p>" : "";
     var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
     if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
@@ -414,7 +414,7 @@
   function renderCmpTable() {
     var cols = cmp.map(cmpFind).filter(Boolean);
     var rows = [
-      ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.a.promo != null ? " (promocja, katalogowo " + kwota(c.f, c.a.cena) + ")" : "") + (c.p.abonament ? " / mies." : "") : "u firmy"; }],
+      ["Cena", function (c) { return c.a.cena != null ? cenaTxt(c.f, c.a) + (c.a.promo != null ? " (promocja, katalogowo " + kwota(c.f, c.a.cena) + ")" : "") + window.EC_mies(c.p, c.a) : "u firmy"; }],
       ["Aktywacja", function (c) { var k = window.EC_aktywacja(c.p, c.a); return k ? usd(k) : "brak"; }],
       ["Koszt za 1 000 USD DD", function (c) { var k = per1k(c.f, c.p, c.a); return k != null ? usd(Math.round(k)) : "–"; }, true],
       ["Cel zysku / drawdown", function (c) { var r = celDd(c.p, c.a); return r ? celDdTxt(r) : "–"; }],

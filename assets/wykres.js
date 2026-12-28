@@ -168,7 +168,7 @@
     var f = o.f, a = o.a;
     $("wDok").setAttribute("data-firm", f.nazwa);
     $("wPromo").innerHTML = (o === lista.naj ? '<span class="w-naj">Najlepsza promocja teraz</span> ' : o === lista.tani ? '<span class="w-naj">Najniższy koszt teraz</span> ' : "") +
-      (a.promo != null ? "<b>" + kwota(f, a.promo) + "</b> <s>" + kwota(f, a.cena) + "</s>" : "<b>" + kwota(f, a.cena) + "</b>") + (o.p.abonament ? " / mies." : "");
+      (a.promo != null ? "<b>" + kwota(f, a.promo) + "</b> <s>" + kwota(f, a.cena) + "</s>" : "<b>" + kwota(f, a.cena) + "</b>") + window.EC_mies(o.p, a);
     $("wSprawdz").href = "opinie/" + f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html";
   }
   function przyciski() {
