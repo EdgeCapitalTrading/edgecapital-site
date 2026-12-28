@@ -467,7 +467,7 @@
     var show = view.account !== "all" && view.account !== "none" ? accs.filter(function (a) { return a.id === view.account; }) : accs;
     box.innerHTML = '<div class="ej-grid2">' + show.map(function (a) {
       var e = evaluate(a), r = e.rules;
-      var head = '<div class="ej-card-h"><h3>' + esc(a.nazwa) + '</h3><span class="ej-pill">' + esc({ faza1: "Faza 1", faza2: "Faza 2", funded: "Funded", stracone: "Stracone", zakonczone: "Zakończone" }[a.status] || a.status) + "</span></div>" +
+      var head = '<div class="ej-card-h"><h3>' + esc(a.nazwa) + '</h3><span class="ej-pill">' + esc({ faza1: "Etap 1", faza2: "Etap 2", funded: "Funded", stracone: "Stracone", zakonczone: "Zakończone" }[a.status] || a.status) + "</span></div>" +
         '<p class="small muted">' + esc(a.firma + " " + a.plan + " · " + usd0(a.r)) + (a.start ? " · od " + fmtDate(a.start) : "") + (a.zrodlo === "menedzer" ? " · z menedżera kont" : "") + "</p>";
       if (!r) return '<div class="panel ej-card">' + head + '<p class="small ej-warn">Nie znaleźliśmy reguł tego planu w bazie porównywarki. Statystyki konta zobaczysz na pulpicie po wybraniu go z listy.</p></div>';
       var verdict, vcls;

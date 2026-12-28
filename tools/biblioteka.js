@@ -88,7 +88,7 @@ module.exports = [
   opis: "Co oznacza minimalna liczba dni handlowych w challenge'u prop firmy, co liczy się jako dzień i czy warto wybierać konta bez tego wymogu.",
   powiazane: ["jak-dziala-prop-firma", "regula-konsystencji", "dzienny-limit-straty"],
   html: `
-<p>Część firm wymaga, żeby ewaluacja trwała co najmniej kilka dni handlowych, np. <b>4 dni na fazę</b>. Nawet jeśli cel zysku osiągniesz pierwszego dnia, musisz otworzyć transakcję w kolejnych dniach, żeby zaliczyć fazę.</p>
+<p>Część firm wymaga, żeby ewaluacja trwała co najmniej kilka dni handlowych, np. <b>4 dni na etap</b>. Nawet jeśli cel zysku osiągniesz pierwszego dnia, musisz otworzyć transakcję w kolejnych dniach, żeby zaliczyć etap.</p>
 <h2>Co liczy się jako dzień?</h2>
 <p>Zwykle dzień, w którym otworzyłeś co najmniej jedną transakcję. Część firm futures liczy tylko <b>dni z minimalnym zyskiem</b>, np. 150 USD. To ważne przy wypłatach w funded, gdzie „dni kwalifikujące” są warunkiem wypłaty.</p>
 <h2>Czy brak minimum jest lepszy?</h2>
@@ -230,13 +230,13 @@ module.exports = [
 module.exports.slowniczek = [
   ["Challenge / ewaluacja", "Płatny test, w którym musisz osiągnąć cel zysku bez łamania reguł.", "jak-dziala-prop-firma"],
   ["Konto funded", "Konto po zaliczonej ewaluacji, z którego możesz wypłacać zysk.", "jak-dziala-prop-firma"],
-  ["Cel zysku (profit target)", "Zysk, który musisz osiągnąć, żeby zaliczyć fazę.", "jak-dziala-prop-firma"],
+  ["Cel zysku (profit target)", "Zysk, który musisz osiągnąć, żeby zaliczyć etap.", "jak-dziala-prop-firma"],
   ["Max drawdown", "Granica straty całego konta. Jej przekroczenie kończy konto.", "drawdown-statyczny-trailing"],
   ["Drawdown statyczny", "Granica straty liczona od salda startowego, nie przesuwa się.", "drawdown-statyczny-trailing"],
   ["Trailing drawdown", "Granica straty, która podnosi się za Twoim najwyższym saldem lub equity.", "drawdown-statyczny-trailing"],
   ["Limit dzienny (daily loss)", "Maksymalna strata jednego dnia.", "dzienny-limit-straty"],
   ["Konsystencja", "Limit udziału najlepszego dnia w całym zysku.", "regula-konsystencji"],
-  ["Min. dni handlu", "Najmniejsza liczba dni z transakcją potrzebna do zaliczenia fazy.", "minimalna-liczba-dni"],
+  ["Min. dni handlu", "Najmniejsza liczba dni z transakcją potrzebna do zaliczenia etapu.", "minimalna-liczba-dni"],
   ["Podział zysku (profit split)", "Procent zysku, który dostajesz przy wypłacie.", "wyplaty-z-prop-firmy"],
   ["Reset", "Ponowne rozpoczęcie ewaluacji po złamaniu reguły, za niższą opłatą.", "koszt-resetu-i-aktywacji"],
   ["Opłata aktywacyjna", "Opłata za uruchomienie konta funded po zaliczeniu testu.", "koszt-resetu-i-aktywacji"],

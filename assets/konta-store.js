@@ -16,7 +16,7 @@
     status    "faza1" | "faza2" | "funded" | "stracone" | "zakonczone"
     historia  [{ status, data }] od najstarszego; ostatni wpis = obecny status
     reguly    kopia z chwili dodania (firmy zmieniają reguły), użytkownik może ją poprawić:
-              { cele: [USD|null, ...] po jednym na fazę ([] = od razu funded), dd: USD|null,
+              { cele: [USD|null, ...] po jednym na etap ([] = od razu funded), dd: USD|null,
                 ddTyp: "statyczny"|"trailing", ddOpis, dzien: USD|null, minDni: tekst, kons: tekst, konsFunded: bool }
     koszty    [{ id, data, typ, kwota, waluta, kurs, kursUsd, notatka }]  typ: klucz z TYPY
     wyplaty   [{ id, data, kwota, waluta, kurs, kursUsd, notatka }]       kwota, która trafiła do tradera (po podziale)
@@ -29,7 +29,7 @@
 (function (root) {
   "use strict";
   var KLUCZ = "ec.konta.v1", WERSJA = 1;
-  var STATUSY = { faza1: "Faza 1", faza2: "Faza 2", funded: "Funded", stracone: "Stracone", zakonczone: "Zakończone" };
+  var STATUSY = { faza1: "Etap 1", faza2: "Etap 2", funded: "Funded", stracone: "Stracone", zakonczone: "Zakończone" };
   var TYPY = { challenge: "Challenge", reset: "Reset", aktywacja: "Aktywacja", abonament: "Abonament", inne: "Inne" };
   var WALUTY = ["USD", "EUR", "PLN"];
   var sluchacze = [];
@@ -172,7 +172,7 @@
       minDni: p.minDni || "", kons: p.kons || "", konsFunded: !!p.konsFunded
     };
   }
-  // cel zysku w obecnej fazie (USD) albo null, gdy konto nie jest w ewaluacji lub cel jest nieznany
+  // cel zysku w obecnym etapie (USD) albo null, gdy konto nie jest w ewaluacji lub cel jest nieznany
   function celFazy(k) {
     var i = k.status === "faza1" ? 0 : k.status === "faza2" ? 1 : -1;
     return i >= 0 && k.reguly.cele[i] != null ? k.reguly.cele[i] : null;

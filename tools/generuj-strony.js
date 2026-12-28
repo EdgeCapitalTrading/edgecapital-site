@@ -25,8 +25,8 @@ function acc(p, a) {
   if (p.celPct) {
     var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct, etapy = window.EC_ddEtapy(p, a);
     return {
-      cel: window.EC_cele(p, a).map(function (x, i) { return (p.celPct.length > 1 ? "Faza " + (i + 1) + ": " : "") + usd(x); }).join("<br>") || "bez ewaluacji",
-      dd: (etapy ? etapy.map(function (x, i) { return "Faza " + (i + 1) + ": " + usd(x) + "<br>"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
+      cel: window.EC_cele(p, a).map(function (x, i) { return (p.celPct.length > 1 ? "Etap " + (i + 1) + ": " : "") + usd(x); }).join("<br>") || "bez ewaluacji",
+      dd: (etapy ? etapy.map(function (x, i) { return "Etap " + (i + 1) + ": " + usd(x) + "<br>"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100) + " (" + ddp + "%)", dzien: dzp ? usd(a.r * dzp / 100) + " (" + dzp + "%)" : "brak",
       ddNum: a.r * ddp / 100
     };
   }

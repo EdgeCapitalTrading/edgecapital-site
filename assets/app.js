@@ -75,9 +75,9 @@
       var ddp = a.ddPct != null ? a.ddPct : p.ddPct, dzp = a.dzienPct != null ? a.dzienPct : p.dzienPct;
       var two = p.celPct.length > 1, etapy = window.EC_ddEtapy(p, a);
       return {
-        cel: window.EC_cele(p, a).map(function (x, i) { return (two ? "Faza " + (i + 1) + ": " : "") + usd(x); }).join("\n") || "bez ewaluacji",
-        celSub: !p.celPct.length ? "" : a.etapy ? p.celPct[0] + "% konta w każdej fazie" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
-        dd: (etapy ? etapy.map(function (x, i) { return "Faza " + (i + 1) + ": " + usd(x) + "\n"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100),
+        cel: window.EC_cele(p, a).map(function (x, i) { return (two ? "Etap " + (i + 1) + ": " : "") + usd(x); }).join("\n") || "bez ewaluacji",
+        celSub: !p.celPct.length ? "" : a.etapy ? p.celPct[0] + "% konta w każdym etapie" : two ? p.celPct.map(function (x) { return x + "%"; }).join(" i ") + " konta" : p.celPct[0] + "% konta",
+        dd: (etapy ? etapy.map(function (x, i) { return "Etap " + (i + 1) + ": " + usd(x) + "\n"; }).join("") + "Funded: " : "") + usd(a.r * ddp / 100),
         ddSub: (etapy ? p.ddEwalPct + "%, w funded " : "") + ddp + "% · " + p.ddOpis,
         dzien: dzp ? usd(a.r * dzp / 100) : "brak", dzienSub: dzp ? dzp + "% konta" : ""
       };
@@ -126,7 +126,7 @@
     var d = ddKwota(p, a), c = cenaUsd(f, a);
     return c != null && d ? (c + window.EC_aktywacja(p, a)) / d * 1000 : null; // opłatę aktywacyjną trzeba zapłacić, więc wchodzi do kosztu
   }
-  // cel zysku jako % maksymalnego drawdownu, osobno dla każdej fazy (null = bez ewaluacji lub brak danych)
+  // cel zysku jako % maksymalnego drawdownu, osobno dla każdego etapu (null = bez ewaluacji lub brak danych)
   function celDd(p, a) {
     var d = ddKwota(p, a), fazy;
     if (!d) return null;
@@ -266,7 +266,7 @@
     var akt = window.EC_aktywacja(p, a), aktKat = window.EC_aktywacja(p, a, true);
     if (akt) per += '<p class="per">Aktywacja po zaliczeniu: <b>' + usd(akt) + "</b>" + (akt < aktKat ? " <s>" + usd(aktKat) + "</s>" : "") + "</p>";
     var cd = celDd(p, a);
-    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (" + cd.fazy.map(function (x, i) { return "faza " + (i + 1); }).join(" + ") + ", razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
+    if (cd) per += '<p class="per" title="Ile procent maksymalnego drawdownu musisz zarobić, żeby zaliczyć ewaluację. ">Cel zysku: <b>' + cd.txt + "</b> drawdownu" + (cd.fazy.length > 1 ? " (" + cd.fazy.map(function (x, i) { return "etap " + (i + 1); }).join(" + ") + ", razem " + Math.round(cd.suma) + "%)" : "") + "</p>";
     var key = f.nazwa + "|" + x.st.plan.nazwa + "|" + a.r, inCmp = cmpHas(key);
     var cmpBtn = '<button type="button" class="cmpbtn" data-cmp="' + esc(key) + '" aria-pressed="' + inCmp + '">' +
       (inCmp ? "W porównaniu" : "Porównaj") + "</button>";
