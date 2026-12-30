@@ -9,6 +9,7 @@
   var ostatnie = {};
   window.EC_licz = function (typ, firma) {
     if (!ADRES || !navigator.sendBeacon || !/(^|\.)edgecapital\.pl$/.test(location.hostname)) return;
+    try { if (localStorage.getItem("skipgc") === "t") return; } catch (e) { /* patrz odwiedziny.js */ }
     var k = typ + "|" + (firma || ""), teraz = Date.now();
     if (teraz - (ostatnie[k] || 0) < 2000) return; // podwójne kliknięcie liczymy raz
     ostatnie[k] = teraz;
