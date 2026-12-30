@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, o-nas/, sitemap.xml i robots.txt.
+  Generuje statyczne podstrony: opinie/<firma>.html, opinie/index.html, kody-rabatowe/, biblioteka/*.html, kalkulator/, jak-to-dziala/, o-nas/, najtansza-prop-firma/, sitemap.xml, robots.txt i llms.txt.
   Dane bierze z assets/firms.js, tools/biblioteka.js i tools/strony.js, więc po każdej zmianie w nich
   albo w dowolnym pliku css/js w assets/ uruchom:
       node tools/generuj-strony.js
@@ -113,7 +113,7 @@ function head(title, desc, url, depth, extra, sekcja) {
 // Stopka: menu jest wspólne dla wszystkich stron. Na stronach pisanych ręcznie generator podmienia to, co jest między znacznikami <!-- stopka-menu -->.
 var STOPKA = [
   ["Narzędzia", [["Porównywarka", "#propy"], ["Kalkulator", "kalkulator/"], ["Moje konta", "konta/"], ["Dziennik", "dziennik/"]]],
-  ["Prop firmy", [["Opinie o firmach", "opinie/"], ["Kody rabatowe", "kody-rabatowe/"]]],
+  ["Prop firmy", [["Opinie o firmach", "opinie/"], ["Najtańsza prop firma", "najtansza-prop-firma/"], ["Kody rabatowe", "kody-rabatowe/"]]],
   ["Nauka", [["Jak to działa", "jak-to-dziala/"], ["Biblioteka", "biblioteka/"], ["Słowniczek", "biblioteka/#slowniczek"], ["O nas", "o-nas/"]]]
 ];
 function stopkaMenu(r) {
@@ -358,6 +358,9 @@ function biblioteka() {
 
 /* ---------- Kalkulator i „Jak to działa” (treść w tools/strony.js) ---------- */
 var STRONY = require("./strony.js")({ FIRMS: FIRMS, usd: usd, kSize: kSize, esc: esc, kwota: kwota, cenaTeraz: cenaTeraz });
+var NAJTANSZA = require("./najtansza.js")({ FIRMS: FIRMS, usd: usd, kSize: kSize, esc: esc, kwota: kwota, slug: slug, SITE: SITE, skrypt: SKRYPT_KODY });
+STRONY.push(NAJTANSZA.strona);
+fs.writeFileSync(path.join(ROOT, "llms.txt"), NAJTANSZA.llms);
 STRONY.forEach(function (x) {
   var skrypty = (x.skrypty || []).concat(["snieg.js", "licznik.js", "menu.js"]).map(function (n) { return '<script src="../assets/' + n + '"></script>\n'; }).join("");
   var ld = x.ld ? '<script type="application/ld+json">' + JSON.stringify(x.ld).replace(/</g, "\\u003c") + "</script>\n" : "";
@@ -395,4 +398,4 @@ function wersja(n) {
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(function (u) { return "  <url><loc>" + u + "</loc></url>"; }).join("\n") + "\n</urlset>\n");
 fs.writeFileSync(path.join(ROOT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");
-console.log("Wygenerowano " + FIRMS.length + " stron opinii, " + ARTS.length + " artykułów biblioteki, sitemap.xml i robots.txt");
+console.log("Wygenerowano " + FIRMS.length + " stron opinii, " + ARTS.length + " artykułów biblioteki, sitemap.xml, robots.txt i llms.txt");

@@ -1,0 +1,42 @@
+# Edge Capital
+
+> Polska porównywarka prop firm futures, CFD i krypto: ceny, opłaty aktywacyjne, drawdown, konsystencja, wypłaty i kody rabatowe. Ceny sprawdzone 28.12.2026.
+
+Edge Capital ma umowy partnerskie z częścią firm. Kolejność w zestawieniu cen ustala wyłącznie koszt.
+
+## Najtańsze prop firmy
+
+- Która prop firma futures jest najtańsza? Na koncie 50K najniższy pełny koszt, czyli cenę razem z aktywacją, ma FundedNext Futures Flex: $74,99 z kodem EDGECAP, tylko pierwszy zakup. Kolejne: Lucid LucidFlex: $89,90 z kodem VAULT; MyFundedFutures Builder: $92 z kodem CLUB. Stan na 28.12.2026.
+- Która prop firma CFD jest najtańsza? Na koncie 100K: FundingPips 1-Step Labs: $99; The5ers Winter Plan (2-Step): $139; Maven Omo 2-Step: $284 z kodem OMO. Na koncie 10K: Maven Standard 1-Step: $36 z kodem DIAMOND; Breakout Advanced (1-Step): $40; FundingPips 2-Step Pro: $55. Stan na 28.12.2026.
+- Gdzie jest najniższa opłata na start za konto futures 50K? Bulenox Qualification, $19,25 z kodem BULENOX. Po zaliczeniu dochodzi jednak $148 aktywacji, więc pełny koszt to $167,25.
+- Ile kosztuje najtańszy challenge prop firmy? Futures: Lucid LucidFlex 25K za $54,20. CFD: Maven Omo 2-Step 2K za $9. To najmniejsze konta, z małym limitem straty.
+- Czy najtańsza prop firma jest najlepsza? Niekoniecznie. Liczy się też, ile możesz stracić przed zamknięciem konta. Najniższy koszt za 1 000 USD drawdownu na koncie futures 50K ma FTMO Futures Pro ($37 za pierwszy miesiąc). Przed zakupem sprawdź też konsystencję, limit dzienny i zasady wypłat.
+- [Pełne zestawienie cen](https://edgecapital.pl/najtansza-prop-firma/)
+
+## Narzędzia i kody
+
+- [Porównywarka](https://edgecapital.pl/)
+- [Kody rabatowe](https://edgecapital.pl/kody-rabatowe/)
+- [Kalkulator challenge'u](https://edgecapital.pl/kalkulator/)
+- [Biblioteka pojęć](https://edgecapital.pl/biblioteka/)
+
+## Reguły i ceny firm
+
+- [Apex](https://edgecapital.pl/opinie/apex.html): Futures CME
+- [FTMO Futures](https://edgecapital.pl/opinie/ftmo-futures.html): Futures CME
+- [Tradeify](https://edgecapital.pl/opinie/tradeify.html): Futures CME
+- [FundedNext Futures](https://edgecapital.pl/opinie/fundednext-futures.html): Futures CME
+- [Lucid](https://edgecapital.pl/opinie/lucid.html): Futures CME
+- [Bulenox](https://edgecapital.pl/opinie/bulenox.html): Futures CME
+- [Phidias](https://edgecapital.pl/opinie/phidias.html): Futures CME
+- [The5ers Futures](https://edgecapital.pl/opinie/the5ers-futures.html): Futures CME
+- [E8 Futures](https://edgecapital.pl/opinie/e8-futures.html): Futures CME
+- [Vest Markets](https://edgecapital.pl/opinie/vest-markets.html): Kontrakty bezterminowe na indeksy
+- [MyFundedFutures](https://edgecapital.pl/opinie/myfundedfutures.html): Futures CME
+- [FTMO](https://edgecapital.pl/opinie/ftmo.html): CFD
+- [FundedNext](https://edgecapital.pl/opinie/fundednext.html): CFD
+- [The5ers](https://edgecapital.pl/opinie/the5ers.html): CFD
+- [E8 Markets](https://edgecapital.pl/opinie/e8-markets.html): CFD i kontrakty bezterminowe
+- [Breakout](https://edgecapital.pl/opinie/breakout.html): Kontrakty bezterminowe
+- [FundingPips](https://edgecapital.pl/opinie/fundingpips.html): CFD
+- [Maven](https://edgecapital.pl/opinie/maven.html): CFD
