@@ -221,7 +221,7 @@ function strona(f) {
     (f.trustpilot ? '<a class="tplink op-tp" href="' + esc(f.trustpilot) + '" target="_blank" rel="noopener nofollow">Opinie klientów na Trustpilot ↗</a>' : "") + "</div>" +
     (f.link || f.kod ? '<p class="disc">' + "Reklama: link może być partnerski, za zakup Edge Capital może dostać prowizję. " + 'Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' : "") + "</aside></div>" +
     "\n  </div>\n</main>\n" + foot(1) +
-    SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    SKRYPT_KODY + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/odwiedziny.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 function indeks() {
@@ -236,7 +236,7 @@ function indeks() {
         return '<a class="card opcard" href="' + slug(f.nazwa) + '.html"><div class="ctop"><div><h3>' + esc(f.nazwa) + '</h3><p class="plan">' + esc(f.typ) + " · " + f.plany.length + (f.plany.length === 1 ? " plan" : f.plany.length < 5 ? " plany" : " planów") + "</p></div>" +
           logo(f, 40, true) + "</div><p class=\"small muted\">" + esc(f.plusy) + '</p><span class="opmore">' + esc(f.nazwa) + " opinie →</span></a>";
       }).join("") + "</div>";
-    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
+    }).join("") + "\n  </div>\n</main>\n" + foot(1) + "<script src=\"../assets/snieg.js\"></script>\n<script src=\"../assets/odwiedziny.js\"></script>\n<script src=\"../assets/licznik.js\"></script>\n<script src=\"../assets/menu.js\"></script>\n" + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Kody rabatowe ---------- */
@@ -286,7 +286,7 @@ function kody() {
     grupa("Promocje bez kodu", "Niższa cena naliczy się sama. Kolejność według wysokości rabatu.", bezKodu) +
     '<aside class="libcta"><div><b>Niska cena to nie cały koszt</b><p>Niektóre firmy po zaliczeniu pobierają opłatę aktywacyjną. W porównywarce zobaczysz koszt razem z nią.</p></div><a class="btn primary" href="../#propy">Porównaj koszty</a></aside>' +
     '<p class="small muted op-src">Firmy zmieniają promocje bez uprzedzenia, więc przed zapłatą sprawdź cenę w koszyku. Handel futures i CFD wiąże się z wysokim ryzykiem utraty środków.</p>' +
-    "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
+    "\n  </div>\n</main>\n" + foot(1) + SKRYPT_KODY + '<script src="../assets/snieg.js"></script>\n<script src="../assets/odwiedziny.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + "</body>\n</html>\n";
 }
 
 /* ---------- Biblioteka ---------- */
@@ -323,7 +323,7 @@ function artykul(a) {
       return '<a href="' + adres(x) + '"><span class="libmeta">' + esc(x.grupa) + "</span><b>" + esc(x.tytul) + "</b></a>";
     }).join("") + "</div>" : "") +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową. Reguły prop firm się zmieniają, więc przed zakupem sprawdź je w help center wybranej firmy.</p>' +
-    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
+    "</article>\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/odwiedziny.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
 }
 function bibIndeks() {
   var url = SITE + "/biblioteka/";
@@ -342,7 +342,7 @@ function bibIndeks() {
       return "<div><dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + (x[2] ? ' <a href="' + adres(ARTS.filter(function (a) { return a.slug === x[2]; })[0]) + '">Więcej</a>' : "") + "</dd></div>";
     }).join("") + "</dl>" +
     '<p class="small muted op-src">Treść edukacyjna. Nie jest rekomendacją inwestycyjną ani poradą podatkową.</p>' +
-    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
+    "\n  </div>\n</main>\n" + foot(1) + '<script src="../assets/snieg.js"></script>\n<script src="../assets/odwiedziny.js"></script>\n<script src="../assets/licznik.js"></script>\n<script src="../assets/menu.js"></script>\n' + CF + '</body>\n</html>\n';
 }
 function biblioteka() {
   fs.mkdirSync(path.join(ROOT, "biblioteka"), { recursive: true });
@@ -359,7 +359,7 @@ function biblioteka() {
 /* ---------- Kalkulator i „Jak to działa” (treść w tools/strony.js) ---------- */
 var STRONY = require("./strony.js")({ FIRMS: FIRMS, usd: usd, kSize: kSize, esc: esc, kwota: kwota, cenaTeraz: cenaTeraz });
 STRONY.forEach(function (x) {
-  var skrypty = (x.skrypty || []).concat(["snieg.js", "licznik.js", "menu.js"]).map(function (n) { return '<script src="../assets/' + n + '"></script>\n'; }).join("");
+  var skrypty = (x.skrypty || []).concat(["snieg.js", "odwiedziny.js", "licznik.js", "menu.js"]).map(function (n) { return '<script src="../assets/' + n + '"></script>\n'; }).join("");
   var ld = x.ld ? '<script type="application/ld+json">' + JSON.stringify(x.ld).replace(/</g, "\\u003c") + "</script>\n" : "";
   fs.mkdirSync(path.join(ROOT, x.katalog), { recursive: true });
   fs.writeFileSync(path.join(ROOT, x.katalog, "index.html"),
