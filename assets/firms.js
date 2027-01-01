@@ -133,12 +133,12 @@ window.EC_FIRMS = [
           { r: 150000, kontr: 12, cena: 796, promo: 557, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
         ] },
       { nazwa: "Miami", tylkoMikro: true, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
-        wyplata: "Codziennie, od 200 / 400 / 600 USD",
-        uwaga: "Cena dla podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
+        wyplata: "Na żądanie, od 200 / 400 / 600 USD",
+        uwaga: "Cena dla celu 6% i podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
         konta: [
           { r: 10000, kontr: 1, cena: 191, promo: 134, cel: 600, dd: 500, dzien: null },
           { r: 25000, kontr: 2, cena: 368, promo: 258, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 3, cena: 591, promo: 414, cel: 3500, dd: 1500, dzien: null }
+          { r: 50000, kontr: 3, cena: 656, promo: 460, cel: 3000, dd: 1500, dzien: null }
         ] }
     ]
   },
