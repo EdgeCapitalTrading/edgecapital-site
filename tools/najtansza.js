@@ -49,14 +49,15 @@ module.exports = function (o) {
   function zdanie(x) { return nazwa(x) + ": " + ileKoszt(x) + zKodem(x) + war(x) + (x.akt ? " (cena " + kwota(x.f, x.cena) + " i " + usd(x.akt) + " aktywacji po zaliczeniu)" : ""); }
 
   function tabela(kat, r) {
-    return '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Firma i plan</th><th scope="col">Cena</th><th scope="col">Aktywacja</th><th scope="col">Razem</th><th scope="col">Koszt za 1 000 USD DD</th><th scope="col">Drawdown</th><th scope="col">Promocja z datą końca</th></tr></thead><tbody>' +
+    var terminy = firmy(kat, r).some(function (w) { return w.t; }); // kolumna promocji tylko wtedy, gdy jakaś trwa
+    return '<div class="cmpscroll"><table class="cmptable op-table"><thead><tr><th scope="col">Firma i plan</th><th scope="col">Cena</th><th scope="col">Aktywacja</th><th scope="col">Razem</th><th scope="col">Koszt za 1 000 USD DD</th><th scope="col">Drawdown</th>' + (terminy ? '<th scope="col">Promocja z datą końca</th>' : "") + "</tr></thead><tbody>" +
       firmy(kat, r).map(function (w) {
         var x = w.x, t = w.t, dd = ddUsd(x.p, x.a), kon = t && esc(t.p.promoDo);
         return '<tr><th scope="row"><a href="../opinie/' + slug(x.f.nazwa) + '.html">' + esc(x.f.nazwa) + "</a><br><small>" + esc(x.p.nazwa) + "</small></th>" +
           "<td>" + kwota(x.f, x.cena) + (x.p.abonament ? " / mies." : "") + (x.a.stala != null ? " <s>" + kwota(x.f, x.a.cena) + "</s>" + (kodF(x) ? "<br><small>kod " + esc(kodF(x)) + esc(war(x)) + "</small>" : "") : "") + "</td>" +
           "<td>" + (x.akt ? usd(x.akt) : "brak") + "</td><td><b>" + ileKoszt(x) + "</b></td><td>" + (x.per ? usd(Math.round(x.per)) : "–") + "</td>" +
           "<td>" + (dd ? usd(dd) : esc(x.a.dd || "brak danych")) + "<br><small>" + (x.p.dd === "statyczny" ? "statyczny" : "trailing") + "</small></td>" +
-          "<td>" + (t ? '<span data-do="' + kon + '">' + esc(t.p.nazwa) + ": " + kwota(t.f, t.a.promo) + (window.EC_aktywacja(t.p, t.a) ? " + " + usd(window.EC_aktywacja(t.p, t.a)) + " aktywacji" : "") + (t.p.promoKod ? ", kod " + esc(t.p.promoKod) : "") + "<br><small>" + esc(window.EC_promoDo(t.p.promoDo)) + '</small></span><span data-od="' + kon + '" hidden>–</span>' : "–") + "</td></tr>";
+          (!terminy ? "" : "<td>" + (t ? '<span data-do="' + kon + '">' + esc(t.p.nazwa) + ": " + kwota(t.f, t.a.promo) + (window.EC_aktywacja(t.p, t.a) ? " + " + usd(window.EC_aktywacja(t.p, t.a)) + " aktywacji" : "") + (t.p.promoKod ? ", kod " + esc(t.p.promoKod) : "") + "<br><small>" + esc(window.EC_promoDo(t.p.promoDo)) + '</small></span><span data-od="' + kon + '" hidden>–</span>' : "–") + "</td>") + "</tr>";
       }).join("") + "</tbody></table></div>";
   }
 
@@ -81,7 +82,7 @@ module.exports = function (o) {
     "<li><b>CFD 10K:</b> " + esc(zdanie(c10[0]) + limit(c10[0])) + ".</li>" +
     "<li><b>Najniższa opłata na start, futures 50K:</b> " + esc(nazwa(wej) + ": " + kwota(wej.f, wej.cena) + zKodem(wej)) + (wej.akt ? ", ale z aktywacją po zaliczeniu razem " + ileKoszt(wej) : "") + ".</li>" +
     "<li><b>Najtaniej za 1 000 USD drawdownu, futures 50K:</b> " + esc(nazwa(dd50)) + ", " + usd(Math.round(dd50.per)) + okr(dd50) + ".</li></ul>" +
-    '<p class="small muted">Promocje z datą końca nie wchodzą do tych odpowiedzi. Mogą być chwilowo tańsze, dlatego pokazujemy je w ostatniej kolumnie tabel.</p>' +
+    '<p class="small muted">Promocje z datą końca nie wchodzą do tych odpowiedzi. Mogą być chwilowo tańsze, dlatego w czasie ich trwania pokazujemy je w ostatniej kolumnie tabel.</p>' +
     [["futures", 50000, "Najtańsze konta futures 50K"], ["futures", 100000, "Najtańsze konta futures 100K"], ["cfd", 10000, "Najtańsze konta CFD i krypto 10K"], ["cfd", 100000, "Najtańsze konta CFD i krypto 100K"]].map(function (t) {
       return "<h2>" + t[2] + "</h2>" + tabela(t[0], t[1]);
     }).join("") +
