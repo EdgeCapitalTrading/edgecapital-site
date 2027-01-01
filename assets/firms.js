@@ -36,7 +36,7 @@
 
   EDYTUJ: kod, rabat, link (Twój link afiliacyjny) oraz ceny.
 */
-window.EC_UPDATED = "grudzień 2026";
+window.EC_UPDATED = "styczeń 2027";
 window.EC_EURUSD = 1.07; // kurs średni NBP z 21.12.2026: 4,4290 / 4,1420
 window.EC_FIRMS = [
   /* ---------------- FUTURES ---------------- */
@@ -47,7 +47,7 @@ window.EC_FIRMS = [
     wyplata: "5 dni kwalifikujących (100–350 USD+, zależnie od konta), max 6 wypłat z konta", metoda: "Plane, przelew",
     plusy: "Do 20 kont, copy trading w tym samym kierunku", minusy: "Reguła 50% w funded, obowiązkowy stop, opłata aktywacyjna konta PA",
     trustpilot: "https://www.trustpilot.com/review/apextraderfunding.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://apextraderfunding.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://apextraderfunding.com",
     promoKod: "SAVENOW", promoWar: "Każdy rozmiar w tej samej cenie, tylko nowe konta. Kod nie obejmuje resetów ani aktywacji.", promoDo: "2026-12-30T17:00:00Z",
     newsy: "można handlować w trakcie, ale strategie nastawione na same newsy są zakazane", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
@@ -76,7 +76,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "Przelew lub krypto",
     plusy: "Marka FTMO, brak opłaty aktywacyjnej, 90% zysku dla tradera", minusy: "Subskrypcja miesięczna, max 3 konta funded",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com/en/futures/",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com/en/futures/",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10",
     plany: [
       { nazwa: "Growth", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / 40%", abonament: true, konsFunded: true, minDni: "0 (w praktyce 3)", szybka: false, split: "90%",
@@ -103,8 +103,8 @@ window.EC_FIRMS = [
     wyplata: "Growth Gauntlet: co 3 dni, limit 1 000–2 500 USD, max 5 wypłat", metoda: "Bank lub Slay Markets",
     plusy: "Kilka modeli kont, Select bez konsystencji w funded", minusy: "Limity wypłat, max 5 kont na gospodarstwo",
     trustpilot: "https://www.trustpilot.com/review/tradeify.co",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://tradeify.co",
-    promoKod: "DEC", promoWar: "Kod firmy na wszystkie plany.", promoDo: "2027-01-01T04:59:00Z",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://tradeify.co",
+    promoKod: "JAN", promoWar: "Kod firmy na wszystkie plany.", promoDo: "2027-01-16T04:59:00Z",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:45", nieakt: "min. 1 transakcja w tygodniu",
     inne: "w funded ponad połowa transakcji i zysku musi pochodzić z pozycji trzymanych dłużej niż 10 sekund",
     plany: [
@@ -117,6 +117,7 @@ window.EC_FIRMS = [
           { r: 150000, kontr: 12, cena: 384, promo: 269, cel: 9000, dd: 5000, dzien: 3750 }
         ] },
       { nazwa: "Select", wyplata: "Flex: po 5 dniach z zyskiem, Daily: codziennie", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "40% / brak (Flex)", konsFunded: false, minDni: "0", szybka: false,
+        uwaga: "Cena dla konsystencji 40% w ewaluacji. Przy zakupie możesz wybrać 30%, wtedy jest taniej (katalogowo 99–319 USD), albo 50%, wtedy jest drożej (135–459 USD).",
         konta: [
           { r: 25000, kontr: 1, cena: 109, promo: 76, cel: 1500, dd: 1000, dzien: null },
           { r: 50000, kontr: 4, cena: 174, promo: 122, cel: 3000, dd: 2000, dzien: null },
@@ -132,12 +133,12 @@ window.EC_FIRMS = [
           { r: 150000, kontr: 12, cena: 796, promo: 557, cel: "bez ewaluacji", dd: 5250, dzien: 3000 }
         ] },
       { nazwa: "Miami", tylkoMikro: true, dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–90%",
-        wyplata: "Codziennie, od 200 / 400 / 600 USD",
-        uwaga: "Cena dla podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
+        wyplata: "Na żądanie, od 200 / 400 / 600 USD",
+        uwaga: "Cena dla celu 6% i podziału zysku 80%, bez limitu dziennego. Cel (5–7%), podział i limit dzienny wybierasz przy zakupie, a cena zmienia się w zakresie 92–906 USD.",
         konta: [
           { r: 10000, kontr: 1, cena: 191, promo: 134, cel: 600, dd: 500, dzien: null },
           { r: 25000, kontr: 2, cena: 368, promo: 258, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 3, cena: 591, promo: 414, cel: 3500, dd: 1500, dzien: null }
+          { r: 50000, kontr: 3, cena: 656, promo: 460, cel: 3000, dd: 1500, dzien: null }
         ] }
     ]
   },
@@ -147,7 +148,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Rise, karta, przelew (od 1 000 USD)",
     plusy: "Rapid Daily: wypłaty codziennie i bez konsystencji", minusy: "Konto zamyka się po 5. wypłacie",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
-    zweryfikowano: "2026-12-28", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
+    zweryfikowano: "2027-01-01", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 30 dniach bez transakcji",
     promoWar: "Cena pierwszego zakupu z kodem. Kolejne zakupy są droższe.",
     plany: [
@@ -189,7 +190,7 @@ window.EC_FIRMS = [
     wyplata: "Cykl ok. 2 dni roboczych", metoda: "Bank lub USDT",
     plusy: "Tanie ewaluacje, Flex bez konsystencji w funded", minusy: "Zakaz hedgingu także między różnymi firmami",
     trustpilot: "https://www.trustpilot.com/review/lucidtrading.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://lucidtrading.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://lucidtrading.com",
     promoKod: "VAULT", promoWar: "Nie obejmuje resetów. Firma nie podaje daty końca.",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:45", nieakt: "konto może zostać usunięte po 30 dniach bez transakcji",
     plany: [
@@ -217,7 +218,7 @@ window.EC_FIRMS = [
     wyplata: "Master: 10 dni, limit 1 500 USD", metoda: "ACH, przelew lub PayPal (raz w tygodniu, od 1 000 USD)",
     plusy: "Fast Track z wypłatą tego samego dnia, do 5 kont Master naraz", minusy: "1 profil na gospodarstwo, w planie Qualification aktywacja płatna osobno",
     trustpilot: "https://www.trustpilot.com/review/bulenox.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", partner: true, link: "https://bulenox.com/member/aff/go/edgecapital",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", partner: true, link: "https://bulenox.com/member/aff/go/edgecapital",
     promoKod: "BULENOX", promoWar: "Ceny dla opcji trailing, w opcji EOD rabat bywa mniejszy. Firma nie podaje wysokości rabatu, więc sprawdź cenę w koszyku.",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
@@ -255,7 +256,7 @@ window.EC_FIRMS = [
     wyplata: "Firma deklaruje do 24 h", metoda: "Rise, potem bank",
     plusy: "Express to Live: statyczny drawdown i od razu konto live", minusy: "Bardzo ciasny drawdown w Express to Live, max 5 kont każdego typu",
     trustpilot: "https://www.trustpilot.com/review/www.phidiaspropfirm.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://phidiaspropfirm.com",
     promoKod: "XMAS", promoWar: "Dotyczy płatności jednorazowej.", promoDo: "2026-12-31T22:00:00Z",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:59",
     plany: [
@@ -290,21 +291,21 @@ window.EC_FIRMS = [
     wyplata: "Po 5 dniach z zyskiem 100–150 USD+, max 5 wypłat", metoda: "Brak danych",
     plusy: "Niska cena, zwrot opłaty przy 3. wypłacie, handel na newsach", minusy: "Tylko konta 25K i 50K, konsystencja 40% w funded",
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
-    zweryfikowano: "2026-12-28", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
+    zweryfikowano: "2027-01-01", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje 10 minut przed końcem sesji (22:50)", nieakt: "konto zamyka się po 14 dniach bez transakcji",
     plany: [
-      { nazwa: "DayTrade", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
+      { nazwa: "DayTrade", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
         uwaga: "Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
         konta: [
-          { r: 25000, kontr: 2, cena: 57, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 4, cena: 97, cel: 3000, dd: 2000, dzien: null }
+          { r: 25000, kontr: 2, cena: 57, promo: 45.6, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 97, promo: 77.6, cel: 3000, dd: 2000, dzien: null }
         ] },
-      { nazwa: "Swing", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
+      { nazwa: "Swing", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", zwrot: "Z trzecią wypłatą", limitDni: 0, dd: "trailing", ddOpis: "Trailing EOD", kons: "Brak / 40%", konsFunded: true, minDni: "5 dni z zyskiem", szybka: false, split: "80%",
         noc: "tak, do 1 mini lub 10 mikro, ale nie przez weekend",
         uwaga: "Te same zasady co DayTrade, ale przez noc możesz trzymać do 1 kontraktu mini lub 10 mikro. Przez weekend nie wolno. Dzień z zyskiem to min. 100 USD (25K) lub 150 USD (50K). W funded dzienna pauza po stracie 600 lub 1 250 USD.",
         konta: [
-          { r: 25000, kontr: 2, cena: 67, cel: 1500, dd: 1000, dzien: null },
-          { r: 50000, kontr: 4, cena: 117, cel: 3000, dd: 2000, dzien: null }
+          { r: 25000, kontr: 2, cena: 67, promo: 53.6, cel: 1500, dd: 1000, dzien: null },
+          { r: 50000, kontr: 4, cena: 117, promo: 93.6, cel: 3000, dd: 2000, dzien: null }
         ] }
     ]
   },
@@ -314,7 +315,7 @@ window.EC_FIRMS = [
     wyplata: "Na żądanie, pierwsza najwcześniej po 3 dniach, max 4 wypłaty", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Bez opłaty aktywacyjnej, ewaluacja możliwa w 1 dzień", minusy: "Konsystencja 35%, max 4 wypłaty z konta",
     trustpilot: "https://www.trustpilot.com/review/e8markets.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://e8futures.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://e8futures.com",
     promoKod: "E8", promoWar: "Firma nie podaje daty końca.",
     newsy: "bez ograniczeń", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 7 dniach bez transakcji",
     plany: [
@@ -336,7 +337,7 @@ window.EC_FIRMS = [
     wyplata: "Na żądanie, do 24 h, bez limitu", metoda: "Tylko USDC (Base/Arbitrum)",
     plusy: "Brak konsystencji i limitów wypłat, handel 24/5", minusy: "Tylko indeksy US, wypłaty w krypto, brak licencji, krótka historia",
     trustpilot: "https://www.trustpilot.com/review/vestmarkets.com",
-    zweryfikowano: "2026-12-28", kod: "HJEDGDECAPITAL", rabat: "2,5% zniżki", partner: true, link: "https://next.vestmarkets.com/r/hjedgdecapital",
+    zweryfikowano: "2027-01-01", kod: "HJEDGDECAPITAL", rabat: "2,5% zniżki", partner: true, link: "https://next.vestmarkets.com/r/hjedgdecapital",
     plany: [
       { nazwa: "1-Step", dd: "statyczny", ddOpis: "Statyczny, od equity", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "70–95%",
         uwaga: "Cel i drawdown wybierasz przy zakupie, co zmienia cenę. Podziały zysku 70–95%.",
@@ -365,7 +366,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu, rozpatrzenie w 6–12 godzin roboczych", metoda: "Rise, stamtąd przelew lub krypto",
     plusy: "Bez opłaty aktywacyjnej, Rapid z codziennymi wypłatami i podziałem 90%", minusy: "W Rapid drawdown w funded przesuwa się w ciągu dnia, przed pierwszą wypłatą trzeba zbudować bufor",
     trustpilot: "https://www.trustpilot.com/review/myfundedfutures.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://myfundedfutures.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://myfundedfutures.com",
     promoKod: "CLUB", promoWar: "40% na każdy plan. Nowym klientom firma obiecuje 50% na pierwszą ewaluację. Firma nie podaje daty końca.",
     newsy: "w ewaluacji bez ograniczeń, w funded nie wolno handlować na najważniejszych danych (Tier 1)", noc: "nie, zamknij pozycje przed 22:10", nieakt: "konto zamyka się po 7 dniach bez transakcji",
     plany: [
@@ -404,7 +405,7 @@ window.EC_FIRMS = [
         ] },
       { nazwa: "Signature", tylkoMikro: true, limitDni: 0, newsy: "bez ograniczeń", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–95%",
         wyplata: "Na żądanie, od 100 USD (5K) lub 250 USD (10K i 20K), bez bufora",
-        uwaga: "Tylko mikro: 5, 10 lub 20 kontraktów. Podział 90% i 95% to płatne dodatki. W funded obowiązuje dzienny limit zysku 2 500 / 5 000 / 10 000 USD, zawieszony do 31.12.2026.",
+        uwaga: "Tylko mikro: 5, 10 lub 20 kontraktów. Podział 90% i 95% to płatne dodatki. W funded obowiązuje dzienny limit zysku 2 500 / 5 000 / 10 000 USD, zawieszony do 7.01.2027.",
         konta: [
           { r: 5000, kontr: 0.5, cena: 125, promo: 75, cel: 500, dd: 250, dzien: null },
           { r: 10000, kontr: 1, cena: 233, promo: 140, cel: 1000, dd: 500, dzien: null },
@@ -420,7 +421,7 @@ window.EC_FIRMS = [
     wyplata: "Pierwsza po 14 dniach od pierwszej transakcji", metoda: "Przelew, Visa Direct / Mastercard Send, Skrill, krypto",
     plusy: "Najdłużej działająca marka, szeroka lista instrumentów", minusy: "14 dni do pierwszej wypłaty",
     trustpilot: "https://www.trustpilot.com/review/ftmo.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", bezKodu: true, link: "https://ftmo.com",
     plany: [
       { nazwa: "2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "4 na etap", szybka: false, skalowanie: true, split: "80–90%",
         uwaga: "Opłata wraca przy pierwszej wypłacie. Startujesz od 80% zysku, a 90% jest w Scaling Plan i Premium Programme. Tylko tu wybierzesz konto Swing, bez ograniczeń na newsach i w weekend.",
@@ -444,7 +445,7 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu", metoda: "USDT, USDC, Confirmo, Rise",
     plusy: "Duży wybór planów i rozmiarów", minusy: "Limit szybkich transakcji: mniej niż 30% pozycji zamkniętych w 30 s",
     trustpilot: "https://www.trustpilot.com/review/fundednext.com",
-    zweryfikowano: "2026-12-28", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
+    zweryfikowano: "2027-01-01", kod: "EDGECAP", rabat: "aktualna promocja FundedNext", partner: true, link: "https://fundednext.com/?fpr=EDGECAP",
     plany: [
       { nazwa: "Stellar 2-Step", zwrot: "Z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak danych", konsFunded: false, minDni: "5 na etap", szybka: false, skalowanie: true,
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
@@ -463,55 +464,54 @@ window.EC_FIRMS = [
     wyplata: "Co 14 dni, od 150 USD", metoda: "Rise lub krypto (prowizja 2%), przelew (3% i koszty banku)",
     plusy: "Statyczny drawdown we wszystkich programach, konta od 19 USD", minusy: "Podział zysku od 50% w Hyper Growth i Bootcamp, limity wypłat na dużych kontach",
     trustpilot: "https://www.trustpilot.com/review/the5ers.com",
-    zweryfikowano: "2026-12-28", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
+    zweryfikowano: "2027-01-01", kod: "NKFQZP3GU", rabat: "5% zniżki", partner: true, link: "https://www.the5ers.com/?afmc=1jxr",
     plany: [
-      { nazwa: "High Stakes (2-Step)", zwrot: "W kredytach The5ers na kolejne konta: 10% po etapie 1, 20% po etapie 2, 70% z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
+      { nazwa: "High Stakes (2-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", zwrot: "W kredytach The5ers na kolejne konta: 10% po etapie 1, 20% po etapie 2, 70% z pierwszą wypłatą", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
         wyplata: "Co 14 dni, od 150 USD. Limit 3 000 USD na koncie 50K i 4 000 USD na 100K",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
         uwaga: "Bez zleceń 2 minuty przed i po ważnym newsie. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [10, 5], ddPct: 10, dzienPct: 5,
-        konta: [ { r: 2500, cena: 19 }, { r: 5000, cena: 35 }, { r: 10000, cena: 69 }, { r: 25000, cena: 176 },
-                 { r: 50000, cena: 249, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: 405, ddPct: 8, dzienPct: 4 } ] },
-      { nazwa: "High Stakes Classic (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
+        konta: [ { r: 2500, cena: 19, promo: 15.2 }, { r: 5000, cena: 35, promo: 28 }, { r: 10000, cena: 69, promo: 55.2 }, { r: 25000, cena: 176, promo: 140.8 },
+                 { r: 50000, cena: 249, promo: 199.2, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: 405, promo: 324, ddPct: 8, dzienPct: 4 } ] },
+      { nazwa: "High Stakes Classic (2-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem na etap", szybka: false, skalowanie: true, split: "80–100%", limitDni: 0,
         wyplata: "Co 14 dni, od 150 USD. Limit 3 000 USD na koncie 50K i 4 000 USD na 100K",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
         uwaga: "Droższa wersja High Stakes z niższym celem w pierwszym etapie. Bez zleceń 2 minuty przed i po ważnym newsie. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [8, 5], ddPct: 10, dzienPct: 5,
-        konta: [ { r: 2500, cena: 22 }, { r: 5000, cena: 39 }, { r: 10000, cena: 78 }, { r: 25000, cena: 195 },
-                 { r: 50000, cena: 279, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: 455, ddPct: 8, dzienPct: 4 } ] },
-      { nazwa: "Hyper Growth (1-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "0", szybka: false, skalowanie: true, split: "50–100%", limitDni: 0,
+        konta: [ { r: 2500, cena: 22, promo: 17.6 }, { r: 5000, cena: 39, promo: 31.2 }, { r: 10000, cena: 78, promo: 62.4 }, { r: 25000, cena: 195, promo: 156 },
+                 { r: 50000, cena: 279, promo: 223.2, ddPct: 8, dzienPct: 4 }, { r: 100000, cena: 455, promo: 364, ddPct: 8, dzienPct: 4 } ] },
+      { nazwa: "Hyper Growth (1-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "0", szybka: false, skalowanie: true, split: "50–100%", limitDni: 0,
         newsy: "dozwolone, bez zleceń po obu stronach rynku", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
         uwaga: "Limit dzienny wstrzymuje handel do końca dnia, ale nie zamyka konta. Podział zysku zaczyna się od 50%, a po pierwszym skalowaniu wynosi 75%. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [10], ddPct: 6, dzienPct: 3,
-        konta: [ { r: 5000, cena: 260 }, { r: 10000, cena: 450 }, { r: 20000, cena: 850 } ] },
-      { nazwa: "Pro Growth (1-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem", szybka: false, skalowanie: true, split: "75–100%", limitDni: 0,
+        konta: [ { r: 5000, cena: 260, promo: 208 }, { r: 10000, cena: 450, promo: 360 }, { r: 20000, cena: 850, promo: 680 } ] },
+      { nazwa: "Pro Growth (1-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "3 dni z zyskiem", szybka: false, skalowanie: true, split: "75–100%", limitDni: 0,
         newsy: "dozwolone, bez zleceń po obu stronach rynku", noc: "tak, także przez weekend", nieakt: "konto wygasa po 30 dniach bez transakcji",
         uwaga: "Przekroczenie limitu dziennego zamyka konto. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [10], ddPct: 6, dzienPct: 3,
-        konta: [ { r: 5000, cena: 52 }, { r: 10000, cena: 98 }, { r: 20000, cena: 189 }, { r: 50000, cena: 329 } ] },
-      { nazwa: "Bootcamp (3-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "0", szybka: false, skalowanie: true, split: "50–100%", limitDni: 0,
+        konta: [ { r: 5000, cena: 52, promo: 41.6 }, { r: 10000, cena: 98, promo: 78.4 }, { r: 20000, cena: 189, promo: 151.2 }, { r: 50000, cena: 329, promo: 263.2 } ] },
+      { nazwa: "Bootcamp (3-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "Firma nie podaje", konsFunded: false, minDni: "0", szybka: false, skalowanie: true, split: "50–100%", limitDni: 0,
         noc: "tak, także przez weekend", nieakt: "konto zamyka się po 30 dniach bez transakcji",
         uwaga: "Trzy etapy na mniejszych kontach, a pełny rozmiar dostajesz dopiero w funded. Drawdown to 5% konta w każdym etapie i 4% w funded. Limit dzienny działa tylko w funded i wstrzymuje handel do końca dnia. Zasady planu nie wymieniają konsystencji, ale firma pisze, że część kont ma limit 30% lub 50%. Zapytaj ją przed zakupem.",
         celPct: [6, 6, 6], ddEwalPct: 5, ddPct: 4, dzienPct: 3,
-        konta: [ { r: 20000, etapy: [5000, 10000, 15000], cena: 22, aktywacja: 50 }, { r: 100000, etapy: [25000, 50000, 75000], cena: 95, aktywacja: 205 }, { r: 250000, etapy: [100000, 150000, 200000], cena: 225, aktywacja: 350 } ] },
-      { nazwa: "Winter Plan (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, split: "80–100%", limitDni: 0,
-        promoKod: "WINTER20", promoWar: "Tylko konto 50K w Winter Plan.", promoDo: "2026-12-29T00:00:00Z",
+        konta: [ { r: 20000, etapy: [5000, 10000, 15000], cena: 22, promo: 17.6, aktywacja: 50 }, { r: 100000, etapy: [25000, 50000, 75000], cena: 95, promo: 76, aktywacja: 205 }, { r: 250000, etapy: [100000, 150000, 200000], cena: 225, promo: 180, aktywacja: 350 } ] },
+      { nazwa: "Winter Plan (2-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, split: "80–100%", limitDni: 0,
         wyplata: "Co 14 dni, limit do 1 500 USD (50K) lub 3 000 USD (100K)",
         uwaga: "Oferta sezonowa. Konto się nie skaluje, a limit wypłaty i podział zysku rosną z liczbą dni z zyskiem.",
         celPct: [10, 5], ddPct: 10, dzienPct: 3,
-        konta: [ { r: 50000, cena: 89, promo: 71.2 }, { r: 100000, cena: 139 } ] },
-      { nazwa: "Summer Plan (1-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "50% / 50%", konsFunded: true, minDni: "1", szybka: false, skalowanie: true, split: "75%", limitDni: 0,
+        konta: [ { r: 50000, cena: 89, promo: 71.2 }, { r: 100000, cena: 139, promo: 111.2 } ] },
+      { nazwa: "Summer Plan (1-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "50% / 50%", konsFunded: true, minDni: "1", szybka: false, skalowanie: true, split: "75%", limitDni: 0,
         wyplata: "Od 250 USD, limit 1 000 USD (50K) lub 2 000 USD (100K) na wypłatę",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie",
         uwaga: "Oferta sezonowa, wciąż w sprzedaży. Bez zleceń 2 minuty przed i po ważnym newsie.",
         celPct: [10], ddPct: 6, dzienPct: 3,
-        konta: [ { r: 50000, cena: 179 }, { r: 100000, cena: 249 } ] },
-      { nazwa: "Summer Plan (2-Step)", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, skalowanie: true, split: "80%", limitDni: 0,
+        konta: [ { r: 50000, cena: 179, promo: 143.2 }, { r: 100000, cena: 249, promo: 199.2 } ] },
+      { nazwa: "Summer Plan (2-Step)", promoKod: "2027", promoWar: "20% na wszystkie programy. To kod firmy, użyj go zamiast naszego kodu na 5%.", promoDo: "2027-01-07T00:00:00Z", dd: "statyczny", ddOpis: "Statyczny", kons: "Brak / 50%", konsFunded: true, minDni: "1", szybka: false, skalowanie: true, split: "80%", limitDni: 0,
         wyplata: "Od 250 USD, limit 1 000 USD (50K), 2 000 USD (100K) lub 3 000 USD (200K) na wypłatę",
         newsy: "bez zleceń 2 minuty przed i po ważnym newsie",
         uwaga: "Oferta sezonowa, wciąż w sprzedaży. Wersja z celem 8% w pierwszym etapie kosztuje 119, 199 i 399 USD. Bez zleceń 2 minuty przed i po ważnym newsie.",
         celPct: [10, 5], ddPct: 10, dzienPct: 3,
-        konta: [ { r: 50000, cena: 99 }, { r: 100000, cena: 149 }, { r: 200000, cena: 299 } ] }
+        konta: [ { r: 50000, cena: 99, promo: 79.2 }, { r: 100000, cena: 149, promo: 119.2 }, { r: 200000, cena: 299, promo: 239.2 } ] }
     ]
   },
   {
@@ -520,32 +520,28 @@ window.EC_FIRMS = [
     wyplata: "Zależnie od planu, zwykle ok. 24 h od wniosku", metoda: "Rise (przelew lub krypto), WorkMarket",
     plusy: "Konta od 2K do 500K, Pro i Classic z codziennymi wypłatami bez konsystencji", minusy: "Brak wypłat w weekendy, twardy limit dzienny",
     trustpilot: "https://www.trustpilot.com/review/e8markets.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://e8markets.com",
-    promoKod: "SANTA", promoDo: "2026-12-31T22:59:00Z",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://e8markets.com",
     plany: [
-      { nazwa: "E8 One (1-Step)", dd: "trailing", ddOpis: "Trailing od zamkniętych zysków", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false, split: "80–100%",
-        promoWar: "Cena wersji CFD. Wersja z kontraktami bezterminowymi (perpetuals) jest tańsza, np. 50K za 136 USD.",
+      { nazwa: "E8 One (1-Step)", promoKod: "E8", promoWar: "Firma nie podaje daty końca.", dd: "trailing", ddOpis: "Trailing od zamkniętych zysków", kons: "Brak / 40%", konsFunded: true, minDni: "0", szybka: false, split: "80–100%",
         wyplata: "Pierwsza po 3 dniach, potem na żądanie",
         uwaga: "Dane dla ustawienia domyślnego z podziałem 80%. Drawdown i podział zysku wybierasz przy zakupie, co zmienia cenę.",
         celPct: [9], ddPct: 6, dzienPct: 4,
-        konta: [ { r: 5000, cena: 48, promo: 32 }, { r: 10000, cena: 88, promo: 58 }, { r: 25000, cena: 188, promo: 123 }, { r: 50000, cena: 288, promo: 188 }, { r: 100000, cena: 488, promo: 318 }, { r: 200000, cena: 798, promo: 519 }, { r: 400000, cena: 1598, promo: 1039 }, { r: 500000, cena: 1998, promo: 1299 } ] },
+        konta: [ { r: 5000, cena: 48, promo: 46 }, { r: 10000, cena: 88, promo: 84 }, { r: 25000, cena: 188, promo: 179 }, { r: 50000, cena: 288, promo: 274 }, { r: 100000, cena: 488, promo: 464 }, { r: 200000, cena: 798, promo: 759 }, { r: 400000, cena: 1598, promo: 1519 }, { r: 500000, cena: 1998, promo: 1899 } ] },
       { nazwa: "E8 Pro (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–100%",
-        promoWar: "Cena wersji CFD. Wersja z kontraktami bezterminowymi to osobny plan E8 Pro Perps.",
         wyplata: "Codziennie, przy zysku min. 1%",
         uwaga: "W funded dziennie liczy się zysk do 2% konta, a wypłacić możesz połowę zysku. Podział 80% lub 100% wybierasz przy zakupie.",
         celPct: [8], ddPct: 8, dzienPct: 2.5,
-        konta: [ { r: 5000, cena: 32, promo: 21 }, { r: 10000, cena: 68, promo: 45 }, { r: 25000, cena: 148, promo: 97 }, { r: 50000, cena: 228, promo: 149 }, { r: 100000, cena: 488, promo: 318 }, { r: 200000, cena: 998, promo: 649 }, { r: 400000, cena: 2098, promo: 1364 }, { r: 500000, cena: 2598, promo: 1689 } ] },
+        konta: [ { r: 5000, cena: 32 }, { r: 10000, cena: 68 }, { r: 25000, cena: 148 }, { r: 50000, cena: 228 }, { r: 100000, cena: 488 }, { r: 200000, cena: 998 }, { r: 400000, cena: 2098 }, { r: 500000, cena: 2598 } ] },
       { nazwa: "E8 Classic (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
-        promoWar: "Przy zakupie w promocji dostajesz też drawdown 5% zamiast 4%.",
         wyplata: "Codziennie, od 100 USD zysku",
         uwaga: "Wersja z limitem dziennym 2%. Bez niego cena jest wyższa.",
         celPct: [8], ddPct: 4, dzienPct: 2,
-        konta: [ { r: 2000, cena: 29, promo: 25 }, { r: 5000, cena: 59, promo: 51 }, { r: 10000, cena: 119, promo: 102 }, { r: 25000, cena: 229, promo: 195 }, { r: 50000, cena: 449, promo: 382 } ] },
+        konta: [ { r: 2000, cena: 29 }, { r: 5000, cena: 59 }, { r: 10000, cena: 119 }, { r: 25000, cena: 229 }, { r: 50000, cena: 449 } ] },
       { nazwa: "E8 Pro Perps (1-Step)", rynek: "perps", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80%",
         wyplata: "Codziennie, przy zysku min. 1%. Wypłacasz połowę zysku, reszta zostaje jako bufor",
         uwaga: "Kontrakty bezterminowe na giełdzie Hyperliquid, platforma E8 Terminal. Opłata nie podlega zwrotowi.",
         celPct: [6], ddPct: 6, dzienPct: 2.5,
-        konta: [ { r: 5000, cena: 28, promo: 14 }, { r: 10000, cena: 58, promo: 28 }, { r: 25000, cena: 138, promo: 65 }, { r: 50000, cena: 218, promo: 103 }, { r: 100000, cena: 468, promo: 220 }, { r: 200000, cena: 948, promo: 446 } ] }
+        konta: [ { r: 5000, cena: 28 }, { r: 10000, cena: 58 }, { r: 25000, cena: 138 }, { r: 50000, cena: 218 }, { r: 100000, cena: 468 }, { r: 200000, cena: 948 } ] }
     ]
   },
   {
@@ -555,7 +551,7 @@ window.EC_FIRMS = [
     wyplata: "Na żądanie, zwykle do 24 h", metoda: "Na konto Kraken",
     plusy: "Statyczny drawdown, brak konsystencji i limitów zysku, handel 24/7", minusy: "Brak forexu, dźwignia od 2x na mniejszych krypto, bezzwrotna opłata",
     trustpilot: "https://www.trustpilot.com/review/breakoutprop.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://www.kraken.com/breakout",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://www.kraken.com/breakout",
     plany: [
       { nazwa: "Starter (1-Step)", dd: "statyczny", ddOpis: "Statyczny, od salda", kons: "Brak / brak", konsFunded: false, minDni: "0", szybka: true, split: "80–90%",
         celPct: [10], ddPct: 6, dzienPct: 3,
@@ -616,7 +612,7 @@ window.EC_FIRMS = [
     wyplata: "Co 10 dni roboczych", metoda: "Rise, USDT (BSC) lub USDC (ERC-20)",
     plusy: "Bardzo tanie konta, zwrot opłaty z trzecią wypłatą, pozycje przez weekend", minusy: "Limit wypłat 10 000 USD na 30 dni w większości planów, pierwsza wypłata po 10 dniach roboczych",
     trustpilot: "https://www.trustpilot.com/review/maventrading.com",
-    zweryfikowano: "2026-12-28", kod: "", rabat: "", link: "https://maventrading.com",
+    zweryfikowano: "2027-01-01", kod: "", rabat: "", link: "https://maventrading.com",
     promoKod: "DIAMOND", promoWar: "Firma nie podaje daty końca.",
     newsy: "bez otwierania i zamykania pozycji 2 minuty przed i po ważnym newsie", noc: "tak, także przez weekend", nieakt: "min. 1 transakcja co 30 dni", inne: "min. 50% transakcji musi trwać co najmniej 60 sekund",
     plany: [
